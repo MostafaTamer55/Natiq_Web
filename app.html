@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ناطق - التطبيق الحي</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<style>
+body{min-height:100vh;background:radial-gradient(1100px 520px at 90% -15%,#17305a 0%,transparent 60%),var(--bg)}
+.wrap{max-width:1360px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.brand img{width:46px;height:46px;border-radius:12px}
+.brand b{font:800 24px/1 var(--f-display)}
+.brand span{display:block;color:var(--ink-3);font-size:12.5px;margin-top:4px}
+.status{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.panel h2{margin:0 0 10px;font:700 15px var(--f-display);color:var(--ink-2);display:flex;align-items:center;gap:8px}
+
+/* ---------- camera stage ---------- */
+.stage{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#050b18;border:1px solid var(--line)}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.stage .start{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;
+  background:radial-gradient(500px 300px at 50% 40%,rgba(63,184,175,.12),transparent 70%)}
+.start .inner{max-width:440px}
+.start img{width:84px;height:84px;border-radius:20px;margin:0 auto 14px}
+.start h3{margin:0 0 6px;font:800 22px var(--f-display)}
+.start p{margin:0 0 16px;color:var(--ink-2);font-size:14.5px}
+.start .err{color:var(--bad);font-weight:600;margin-top:12px}
+.hud{position:absolute;inset-inline:12px;top:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+.hud .chip{background:rgba(10,19,40,.78);backdrop-filter:blur(6px)}
+.letter-card{position:absolute;inset-inline-start:14px;bottom:14px;min-width:120px;padding:10px 16px 12px;border-radius:14px;
+  background:rgba(10,19,40,.82);backdrop-filter:blur(8px);border:1px solid var(--line);text-align:center;pointer-events:none}
+.letter-card .ch{font:800 56px/1.1 var(--f-display);color:var(--cream);min-height:62px}
+.letter-card .nm{font:600 12px var(--f-body);color:var(--ink-3)}
+.bar{height:6px;border-radius:6px;background:var(--card-2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .12s}
+.bar.low i{background:var(--ink-3)}
+.done-ring{position:absolute;inset-inline-end:14px;bottom:14px;width:92px;height:92px;pointer-events:none;opacity:0;transition:opacity .15s}
+.done-ring.on{opacity:1}
+.done-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.done-ring .lbl{position:absolute;inset:0;display:grid;place-items:center;font:800 15px var(--f-display);color:var(--ink)}
+.flash{position:absolute;inset:0;border:4px solid var(--orange);border-radius:12px;opacity:0;pointer-events:none;transition:opacity .4s}
+.flash.on{opacity:1;transition:none}
+.stage-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.stage-foot .sp{flex:1}
+.toggle{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);font-size:13.5px;cursor:pointer}
+
+/* ---------- text side ---------- */
+.textbox{min-height:120px;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+  font:700 clamp(26px,3.2vw,38px)/1.5 var(--f-display);color:var(--ink);word-break:break-word;position:relative}
+.textbox .ph{color:var(--ink-3);font:500 16px var(--f-body)}
+.textbox .caret{display:inline-block;width:3px;height:1.05em;background:var(--teal);vertical-align:-0.15em;margin-inline-start:3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.spoken{margin-top:16px}
+.spoken .s{padding:12px 14px;border-radius:12px;background:var(--teal-soft);border:1px solid rgba(63,184,175,.35);
+  font:700 22px/1.5 var(--f-display);color:var(--ink);min-height:54px;display:flex;align-items:center;gap:10px}
+.spoken .s.empty{background:transparent;border-style:dashed;border-color:var(--line);color:var(--ink-3);font:500 14px var(--f-body)}
+.hist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:150px;overflow:auto}
+.hist li{display:flex;align-items:center;gap:8px;color:var(--ink-2);font-size:14.5px}
+.hist button{border:0;background:var(--card-2);color:var(--ink-2);border-radius:8px;padding:3px 8px;cursor:pointer;font-size:13px}
+.voice{margin-top:16px;display:grid;gap:10px}
+.voice label{display:grid;gap:4px;font-size:13px;color:var(--ink-3)}
+select,input[type=text],input[type=url]{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:500 14px var(--f-body)}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.note{font-size:13px;color:var(--ink-3);margin:6px 0 0}
+.note.warn{color:var(--warn)}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;color:var(--ink-2);font:700 14px var(--f-display)}
+
+/* ---------- guide ---------- */
+.guide{margin-top:18px}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.g b{display:block;font:700 15px var(--f-display);color:var(--ink)}
+.g span{font-size:13.5px;color:var(--ink-2)}
+.g.done{border-color:rgba(240,138,93,.5);background:var(--orange-soft)}
+.letters{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.letters span{min-width:38px;text-align:center;padding:4px 8px;border-radius:8px;background:var(--card);border:1px solid var(--line);
+  font:700 17px var(--f-display);color:var(--ink-2);transition:background .15s,color .15s}
+.letters span.hit{background:var(--teal);color:#062022;border-color:var(--teal)}
+footer{margin-top:22px;color:var(--ink-3);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="index.html" title="الصفحة الرئيسية">
+      <img src="assets/icon.png" alt="">
+      <div><b>ناطق</b><span>من الإشارة للحرف، ومن الجملة لصوت</span></div>
+    </a>
+    <div class="status" aria-live="polite">
+      <span class="chip" id="stModel"><span class="dot"></span><span>الموديل</span></span>
+      <span class="chip" id="stCam"><span class="dot"></span><span>الكاميرا</span></span>
+      <span class="chip" id="stVoice"><span class="dot"></span><span>الصوت</span></span>
+      <span class="chip" id="stFps"><span class="dot"></span><span>-- fps</span></span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- ================= camera ================= -->
+    <section class="panel" aria-label="الكاميرا">
+      <div class="stage" id="stage">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div class="hud">
+          <span class="chip" id="modeChip"><span class="dot"></span><span>مستني إيد</span></span>
+          <span class="chip" id="cmdChip" hidden><span class="dot"></span><span></span></span>
+        </div>
+        <div class="letter-card" id="letterCard" hidden>
+          <div class="ch" id="letterCh">&nbsp;</div>
+          <div class="nm" id="letterNm">&nbsp;</div>
+          <div class="bar" id="confBar"><i></i></div>
+        </div>
+        <div class="done-ring" id="doneRing">
+          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="rgba(10,19,40,.8)" stroke="#24385F" stroke-width="8"/>
+            <circle id="doneArc" cx="50" cy="50" r="42" fill="none" stroke="#F08A5D" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264"/></svg>
+          <div class="lbl">Done</div>
+        </div>
+        <div class="flash" id="flash"></div>
+        <div class="start" id="startBox">
+          <div class="inner">
+            <img src="assets/icon.png" alt="">
+            <h3>جاهز تتكلم بإيدك؟</h3>
+            <p>اضغط ابدأ واسمح للمتصفح يفتح الكاميرا. الفيديو مش بيطلع من جهازك؛ كل التعرّف بيحصل هنا في المتصفح.</p>
+            <button class="btn primary" id="startBtn">▶ ابدأ الكاميرا</button>
+            <div class="err" id="startErr" hidden></div>
+          </div>
+        </div>
+      </div>
+      <div class="stage-foot">
+        <label class="toggle"><input type="checkbox" id="optLandmarks" checked> ارسم نقط الإيد</label>
+        <label class="toggle"><input type="checkbox" id="optDebug"> تفاصيل (debug)</label>
+        <span class="sp"></span>
+        <select id="camSelect" aria-label="اختار الكاميرا" style="width:auto;max-width:240px" hidden></select>
+        <button class="btn ghost sm" id="stopBtn" hidden>■ وقف</button>
+      </div>
+      <div class="note" id="debugLine" hidden></div>
+    </section>
+
+    <!-- ================= text + voice ================= -->
+    <section class="panel" aria-label="النص والصوت">
+      <h2>الجملة الحالية</h2>
+      <div class="textbox" id="textbox" aria-live="polite"><span class="ph">الحروف اللي بتعملها هتظهر هنا...</span></div>
+      <div class="row">
+        <button class="btn primary sm" id="sayBtn">🔊 انطق الجملة (Done)</button>
+        <button class="btn ghost sm" id="spaceBtn">مسافة</button>
+        <button class="btn ghost sm" id="delBtn">⌫ امسح حرف</button>
+        <button class="btn ghost sm" id="clearBtn">امسح الكل</button>
+      </div>
+      <p class="note">ممكن كمان تكتب من الكيبورد: حروف عربي، <kbd>Space</kbd> مسافة، <kbd>Backspace</kbd> مسح، <kbd>Enter</kbd> انطق.</p>
+
+      <div class="spoken">
+        <h2>آخر جملة اتنطقت</h2>
+        <div class="s empty" id="spoken">لسه مفيش. اعمل علامة Done بالإيدين ثانية كاملة.</div>
+        <ul class="hist" id="hist"></ul>
+      </div>
+
+      <details id="voiceBox">
+        <summary>إعدادات الصوت</summary>
+        <div class="voice">
+          <label>مصدر الصوت
+            <select id="ttsSource">
+              <option value="browser">صوت المتصفح (بيشتغل على طول)</option>
+              <option value="local">VoiceTut على اللابتوب (سيرفر محلي)</option>
+            </select>
+          </label>
+          <div id="browserVoiceBox">
+            <label>الصوت العربي
+              <select id="voiceSelect"></select>
+            </label>
+            <label>السرعة <input type="range" id="rate" min="0.6" max="1.3" step="0.05" value="0.9"></label>
+            <p class="note" id="voiceNote"></p>
+          </div>
+          <div id="localVoiceBox" hidden>
+            <label>عنوان سيرفر VoiceTut
+              <input type="url" id="ttsUrl" value="http://127.0.0.1:5005/tts" dir="ltr">
+            </label>
+            <label>صوت VoiceTut
+              <select id="ttsSpeaker" dir="ltr"><option value="Ahmed">Ahmed (أحمد)</option></select>
+            </label>
+            <p class="note">شغّل <kbd>start-voicetut-windows.bat</kbd> (أو <kbd>python tools\voicetut_server.py</kbd> من الـ venv اللي فيه VoiceTut)، واستنى لحد ما يكتب VoiceTut ready، وافتح الموقع من <kbd dir="ltr">http://127.0.0.1:5005/app.html</kbd>. لو السيرفر مش شغال هيرجع لصوت المتصفح.</p>
+            <p class="note" id="localNote"></p>
+          </div>
+          <button class="btn ghost sm" id="testVoice">جرّب الصوت</button>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <!-- ================= guide ================= -->
+  <section class="panel guide" aria-label="طريقة الاستخدام">
+    <h2>إزاي تستخدمه</h2>
+    <div class="guide-grid">
+      <div class="g"><b>✋ إيد واحدة ثابتة</b><span>على حرف من الأبجدية = الحرف يتكتب. لو فضلت ماسكه يتكرر كل ثانية.</span></div>
+      <div class="g"><b>👋 هز الإيد</b><span>يمسح آخر حرف.</span></div>
+      <div class="g"><b>⬇ نزّل إيدك ١.٥ ثانية</b><span>مسافة بين الكلمات.</span></div>
+      <div class="g"><b>🙌 space / delete بالإيدين</b><span>إشارات التحكم اللي سجلناها: مسافة أو مسح.</span></div>
+      <div class="g done"><b>🙌 Done بالإيدين ثانية كاملة</b><span>الجملة تتنطق بصوت. مفيش إنهاء تلقائي.</span></div>
+    </div>
+    <div class="letters" id="letters"></div>
+  </section>
+
+  <footer>ناطق · فريق ناطق، جامعة المنصورة · الموديل بيشتغل جوه المتصفح (MediaPipe + نفس أوزان sign_model.pkl و control_model.pkl)</footer>
+</div>
+
+<script src="models/sign_model.js"></script>
+<script src="models/control_model.js"></script>
+<script src="js/natiq-core.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

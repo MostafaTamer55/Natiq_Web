@@ -1,0 +1,35 @@
+/* ناطق - ألوان وخطوط مشتركة بين الصفحة الرئيسية والتطبيق (مأخوذة من اللوجو: كحلي + تركواز + برتقالي + كريمي) */
+:root{
+  --bg:#0A1328; --bg-2:#0E1A33; --card:#111F3D; --card-2:#16264A; --line:#24385F;
+  --ink:#F2EEE6; --ink-2:#B4C0D8; --ink-3:#7F8EAE;
+  --teal:#3FB8AF; --teal-2:#2A8F88; --teal-soft:rgba(63,184,175,.14);
+  --orange:#F08A5D; --orange-soft:rgba(240,138,93,.14);
+  --cream:#E9DCC6; --good:#4ED19A; --warn:#F5C04A; --bad:#FF6B6B;
+  --f-display:"Cairo","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Arabic","Cairo",system-ui,sans-serif;
+  --r:16px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 var(--f-body);-webkit-font-smoothing:antialiased}
+a{color:var(--teal)}
+img{max-width:100%;display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:999px;
+  font:700 15px/1 var(--f-display);padding:13px 22px;cursor:pointer;text-decoration:none;transition:transform .15s,background .15s,border-color .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.btn.primary{background:var(--teal);color:#062022}
+.btn.primary:hover{background:#52cdc3}
+.btn.accent{background:var(--orange);color:#2a1206}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--teal)}
+.btn.sm{padding:9px 14px;font-size:13.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 12px/1 var(--f-display);padding:6px 10px;border-radius:999px;
+  background:var(--card-2);color:var(--ink-2);border:1px solid var(--line);white-space:nowrap}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3)}
+.chip.ok .dot{background:var(--good)} .chip.busy .dot{background:var(--warn)} .chip.err .dot{background:var(--bad)}
+kbd{font:600 12px ui-monospace,monospace;background:var(--card-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
