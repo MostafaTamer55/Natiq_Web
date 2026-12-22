@@ -22,8 +22,10 @@
   // نفس أرقام نوت بوك 04 (الخلية الأخيرة)
   const DEFAULTS = {
     CONF: 0.6, VOTE_N: 5, VOTE_MIN: 4, HOLD_S: 0.15, REPEAT_S: 1.0, EMA_ALPHA: 0.55,
-    SHAKE_FRAMES: 12, SHAKE_DX: 0.35,
-    CCONF: 0.5, CHOLD: 3, CREPEAT: 12, CVOTE_N: 8, CVOTE_MIN: 5,
+    SHAKE_S: 0.4, SHAKE_DX: 0.35, SHAKE_COOLDOWN_S: 1.0, SHAKE_BLOCK_S: 0.6,   // (بعد الهزة مفيش حروف 0.6 ث) هزة = مسح: بالثواني مش بالفريمات، ومسحة واحدة كل ثانية بالكتير
+    CCONF: 0.5, CVOTE_N: 8, CVOTE_MIN: 5,
+    CMD_HOLD_S: 0.15,                 // الأمر لازم يثبت 0.15 ث قبل ما يتنفذ
+    DEL_REPEAT_S: 1.0,                // لو فضلت ماسك delete: يمسح حرف كل ثانية (كان كل 12 فريم = أسرع بكتير على جهاز سريع)
     DONE_CONF: 0.8, DONE_HOLD: 1.0, GRACE: 0.5, SPACE_T: 1.5,
     SAY_DEDUP_S: 3.0,
   };
@@ -113,11 +115,12 @@
       this.text = ''; this.lastSentence = ''; this.dbg = '';
       this.votes = []; this.cvotes = []; this.wrist = []; this.smooth = null;
       this.lastLbl = null; this.stableSince = 0; this.lastEmit = 0;
-      this.cstable = 0; this.clast = null;
+      this.clast = null; this.cmdSince = 0; this.cmdFired = 0; this.cmdLast = 0;
       this.doneSince = null; this.doneFired = false; this.doneProgress = 0;
       this.lastHand = now || 0; this.lastTwo = -1e9;
       this.prevText = ''; this.textChangedAt = now || 0;
       this.lastSay = { text: null, t: -1e9 };
+      this.lastShake = -1e9;
     }
     _push(arr, v, n) { arr.push(v); if (arr.length > n) arr.shift(); }
 
@@ -141,13 +144,15 @@
           this._push(this.cvotes, cp >= o.CCONF ? cmd : 'none', o.CVOTE_N);
           const [t, cnt] = majority(this.cvotes);
           if (t !== 'none' && cnt >= o.CVOTE_MIN) {
-            this.cstable = t === this.clast ? this.cstable + 1 : 1;
-            this.clast = t;
-            if (t === 'delete' && (this.cstable === o.CHOLD || (this.cstable > o.CHOLD && (this.cstable - o.CHOLD) % o.CREPEAT === 0))) {
+            if (t !== this.clast) { this.clast = t; this.cmdSince = now; this.cmdFired = 0; this.cmdLast = 0; }
+            const held = now - this.cmdSince >= o.CMD_HOLD_S;
+            if (t === 'delete' && held && (this.cmdFired === 0 || now - this.cmdLast >= o.DEL_REPEAT_S)) {
               if (this.text) { this.text = this.text.slice(0, -1); ev.deleted = true; }
+              this.cmdFired++; this.cmdLast = now;
             }
-            if (t === 'space' && this.cstable === o.CHOLD && this.text && !this.text.endsWith(' ')) {
-              this.text += ' '; ev.added = ' ';
+            if (t === 'space' && held && this.cmdFired === 0) {
+              if (this.text && !this.text.endsWith(' ')) { this.text += ' '; ev.added = ' '; }
+              this.cmdFired = 1;
             }
           }
         }
@@ -165,12 +170,16 @@
 
       } else if (n === 1) {                           // ---- حروف بإيد واحدة ----
         ev.mode = 'one';
-        this.cvotes = []; this.cstable = 0; this.clast = null;
+        this.cvotes = []; this.clast = null; this.cmdSince = 0; this.cmdFired = 0; this.cmdLast = 0;
         this.doneSince = null; this.doneFired = false; this.doneProgress = 0;
         const pts = hands[0];
         this.lastHand = now;
-        this._push(this.wrist, pts[0][0], o.SHAKE_FRAMES);
-        if (this.wrist.length === o.SHAKE_FRAMES && (Math.max(...this.wrist) - Math.min(...this.wrist)) > o.SHAKE_DX) {
+        this.wrist.push([now, pts[0][0]]);
+        while (this.wrist.length && now - this.wrist[0][0] > o.SHAKE_S) this.wrist.shift();
+        const xs = this.wrist.map(w => w[1]);
+        const full = this.wrist.length > 3 && now - this.wrist[0][0] >= o.SHAKE_S * 0.75;
+        if (full && now - this.lastShake >= o.SHAKE_COOLDOWN_S && (Math.max(...xs) - Math.min(...xs)) > o.SHAKE_DX) {
+          this.lastShake = now;
           if (this.text) { this.text = this.text.slice(0, -1); ev.deleted = true; }   // هزة = مسح
           this.wrist = []; this.votes = []; this.lastLbl = null; this.smooth = null;
         } else {
@@ -184,7 +193,7 @@
           const [t, cnt] = majority(this.votes);
           if (t !== 'none' && cnt >= o.VOTE_MIN) {
             if (t !== this.lastLbl) { this.lastLbl = t; this.stableSince = now; this.lastEmit = 0; }
-            if (now - this.stableSince >= o.HOLD_S && (this.lastEmit === 0 || now - this.lastEmit >= o.REPEAT_S)) {
+            if (now - this.stableSince >= o.HOLD_S && now - this.lastShake >= o.SHAKE_BLOCK_S && (this.lastEmit === 0 || now - this.lastEmit >= o.REPEAT_S)) {
               const ch = AR[t] || ''; this.text += ch; ev.added = ch; this.lastEmit = now;
             }
           } else this.lastLbl = null;
@@ -193,7 +202,7 @@
       } else {                                        // ---- مفيش إيد ----
         this.dbg = '';
         this.votes = []; this.cvotes = []; this.wrist = []; this.smooth = null;
-        this.lastLbl = null; this.cstable = 0; this.clast = null;
+        this.lastLbl = null; this.clast = null; this.cmdSince = 0; this.cmdFired = 0; this.cmdLast = 0;
         this.doneSince = null; this.doneFired = false; this.doneProgress = 0;
         if (now - this.lastHand > o.SPACE_T && this.text && !this.text.endsWith(' ')) { this.text += ' '; ev.added = ' '; }
       }
