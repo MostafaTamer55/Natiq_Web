@@ -33,13 +33,16 @@ M:\AI\innov\Hand Sign Project\natiq-repo\Natiq\.venv\Scripts\python.exe web\tool
 في الصفحة: **إعدادات الصوت ← VoiceTut على اللابتوب**، والصوت بيتختار من القائمة (Ahmed افتراضي). تحت الزرار هتلاقي سطر بيقول متوصل ولا لأ وليه.
 المتغيرات: `NATIQ_SPEAKER` (افتراضي Ahmed)، `NATIQ_TTS_STEPS` (افتراضي 12)، `NATIQ_TTS_PORT` (افتراضي 5005)، `NATIQ_OPEN=0` عشان مايفتحش المتصفح.
 
+### من نسخة مستضافة (GitHub Pages)
+الصفحة المستضافة (https) تقدر تكلم السيرفر على `http://127.0.0.1:5005` في Chrome و Edge: شغّل السيرفر الأول، وأول مرة لو المتصفح سأل عن "الوصول للأجهزة على الشبكة المحلية" اختار Allow. في Brave اقفل Shields للموقع. Safari مابيسمحش بده.
+
 ## بعد إعادة تدريب الموديلات (نوت بوك 03)
 
 ```powershell
 python web\tools\export_models.py          # pkl -> web/models/*.js (لازم scikit-learn 1.5.2)
 python web\tools\make_parity_cases.py      # حالات اختبار من sklearn
 node web\tools\test_parity.js              # لازم يطلع PARITY OK
-node web\tools\test_engine.js              # منطق الحروف/Done/المسح/المسافة
+node web\tools\test_engine.js              # منطق الحروف/Done/المسح/المسافة (المسح بالثواني: delete كل ثانية، والهزة مسحة كل ثانية بالكتير)
 ```
 
 آخر مرة (2026-12-18): 300 حالة حروف + 300 حالة تحكم، أكبر فرق في الاحتمالات بين المتصفح و sklearn = 8e-8، وصفر اختلاف في الحرف المتوقع.

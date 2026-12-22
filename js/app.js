@@ -165,7 +165,9 @@
         localNote('ok', `متوصل بسيرفر VoiceTut (${(j.speakers || []).length} صوت).`);
       } catch (e) { localNote('warn', serverDownMsg()); }
     }
-    const serverDownMsg = () => `مش قادر أوصل لسيرفر VoiceTut على ${$('ttsUrl').value.trim()}. اتأكد إن شباك السيرفر مفتوح ومكتوب فيه "VoiceTut ready" (تحميل الموديل بياخد حوالي دقيقة)، وبعدين افتح الموقع من اللينك اللي السيرفر بيطبعه: http://127.0.0.1:5005/app.html`;
+    const serverDownMsg = () => location.protocol === 'https:'
+      ? `مش قادر أوصل لسيرفر VoiceTut على ${$('ttsUrl').value.trim()}. اتأكد إن شباك السيرفر مفتوح ومكتوب فيه "VoiceTut ready"، ولو المتصفح سألك "السماح بالوصول للأجهزة على الشبكة المحلية" دوس سماح (Allow)، وفي Brave اقفل Shields للموقع ده. وبعدين جرّب الصوت تاني. لحد ما يتوصل هيتكلم بصوت المتصفح.`
+      : `مش قادر أوصل لسيرفر VoiceTut على ${$('ttsUrl').value.trim()}. اتأكد إن شباك السيرفر مفتوح ومكتوب فيه "VoiceTut ready" (تحميل الموديل بياخد حوالي دقيقة)، وبعدين افتح الموقع من اللينك اللي السيرفر بيطبعه: http://127.0.0.1:5005/app.html`;
     function localNote(kind, msg) { const n = $('localNote'); n.className = 'note' + (kind === 'warn' ? ' warn' : ''); n.textContent = msg; }
     $('ttsSpeaker').onchange = e => LS.set('speaker', e.target.value);
     return { say, prefetch, unlock: () => { if (synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } } };

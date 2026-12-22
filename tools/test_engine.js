@@ -54,10 +54,23 @@ assert.strictEqual(e.text, '', 'text cleared after Done');
 // 9) delete بالإيدين
 e.ctrl = rfFor('none', 0.9); run(1, () => []); e.sign = mlpFor('Lam', 0.95); run(0.4, () => [hand()]);
 assert.strictEqual(e.text, 'ل'); run(0.6, () => []);
-e.ctrl = rfFor('delete', 0.9); run(0.3, () => [hand(0.3), hand(0.7)]);
+e.ctrl = rfFor('delete', 0.9); run(0.5, () => [hand(0.3), hand(0.7)]);
 assert.strictEqual(e.text, '', 'two-hand delete');
 // 10) مفيش auto-end: الجملة مش بتتقال لوحدها بعد وقت طويل من غير إيد
 run(0.6, () => []); e.sign = mlpFor('Lam', 0.95); run(0.4, () => [hand()]); evs = run(10, () => []);
 assert.ok(!evs.some(v => v.say), 'no auto end');
 assert.ok(evs.some(v => v.prefetch === 'ل'), 'prefetch when hand down');
-console.log('ENGINE TESTS OK (10 scenarios)');
+// 11) delete ماسكه 3 ثواني على 60 fps: مسحة أول ما يثبت وبعدين كل ثانية (مش كل 12 فريم)
+run(1, () => []); e.ctrl = rfFor('none', 0.9);
+e.text = 'ابتثجحخدذر'; const before = e.text.length;
+e.ctrl = rfFor('delete', 0.9);
+const dt60 = 1 / 60; let dels = 0;
+for (let i = 0; i < 180; i++) { t += dt60; if (e.step({ hands: [hand(0.3), hand(0.7)], w: 1280, h: 720, now: t }).deleted) dels++; }
+assert.ok(dels >= 3 && dels <= 4, 'delete held 3s at 60fps should delete 3-4 letters, got ' + dels);
+assert.strictEqual(e.text.length, before - dels);
+// 12) هز الإيد 3 ثواني على 60 fps: مسحة كل ثانية بالكتير
+e.ctrl = rfFor('none', 0.9); run(1, () => []);
+e.text = 'ابتثجحخدذر'; let sh = 0, kk = 0;
+for (let i = 0; i < 180; i++) { t += dt60; if (e.step({ hands: [hand(0.3 + ((kk++ % 6) < 3 ? 0.4 : 0))], w: 1280, h: 720, now: t }).deleted) sh++; }
+assert.ok(sh >= 1 && sh <= 3, 'shake 3s should delete 1-3 letters, got ' + sh);
+console.log('ENGINE TESTS OK (12 scenarios)');

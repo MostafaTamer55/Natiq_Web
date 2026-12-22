@@ -44,6 +44,21 @@ def synth(text, speaker=SPEAKER):
         return f.read()
 
 
+def speaker_name(sp):
+    """list_speakers() ممكن يرجّع نصوص أو كائنات Speaker: نطلع الاسم كنص."""
+    if isinstance(sp, str):
+        return sp
+    if isinstance(sp, dict):
+        sp = type('S', (), sp)
+    for attr in ('name', 'speaker', 'speaker_name', 'id', 'speaker_id'):
+        v = getattr(sp, attr, None)
+        if isinstance(v, str) and v:
+            return v
+    import re
+    m = re.search(r"name=['\"]([^'\"]+)", str(sp))
+    return m.group(1) if m else str(sp)
+
+
 class H(BaseHTTPRequestHandler):
     def _cors(self):
         self.send_header('Access-Control-Allow-Origin', '*')
@@ -71,11 +86,15 @@ class H(BaseHTTPRequestHandler):
         if self.path.split('?')[0].rstrip('/') != '/speakers':
             return self._static()
         try:
-            names = list(tts.list_speakers())
-        except Exception:
-            names = [SPEAKER]
-        body = json.dumps({'default': SPEAKER, 'speakers': names}, ensure_ascii=False).encode()
-        self.send_response(200); self._cors(); self.send_header('Content-Type', 'application/json; charset=utf-8')
+            names = [speaker_name(sp) for sp in tts.list_speakers()]
+            names = [n for n in dict.fromkeys(names) if n]          # بدون تكرار
+            body = json.dumps({'default': SPEAKER, 'speakers': names or [SPEAKER]}, ensure_ascii=False).encode()
+            self.send_response(200)
+        except Exception as e:
+            print('SPEAKERS ERROR:', repr(e))
+            body = json.dumps({'default': SPEAKER, 'speakers': [SPEAKER], 'error': str(e)}, ensure_ascii=False).encode()
+            self.send_response(200)
+        self._cors(); self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.end_headers(); self.wfile.write(body)
 
     def do_POST(self):
