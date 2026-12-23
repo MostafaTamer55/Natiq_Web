@@ -30,7 +30,8 @@
   // ---------------- alphabet strip ----------------
   const letterEls = {};
   for (const [name, ch] of Object.entries(Core.AR)) {
-    const s = document.createElement('span'); s.textContent = ch; s.title = name;
+    const s = document.createElement('button'); s.type = 'button'; s.textContent = ch; s.title = 'شوف شكل الإيد';
+    s.addEventListener('click', () => window.NatiqLetters && window.NatiqLetters.open(name));
     $('letters').appendChild(s); letterEls[ch] = s;
   }
   function pulseLetter(ch) {

@@ -66,7 +66,7 @@
     }
   }
 
-  // ---------------- alphabet: click to hear ----------------
+  // ---------------- alphabet: click to see the hand shape + hear ----------------
   const AR = 'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ة ال لا'.split(' ');
   const NAMES = {'ا':'ألف','ب':'باء','ت':'تاء','ث':'ثاء','ج':'جيم','ح':'حاء','خ':'خاء','د':'دال','ذ':'ذال','ر':'راء','ز':'زاي','س':'سين','ش':'شين','ص':'صاد','ض':'ضاد','ط':'طاء','ظ':'ظاء','ع':'عين','غ':'غين','ف':'فاء','ق':'قاف','ك':'كاف','ل':'لام','م':'ميم','ن':'نون','ه':'هاء','و':'واو','ي':'ياء','ة':'تاء مربوطة','ال':'ألف لام','لا':'لام ألف'};
   let arVoice = null;
@@ -74,11 +74,12 @@
   if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
   const alpha = $('#alpha');
   AR.forEach(ch => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = ch; b.setAttribute('aria-label', 'اسمع ' + NAMES[ch]);
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = ch; b.setAttribute('aria-label', 'شوف إشارة حرف ' + NAMES[ch]);
     b.addEventListener('click', e => {
       const r = b.getBoundingClientRect(), s = document.createElement('i'); s.className = 'rip';
       s.style.left = (e.clientX - r.left - 5) + 'px'; s.style.top = (e.clientY - r.top - 5) + 'px'; b.appendChild(s); setTimeout(() => s.remove(), 650);
       b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 500);
+      if (window.NatiqLetters && window.NatiqLetters.available) { setTimeout(() => window.NatiqLetters.open(ch), 140); return; }
       if ('speechSynthesis' in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(NAMES[ch]); u.lang = arVoice ? arVoice.lang : 'ar'; if (arVoice) u.voice = arVoice; u.rate = .9; speechSynthesis.speak(u); }
     });
     alpha.appendChild(b);

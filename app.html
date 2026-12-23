@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/letters.css">
 <style>
 body{min-height:100vh}
 .wrap{max-width:1380px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 40px}
@@ -137,9 +138,12 @@ details[open] .voice{animation:enter .5s var(--ease)}
 .g.done{border-color:rgba(243,144,101,.5);background:linear-gradient(180deg,rgba(243,144,101,.14),rgba(243,144,101,.04))}
 .g.done .ic{background:var(--orange);color:#2a1206}
 .letters{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-.letters span{min-width:40px;text-align:center;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line);
-  font:800 17px var(--f-display);color:var(--ink-2);transition:background .2s,color .2s,transform .35s var(--ease-spring),box-shadow .3s}
-.letters span.hit{background:var(--teal);color:#04201D;border-color:var(--teal);transform:translateY(-4px) scale(1.12);box-shadow:0 10px 24px -10px var(--teal-glow)}
+.letters-h{margin:16px 0 0;font-size:13.5px;color:var(--ink-3)}
+.letters button{min-width:40px;text-align:center;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line);cursor:pointer;
+  font:800 17px var(--f-display);color:var(--ink-2);transition:background .2s,color .2s,transform .35s var(--ease-spring),box-shadow .3s,border-color .2s}
+.letters button:hover{border-color:rgba(65,199,188,.6);color:var(--ink);transform:translateY(-2px)}
+.letters button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.letters button.hit{background:var(--teal);color:#04201D;border-color:var(--teal);transform:translateY(-4px) scale(1.12);box-shadow:0 10px 24px -10px var(--teal-glow)}
 footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
 @media (max-width:640px){
   header{border-radius:22px}
@@ -287,6 +291,7 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
       <div class="g"><div class="ic"><svg class="i"><use href="#i-hands"/></svg></div><div><b>space / delete بالإيدين</b><span>مسافة، أو مسح حرف كل ثانية.</span></div></div>
       <div class="g done"><div class="ic"><svg class="i"><use href="#i-check"/></svg></div><div><b>Done بالإيدين ثانية كاملة</b><span>الجملة تتنطق بصوت. مفيش إنهاء تلقائي.</span></div></div>
     </div>
+    <p class="letters-h">مش فاكر إشارة حرف؟ دوس عليه تشوف شكل الإيد.</p>
     <div class="letters" id="letters"></div>
   </section>
 
@@ -296,6 +301,8 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
 <script src="models/sign_model.js"></script>
 <script src="models/control_model.js"></script>
 <script src="js/natiq-core.js"></script>
+<script src="models/letter_poses.js"></script>
+<script src="js/letter-viewer.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

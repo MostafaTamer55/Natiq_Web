@@ -206,3 +206,5 @@ footer .container{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justif
   .stage .rec{inset-inline-start:48px}.stage .demo-tag{inset-inline-end:48px}
   section{padding:80px 0}
 }
+
+.new-tag{display:inline-block;margin-inline-end:6px;padding:1px 9px;border-radius:999px;background:var(--orange-soft);color:var(--orange);border:1px solid rgba(243,144,101,.4);font:700 12px/1.7 var(--f-display)}
