@@ -27,6 +27,7 @@
       <div class="lv-stage">
         <canvas></canvas>
         <div class="lv-floor"></div>
+        <div class="lv-photo"><img alt="" decoding="async"></div>
         <span class="lv-hint">اسحب عشان تلف الإيد</span>
       </div>
       <div class="lv-side">
@@ -44,11 +45,26 @@
           <div class="lv-strip" id="lvStrip"></div>
           <button type="button" class="lv-arrow" id="lvNext" aria-label="الحرف اللي بعده"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
         </div>
-        <p class="lv-note">الإيد مرسومة على نقط إيد حقيقية من صورة واحدة من داتا ArSL (الصورة الأقرب لباقي صور نفس الحرف). الحرف نفسه إشارة ثابتة؛ الحركة بتوريك الإيد وهي بتقفل على الشكل.</p>
+        <p class="lv-note">الصورة متعمولة على صورة حقيقية من داتا ArSL للحرف ده (الأقرب لباقي صور نفس الحرف). الحرف نفسه إشارة ثابتة بإيد واحدة.</p>
       </div>
     </div>`;
   const $ = s => root.querySelector(s);
   const cv = $('canvas'), ctx = cv.getContext('2d'), stage = $('.lv-stage');
+  // لو فيه صورة جاهزة للحرف (assets/letters/<الحرف>.webp) نعرضها، ولو مفيش نرجع للإيد المرسومة
+  const IMG_DIR = window.NATIQ_LETTER_IMG_DIR || 'assets/letters/';
+  const photo = $('.lv-photo'), img = photo.querySelector('img');
+  let useImg = false, imgFor = null;
+  function setImage(key, replay) {
+    if (imgFor === key && useImg) { if (replay) bump(); return; }
+    imgFor = key;
+    const src = IMG_DIR + key + '.webp';
+    const probe = new Image();
+    probe.onload = () => { if (imgFor !== key) return; img.src = src; img.alt = 'إشارة حرف ' + L[key].name; useImg = true; stage.classList.add('has-img'); bump(); };
+    probe.onerror = () => { if (imgFor !== key) return; useImg = false; stage.classList.remove('has-img'); if (open && !raf) { lastT = 0; raf = requestAnimationFrame(draw); } };
+    probe.src = src;
+    [-1, 1].forEach(d => { const i = ORDER.indexOf(key); const n = ORDER[(i + d + ORDER.length) % ORDER.length]; const pre = new Image(); pre.src = IMG_DIR + n + '.webp'; });
+  }
+  function bump() { photo.classList.remove('in'); void photo.offsetWidth; photo.classList.add('in'); }
   const strip = $('#lvStrip'); const chips = {};
   ORDER.forEach(k => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = L[k].ar; b.setAttribute('aria-label', L[k].name);
@@ -74,7 +90,8 @@
   const easeBack = x => { if (x <= 0) return 0; if (x >= 1) return 1; const c = 1.4; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 
   function resize() {
-    const r = stage.getBoundingClientRect(); DPR = Math.min(2, devicePixelRatio || 1);
+    const r = stage.getBoundingClientRect();
+    photo.style.setProperty('--sz', Math.max(120, Math.min(r.width, r.height) - 44) + 'px'); DPR = Math.min(2, devicePixelRatio || 1);
     W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
 
@@ -134,6 +151,7 @@
   }
 
   function draw(now) {
+    if (useImg) { raf = 0; return; }
     raf = open ? requestAnimationFrame(draw) : 0;
     const dt = Math.min(0.05, (now - (lastT || now)) / 1000); lastT = now;
     const tt = (now - t0) / 1000 / MORPH;
@@ -226,6 +244,7 @@
     $('#lvCh').textContent = L[key].ar;
     $('#lvName').textContent = 'حرف ' + L[key].name;
     $('#lvSub').textContent = 'أوضح شكل من ' + L[key].n + ' صور للحرف ده';
+    setImage(key, replay);
     const ch = $('#lvCh'); ch.classList.remove('pop'); void ch.offsetWidth; ch.classList.add('pop');
     Object.entries(chips).forEach(([k, b]) => { b.classList.toggle('on', k === key); b.setAttribute('aria-current', k === key ? 'true' : 'false'); });
     if (chips[key] && chips[key].scrollIntoView) chips[key].scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
@@ -258,7 +277,7 @@
   root.addEventListener('click', e => { if (e.target.closest('[data-close]')) close(); });
   $('#lvReplay').addEventListener('click', () => show(cur, true));
   $('#lvSay').addEventListener('click', () => cur && say(L[cur].name));
-  $('#lvMirror').addEventListener('click', e => { mirror = !mirror; e.currentTarget.setAttribute('aria-pressed', String(mirror)); e.currentTarget.classList.toggle('on', mirror); });
+  $('#lvMirror').addEventListener('click', e => { mirror = !mirror; e.currentTarget.setAttribute('aria-pressed', String(mirror)); e.currentTarget.classList.toggle('on', mirror); photo.classList.toggle('mirror', mirror); });
   $('#lvPrev').addEventListener('click', () => step(-1));
   $('#lvNext').addEventListener('click', () => step(1));
   document.addEventListener('keydown', e => {

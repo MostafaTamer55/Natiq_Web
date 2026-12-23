@@ -8,7 +8,7 @@ html.lv-lock{overflow:hidden}
   opacity:0;transform:translateY(24px) scale(.96);transition:opacity .38s var(--ease),transform .5s var(--ease-spring)}
 .lv.in .lv-back{opacity:1}
 .lv.in .lv-card{opacity:1;transform:none}
-.lv-x{position:absolute;top:14px;left:14px;z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .3s var(--ease-spring)}
+.lv-x{position:absolute;top:14px;left:14px;z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:rgba(9,18,40,.85);color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .3s var(--ease-spring)}
 .lv-x:hover{background:rgba(255,255,255,.1);transform:rotate(90deg)}
 .lv svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .lv button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
@@ -46,6 +46,17 @@ html.lv-lock{overflow:hidden}
 .lv-strip button.on{background:var(--teal);color:#04201D;border-color:var(--teal);transform:translateY(-2px) scale(1.06)}
 .lv-note{margin:auto 0 0;font-size:12.5px;line-height:1.7;color:var(--ink-3);border-top:1px solid var(--line);padding-top:14px}
 
+.lv-photo{position:absolute;inset:22px;display:none;place-items:center;pointer-events:none}
+.lv-stage.has-img{cursor:default}
+.lv-stage.has-img canvas,.lv-stage.has-img .lv-hint,.lv-stage.has-img .lv-floor{display:none}
+.lv-stage.has-img .lv-photo{display:grid}
+.lv-photo img{width:var(--sz,300px);height:var(--sz,300px);border-radius:22px;background:#F4F4F2;
+  box-shadow:0 30px 60px -24px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08);transition:transform .45s var(--ease)}
+.lv-photo.mirror img{transform:scaleX(-1)}
+.lv-photo.in img{animation:lvImg .6s var(--ease-spring) both}
+.lv-photo.mirror.in img{animation-name:lvImgM}
+@keyframes lvImg{from{opacity:0;transform:translateY(18px) scale(.92) rotate(-3deg)}to{opacity:1;transform:none}}
+@keyframes lvImgM{from{opacity:0;transform:translateY(18px) scale(.92) scaleX(-1)}to{opacity:1;transform:scaleX(-1)}}
 @media (max-width:760px){
   .lv{padding:0;place-items:end center}
   .lv-card{grid-template-columns:1fr;border-radius:26px 26px 0 0;max-height:94vh;transform:translateY(60px)}
@@ -58,4 +69,5 @@ html.lv-lock{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   .lv-back,.lv-card,.lv-btn,.lv-x{transition:none}
   .lv-ch.pop{animation:none}
+  .lv-photo.in img{animation:none}
 }
