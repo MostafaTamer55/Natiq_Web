@@ -44,7 +44,7 @@
           <div class="lv-strip" id="lvStrip"></div>
           <button type="button" class="lv-arrow" id="lvNext" aria-label="الحرف اللي بعده"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
         </div>
-        <p class="lv-note">الشكل ده نقط إيد حقيقية من صورة واحدة من داتا ArSL (الصورة الأقرب لباقي صور نفس الحرف). الحرف نفسه إشارة ثابتة؛ الحركة بتوريك الإيد وهي بتقفل على الشكل.</p>
+        <p class="lv-note">الإيد مرسومة على نقط إيد حقيقية من صورة واحدة من داتا ArSL (الصورة الأقرب لباقي صور نفس الحرف). الحرف نفسه إشارة ثابتة؛ الحركة بتوريك الإيد وهي بتقفل على الشكل.</p>
       </div>
     </div>`;
   const $ = s => root.querySelector(s);
@@ -107,20 +107,30 @@
     });
   }
 
-  function bone(a, b, w, light) {
-    const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-    const ca = shade(a.z, light), cb = shade(b.z, light);
-    g.addColorStop(0, ca); g.addColorStop(1, cb);
-    ctx.lineWidth = w * (a.f + b.f) / 2 + 3; ctx.strokeStyle = 'rgba(4,12,28,.85)';
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    ctx.lineWidth = w * (a.f + b.f) / 2; ctx.strokeStyle = g;
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-  }
-  function shade(z, light) {
-    // أقرب للكاميرا = أفتح
-    const k = Math.max(0, Math.min(1, 0.55 - z * 0.9));
-    const r = Math.round(40 + (234 - 40) * k * light), g = Math.round(150 + (230 - 150) * k * light), b = Math.round(160 + (215 - 160) * k * light);
-    return `rgb(${r},${g},${b})`;
+  // ---------------- رسم الإيد (كرتون: لون جلد + حدود غامقة) ----------------
+  const SKIN = [247, 201, 160], SKIN_D = [226, 166, 122], LINE = '#6B3A25';
+  const FW = [0.3, 0.245, 0.25, 0.235, 0.2];                 // عرض كل صباع (نسبة من طول الكف)
+  const rgb = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+  const skinAt = z => { const k = Math.max(0, Math.min(1, 0.45 + z * 0.8)) * 0.75; return rgb(SKIN.map((v, i) => v + (SKIN_D[i] - v) * k)); };
+  function polyPath(pts) { ctx.beginPath(); pts.forEach((p, j) => j ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); }
+  function finger(pts, w, ol, color) {
+    // الحدود الأول، وبعدين اللون فوقها، عشان المفاصل متبانش خطوط
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.strokeStyle = pass ? color : LINE;
+      for (let j = 0; j < pts.length - 1; j++) {
+        const a = pts[j], b = pts[j + 1], ww = w * (1 - j * 0.075) * (a.f + b.f) / 2;
+        ctx.lineWidth = pass ? ww : ww + ol * 2;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+    }
+    // خطوط المفاصل الصغيرة
+    ctx.strokeStyle = 'rgba(107,58,37,.38)'; ctx.lineWidth = Math.max(1, ol * 0.6);
+    for (const j of [1, 2]) {
+      const a = pts[j - 1], c = pts[j], b = pts[j + 1];
+      let dx = b.x - a.x, dy = b.y - a.y; const L2 = Math.hypot(dx, dy) || 1; dx /= L2; dy /= L2;
+      const r = w * 0.22 * c.f; if (Math.hypot(b.x - c.x, b.y - c.y) < r * 1.2) continue;
+      ctx.beginPath(); ctx.moveTo(c.x - dy * r, c.y + dx * r); ctx.lineTo(c.x + dy * r, c.y - dx * r); ctx.stroke();
+    }
   }
 
   function draw(now) {
@@ -139,37 +149,73 @@
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
     // ظل على الأرض
-    const g0 = ctx.createRadialGradient(W / 2, H * 0.9, 4, W / 2, H * 0.9, W * 0.32);
-    g0.addColorStop(0, 'rgba(65,199,188,.20)'); g0.addColorStop(1, 'rgba(65,199,188,0)');
-    ctx.fillStyle = g0; ctx.beginPath(); ctx.ellipse(W / 2, H * 0.9, W * 0.32, H * 0.05, 0, 0, Math.PI * 2); ctx.fill();
+    const g0 = ctx.createRadialGradient(W / 2, H * 0.92, 4, W / 2, H * 0.92, W * 0.32);
+    g0.addColorStop(0, 'rgba(65,199,188,.18)'); g0.addColorStop(1, 'rgba(65,199,188,0)');
+    ctx.fillStyle = g0; ctx.beginPath(); ctx.ellipse(W / 2, H * 0.92, W * 0.32, H * 0.05, 0, 0, Math.PI * 2); ctx.fill();
 
-    // الكف
-    const pg = ctx.createLinearGradient(P[0].x, P[0].y, P[9].x, P[9].y);
-    pg.addColorStop(0, 'rgba(65,199,188,.10)'); pg.addColorStop(1, 'rgba(234,223,203,.22)');
-    ctx.fillStyle = pg; ctx.beginPath(); PALM.forEach((i, j) => j ? ctx.lineTo(P[i].x, P[i].y) : ctx.moveTo(P[i].x, P[i].y)); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(234,223,203,.18)'; ctx.lineWidth = 1.5; ctx.stroke();
+    const unit = Math.min(S, Math.min(W, H) * 0.26);              // طول الكف على الشاشة تقريبًا
+    const ol = Math.max(2, unit * 0.028);
+    const palmPts = PALM.map(i => P[i]);
+    const palmZ = palmPts.reduce((s, p) => s + p.z, 0) / palmPts.length;
+    const pw = unit * 0.24;
 
-    // الصوابع: البعيد الأول
-    const wBase = Math.max(6, Math.min(S * 0.16, Math.min(W, H) * 0.05));
-    const order = FINGERS.map((f, i) => ({ f, i, z: (P[f[0]].z + P[f[3]].z) / 2 })).sort((a, b) => b.z - a.z);
-    // خطوط الكف (المفاصل)
-    [[0, 1], [0, 5], [5, 9], [9, 13], [13, 17], [0, 17]].forEach(([a, b]) => bone(P[a], P[b], wBase * 0.55, 0.8));
-    order.forEach(({ f, i }) => {
-      const pts = f.map(j => P[j]);
-      for (let j = 0; j < 3; j++) bone(pts[j], pts[j + 1], wBase * (1 - j * 0.16) * (i === 0 ? 1.08 : 1), 1);
-      // المفاصل
-      for (let j = 0; j < 4; j++) {
-        const p = pts[j]; ctx.fillStyle = 'rgba(4,12,28,.55)'; ctx.beginPath(); ctx.arc(p.x, p.y, wBase * 0.18 * p.f, 0, Math.PI * 2); ctx.fill();
+    // الدراع (من الرسغ لبعيد عكس اتجاه الكف)
+    {
+      let dx = P[0].x - P[9].x, dy = P[0].y - P[9].y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+      const nx = -dy, ny = dx;
+      const half = Math.max(unit * 0.3, Math.hypot(P[1].x - P[17].x, P[1].y - P[17].y) * 0.42);
+      const len = unit * 1.25, w0 = { x: P[0].x - dx * unit * 0.05, y: P[0].y - dy * unit * 0.05 };
+      const q = [{ x: w0.x + nx * half, y: w0.y + ny * half }, { x: w0.x + dx * len + nx * half * 1.1, y: w0.y + dy * len + ny * half * 1.1 },
+                 { x: w0.x + dx * len - nx * half * 1.1, y: w0.y + dy * len - ny * half * 1.1 }, { x: w0.x - nx * half, y: w0.y - ny * half }];
+      const fg = ctx.createLinearGradient(w0.x, w0.y, w0.x + dx * len, w0.y + dy * len);
+      fg.addColorStop(0, rgb(SKIN_D)); fg.addColorStop(1, 'rgba(226,166,122,0)');
+      polyPath(q); ctx.fillStyle = fg; ctx.fill();
+      const lg = ctx.createLinearGradient(w0.x, w0.y, w0.x + dx * len, w0.y + dy * len);
+      lg.addColorStop(0, LINE); lg.addColorStop(1, 'rgba(107,58,37,0)');
+      ctx.strokeStyle = lg; ctx.lineWidth = ol;
+      ctx.beginPath(); ctx.moveTo(q[0].x, q[0].y); ctx.lineTo(q[1].x, q[1].y); ctx.moveTo(q[3].x, q[3].y); ctx.lineTo(q[2].x, q[2].y); ctx.stroke();
+    }
+
+    // الأجزاء من البعيد للقريب: الكف + 5 صوابع
+    const parts = [{ palm: true, z: palmZ }];
+    FINGERS.forEach((f, i) => parts.push({ i, f: i === 0 ? [1, 2, 3, 4] : [f[0], f[1], f[2], f[3]], z: (P[f[1]].z + P[f[2]].z + P[f[3]].z) / 3 }));
+    parts.sort((a, b) => b.z - a.z);
+    let palmDrawn = false;
+    // باطن الإيد ولا ضهرها (الإيد كلها متوحدة على نفس الاتجاه في الداتا)
+    const cr = ((P[5].x - P[0].x) * (P[17].y - P[0].y) - (P[5].y - P[0].y) * (P[17].x - P[0].x)) * (mirror ? -1 : 1);
+    for (const part of parts) {
+      if (part.palm) {
+        polyPath(palmPts);
+        ctx.strokeStyle = LINE; ctx.lineWidth = pw + ol * 2; ctx.stroke();
+        ctx.fillStyle = skinAt(palmZ); ctx.fill(); ctx.strokeStyle = skinAt(palmZ); ctx.lineWidth = pw; ctx.stroke();
+        if (cr < 0) {                                              // خطوط الكف لما الباطن باين
+          const at = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
+          ctx.strokeStyle = 'rgba(107,58,37,.45)'; ctx.lineWidth = Math.max(1, ol * 0.7);
+          const h0 = at(P[17], P[0], 0.28), h1 = at(P[9], P[0], 0.3), h2 = at(P[5], P[0], 0.22);
+          ctx.beginPath(); ctx.moveTo(h0.x, h0.y); ctx.quadraticCurveTo(h1.x, h1.y, h2.x, h2.y); ctx.stroke();
+          const l0 = at(P[5], P[1], 0.45), l1 = at(at(P[5], P[0], 0.55), P[1], 0.2), l2 = at(P[0], P[1], 0.2);
+          ctx.beginPath(); ctx.moveTo(l0.x, l0.y); ctx.quadraticCurveTo(l1.x, l1.y, l2.x, l2.y); ctx.stroke();
+        }
+        palmDrawn = true; continue;
       }
-      // طرف الصباع منوّر
-      const tip = pts[3], r = wBase * 0.62 * tip.f;
-      const tg = ctx.createRadialGradient(tip.x, tip.y, 0, tip.x, tip.y, r * 2.4);
-      tg.addColorStop(0, 'rgba(243,144,101,.55)'); tg.addColorStop(1, 'rgba(243,144,101,0)');
-      ctx.fillStyle = tg; ctx.beginPath(); ctx.arc(tip.x, tip.y, r * 2.4, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#F7B08F'; ctx.beginPath(); ctx.arc(tip.x, tip.y, r * 0.42, 0, Math.PI * 2); ctx.fill();
-    });
-    // الرسغ
-    ctx.fillStyle = 'rgba(65,199,188,.9)'; ctx.beginPath(); ctx.arc(P[0].x, P[0].y, wBase * 0.42 * P[0].f, 0, Math.PI * 2); ctx.fill();
+      const pts = part.f.map(j => P[j]);
+      const w = unit * FW[part.i] * (part.i === 0 ? 1 : 1);
+      const color = skinAt(part.z);
+      finger(pts, w, ol, color);
+      if (palmDrawn) {
+        // نمسح دايرة الحدود اللي عند قاعدة الصباع جوه الكف عشان يبان طالع منه
+        ctx.save(); polyPath(palmPts); ctx.clip();
+        ctx.fillStyle = color; ctx.beginPath(); ctx.arc(pts[0].x, pts[0].y, (w * pts[0].f) / 2 + ol, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      // ضافر صغير
+      const a = pts[2], b = pts[3]; let dx = b.x - a.x, dy = b.y - a.y; const d = Math.hypot(dx, dy);
+      if (cr > 0 && d > w * 0.5 && part.i) {
+        dx /= d; dy /= d; const r = w * 0.27 * b.f;
+        ctx.fillStyle = 'rgba(255,232,214,.9)'; ctx.strokeStyle = 'rgba(107,58,37,.35)'; ctx.lineWidth = Math.max(1, ol * 0.5);
+        ctx.beginPath(); ctx.ellipse(b.x - dx * r * 0.7, b.y - dy * r * 0.7, r * 0.85, r * 0.62, Math.atan2(dy, dx), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    }
   }
 
   function show(key, replay) {
