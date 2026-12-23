@@ -42,8 +42,10 @@
   let shownText = null;
   function renderText() {
     if (engine.text === shownText) return;
+    const grew = shownText !== null && engine.text.length > shownText.length, shrank = shownText !== null && engine.text.length < shownText.length;
     shownText = engine.text;
     const box = $('textbox');
+    if (grew || shrank) { box.classList.remove('bump', 'del'); void box.offsetWidth; box.classList.add(grew ? 'bump' : 'del'); }
     box.textContent = '';
     if (!engine.text) { box.innerHTML = '<span class="ph">الحروف اللي بتعملها هتظهر هنا...</span>'; return; }
     box.append(document.createTextNode(engine.text));
@@ -52,15 +54,37 @@
 
   const history = [];
   function showSpoken(text) {
-    const s = $('spoken'); s.classList.remove('empty'); s.textContent = '🔊 ' + text;
+    const s = $('spoken'); s.classList.remove('empty', 'new'); void s.offsetWidth; s.classList.add('new');
+    s.querySelector('.t').textContent = text;
+    toast(text);
     history.unshift(text); if (history.length > 8) history.pop();
     const ul = $('hist'); ul.textContent = '';
     history.slice(1).forEach(t => {
       const li = document.createElement('li');
-      const b = document.createElement('button'); b.textContent = '🔊'; b.title = 'انطقها تاني'; b.onclick = () => Voice.say(t);
+      const b = document.createElement('button'); b.innerHTML = '<svg class="i"><use href="#i-play"/></svg>'; b.title = 'انطقها تاني'; b.setAttribute('aria-label', 'انطقها تاني'); b.onclick = () => Voice.say(t);
       li.append(b, document.createTextNode(t)); ul.append(li);
     });
-    const f = $('flash'); f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 60);
+    const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+  }
+
+  // ---------------- toast + wave while speaking ----------------
+  let toastT = 0;
+  function toast(text) {
+    $('toastTxt').textContent = text; const t = $('toast'); t.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600);
+  }
+  const waveBars = [];
+  for (let i = 0; i < 14; i++) { const b = document.createElement('i'); $('spokenWave').appendChild(b); waveBars.push(b); }
+  let talking = false, waveRaf = 0;
+  function setTalking(on) {
+    talking = on; $('spoken').classList.toggle('talking', on);
+    if (on && !waveRaf) waveRaf = requestAnimationFrame(waveLoop);
+  }
+  function waveLoop(now) {
+    const t = now / 1000;
+    waveBars.forEach((b, i) => { b.style.height = (talking ? 5 + Math.abs(Math.sin(t * 10 + i * .9) * Math.sin(t * 3.1 + i * .4)) * 22 : 5).toFixed(1) + 'px'; });
+    waveRaf = talking ? requestAnimationFrame(waveLoop) : 0;
+    if (!talking) waveBars.forEach(b => b.style.height = '5px');
   }
 
   // ---------------- voice ----------------
@@ -113,6 +137,7 @@
       const u = new SpeechSynthesisUtterance(text);
       u.lang = chosen ? chosen.lang : 'ar-EG'; if (chosen) u.voice = chosen;
       u.rate = +$('rate').value;
+      u.onstart = () => setTalking(true); u.onend = u.onerror = () => setTalking(false);
       synth.speak(u);
     }
 
@@ -141,7 +166,9 @@
         try {
           const url = await fetchLocal(text);
           if (audio) audio.pause();
-          audio = new Audio(url); await audio.play(); return;
+          audio = new Audio(url);
+          audio.onplay = () => setTalking(true); audio.onended = audio.onpause = () => setTalking(false);
+          await audio.play(); return;
         } catch (e) {
           console.warn('VoiceTut failed, using browser voice:', e);
           chip('stVoice', 'err', 'VoiceTut مش شغال - صوت المتصفح');
@@ -236,24 +263,27 @@
       : err && err.name === 'NotReadableError' ? 'الكاميرا مفتوحة في برنامج تاني (زي Jupyter أو Zoom). اقفله وجرّب تاني.'
       : !navigator.mediaDevices ? 'المتصفح مش سامح بالكاميرا هنا. افتح الصفحة من start-windows.bat (localhost) أو من Chrome/Edge.'
       : 'حصلت مشكلة: ' + (err && err.message || err) + ' — اتأكد إن النت شغال (MediaPipe بيتحمّل من النت أول مرة).';
-    $('startErr').textContent = msg; $('startErr').hidden = false; $('startBox').hidden = false;
+    $('startErr').textContent = msg; $('startErr').hidden = false; $('startBox').hidden = false; $('startBox').classList.remove('leaving', 'busy');
     chip('stCam', 'err', 'الكاميرا');
   }
 
   async function start() {
-    $('startBtn').disabled = true; $('startErr').hidden = true;
+    $('startBtn').disabled = true; $('startErr').hidden = true; $('startBox').classList.add('busy');
     Voice.unlock();
     try {
       chip('stCam', 'busy', 'بيفتح الكاميرا...');
       await Promise.all([openCamera(LS.get('cam', null)).catch(() => openCamera(null)), loadLandmarker()]);
-      $('startBox').hidden = true; $('stopBtn').hidden = false; $('letterCard').hidden = false;
+      video.classList.add('on'); $('startBox').classList.add('leaving');
+      setTimeout(() => { $('startBox').hidden = true; $('startBox').classList.remove('leaving'); }, 600);
+      $('stopBtn').hidden = false; $('letterCard').hidden = false;
       engine.reset(performance.now() / 1000); shownText = null; renderText();
       running = true; requestAnimationFrame(loop);
     } catch (e) { showErr(e); }
-    $('startBtn').disabled = false;
+    $('startBtn').disabled = false; $('startBox').classList.remove('busy');
   }
   function stop() {
     running = false; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
+    video.classList.remove('on'); $('stage').classList.remove('hand', 'two');
     $('startBox').hidden = false; $('stopBtn').hidden = true; $('letterCard').hidden = true;
     chip('stCam', '', 'الكاميرا'); chip('stFps', '', '-- fps'); ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
@@ -285,8 +315,13 @@
     const cc = $('cmdChip');
     if (ev.mode === 'two' && ev.cmd) { cc.hidden = false; chip('cmdChip', ev.cmd === 'none' ? '' : 'ok', `${ev.cmd} ${(ev.cconf * 100).toFixed(0)}%`); }
     else cc.hidden = true;
+    $('stage').classList.toggle('hand', ev.mode === 'one');
+    $('stage').classList.toggle('two', ev.mode === 'two' || ev.mode === 'grace');
+    $('letterCard').classList.toggle('ok', ev.mode === 'one' && ev.conf >= engine.o.CONF);
     if (ev.mode === 'one' && ev.letter) {
-      $('letterCh').textContent = Core.AR[ev.letter] || '?'; $('letterNm').textContent = ev.letter;
+      const chEl = $('letterCh'), ch = Core.AR[ev.letter] || '?';
+      if (chEl.textContent !== ch) { chEl.textContent = ch; chEl.classList.remove('pop'); void chEl.offsetWidth; chEl.classList.add('pop'); }
+      $('letterNm').textContent = ev.letter;
       $('confBar').firstElementChild.style.width = (ev.conf * 100).toFixed(0) + '%';
       $('confBar').classList.toggle('low', ev.conf < engine.o.CONF);
     } else if (ev.mode === 'none') {
