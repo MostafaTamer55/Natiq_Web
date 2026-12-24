@@ -91,6 +91,15 @@ nav .btn{margin-inline-start:auto}
   background:rgba(7,14,32,.72);border:1px solid var(--line);color:var(--ink-3);transition:all .4s var(--ease)}
 .stage .done.on{color:#2a1206;background:var(--orange);border-color:var(--orange);box-shadow:0 10px 30px -10px var(--orange-glow);transform:scale(1.06)}
 .stage .done svg{width:16px;height:16px}
+.stage .snd{position:absolute;top:116px;inset-inline-end:24px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;cursor:pointer;
+  background:rgba(7,14,32,.72);border:1px solid var(--line);color:var(--ink-3);transition:all .3s var(--ease)}
+.stage .snd:hover{color:var(--ink);border-color:rgba(65,199,188,.6)}
+.stage .snd[aria-pressed="true"]{color:var(--teal);border-color:rgba(65,199,188,.6);box-shadow:0 0 0 5px rgba(65,199,188,.08)}
+.stage .snd svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stage .snd .on,.stage .snd[aria-pressed="true"] .off{display:none}
+.stage .snd[aria-pressed="true"] .on{display:block}
+.stage .snd:not([aria-pressed="true"])::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid rgba(65,199,188,.5);animation:sndPing 2.4s var(--ease) infinite}
+@keyframes sndPing{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.6);opacity:0}}
 
 /* marquee */
 .marquee{padding:26px 0;border-block:1px solid var(--line);overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
@@ -208,6 +217,7 @@ footer .container{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justif
 @media (max-width:520px){
   .stage .pred{top:60px;inset-inline-start:14px;padding:8px 12px}.stage .pred .meter{width:56px}.stage .pred .ch{font-size:32px;min-width:34px}
   .stage .done{top:60px;inset-inline-end:14px}
+  .stage .snd{top:106px;inset-inline-end:14px;width:36px;height:36px}
   .stage .sentence{inset-inline:14px;bottom:14px}.stage .sentence .txt{font-size:21px}
   .stage .rec{inset-inline-start:48px}.stage .demo-tag{inset-inline-end:48px}
   section{padding:80px 0}

@@ -95,16 +95,26 @@
   // فيديو إيد حقيقية من غير خلفية (WebM شفاف). Safari مبيعرضش شفافية WebM، فبياخد MP4 بخلفية غامقة وحواف بتختفي.
   const SAFARI = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
   const canWebm = !SAFARI && vid.canPlayType('video/webm; codecs="vp9"');
-  vid.src = 'assets/demo/' + (canWebm ? 'hand.webm' : 'hand.mp4') + '?v=20261224d';
+  vid.src = 'assets/demo/' + (canWebm ? 'hand.webm' : 'hand.mp4') + '?v=20261224e';
   if (!canWebm) handEl.classList.add('flat');
 
-  // كل حرف في الفيديو بيبدأ إمتى (بالثانية)، من حركة الإيد في الفيديو نفسه
-  const TL = [[0.1, 'ا'], [1.25, 'خ'], [3.08, 'د'], [4.3, 'ذ'], [5.25, 'ت'], [6.2, 'ش'], [7.05, 'ق'], [8.2, 'ي'], [9.2, 'لا']];
-  const TYPE_AFTER = .3;
-  let shown = -1, typedN = 0, speaking = false, outro = false;
+  // كل إشارة في الفيديو بتثبت إمتى (بالثانية)، من حركة الإيد في الفيديو نفسه. true = مسافة قبلها (كلمة جديدة)
+  const TL = [[1.15, 'ال'], [2.8, 'س'], [4.5, 'لا'], [6.1, 'م'], [8.4, 'ع', true], [10.2, 'ل'], [11.65, 'ي'], [13.35, 'ك'], [14.97, 'م']];
+  const TYPE_AFTER = .3, DONE_T = 15.7, SPEAK_T = 16.3, SPEAK_END = 17.7;
+  let shown = -1, typedN = 0, speaking = false, phase = 0;   // phase: 0 كتابة، 1 Done، 2 بيتكلم، 3 خلص
+
+  // الصوت جاهز مسبقاً (salam.mp3). المتصفح مبيسمحش بصوت قبل ما الزائر يدوس، فالصوت بيشتغل بعد زرار السماعة
+  const sndBtn = $('#demoSnd'); let soundOn = false, voice = null;
+  sndBtn.addEventListener('click', () => {
+    soundOn = !soundOn; sndBtn.setAttribute('aria-pressed', soundOn);
+    sndBtn.setAttribute('aria-label', soundOn ? 'اقفل صوت العرض' : 'شغّل صوت العرض'); sndBtn.title = soundOn ? 'اقفل الصوت' : 'شغّل الصوت';
+    if (soundOn && !voice) { voice = new Audio('assets/demo/salam.mp3?v=20261224e'); voice.preload = 'auto'; voice.load(); }
+    if (!soundOn && voice) voice.pause();
+  });
+  function sayIt() { if (soundOn && voice) { voice.currentTime = 0; voice.play().catch(() => {}); } }
 
   function setCaret() { txtEl.innerHTML = '<span class="tx"></span><i class="caret"></i>'; }
-  function typedText(n) { return TL.slice(0, n).map(x => x[1]).join(' '); }
+  function typedText(n) { return TL.slice(0, n).map(x => (x[2] ? ' ' : '') + x[1]).join(''); }
   function setTyped(n) {
     typedN = n; let tx = txtEl.querySelector('.tx'); if (!tx) { setCaret(); tx = txtEl.querySelector('.tx'); }
     tx.textContent = typedText(n); tx.classList.remove('bump'); void tx.offsetWidth; tx.classList.add('bump');
@@ -115,24 +125,24 @@
     chEl.textContent = TL[i][1]; chEl.classList.remove('pop'); void chEl.offsetWidth; chEl.classList.add('pop');
     confEl.style.width = (84 + ((i * 37) % 14)).toFixed(0) + '%';
   }
-  function reset() { setCaret(); typedN = 0; showLetter(-1); sentEl.classList.remove('speaking'); doneEl.classList.remove('on'); }
+  function reset() { setCaret(); typedN = 0; phase = 0; speaking = false; showLetter(-1); sentEl.classList.remove('speaking'); doneEl.classList.remove('on'); }
   function sync() {
-    if (outro) return;
-    const t = vid.currentTime; let i = -1;
-    for (let k = 0; k < TL.length; k++) if (t >= TL[k][0]) i = k;
-    if (i < shown) reset();                          // الفيديو رجع للأول
-    if (i !== shown) { if (i > shown + 1 || i < 0) showLetter(i); else { confEl.style.width = '18%'; showLetter(i); } }
-    let n = 0; for (let k = 0; k < TL.length; k++) if (t >= TL[k][0] + TYPE_AFTER) n = k + 1;
-    if (n !== typedN) setTyped(n);
+    const t = vid.currentTime;
+    if (phase && t < DONE_T - .2) reset();            // الفيديو رجع لورا (لف من الأول)
+    if (phase === 0) {
+      let i = -1; for (let k = 0; k < TL.length; k++) if (t >= TL[k][0]) i = k;
+      if (i < shown) reset();
+      if (i !== shown) { if (i > shown + 1 || i < 0) showLetter(i); else { confEl.style.width = '18%'; showLetter(i); } }
+      let n = 0; for (let k = 0; k < TL.length; k++) if (t >= TL[k][0] + TYPE_AFTER) n = k + 1;
+      if (n !== typedN) setTyped(n);
+      if (t >= DONE_T) { phase = 1; setTyped(TL.length); doneEl.classList.add('on'); showLetter(-1); const c = txtEl.querySelector('.caret'); if (c) c.remove(); }
+    }
+    if (phase === 1 && t >= SPEAK_T) { phase = 2; speaking = true; sentEl.classList.add('speaking'); sayIt(); }
+    if (phase === 2 && t >= SPEAK_END) { phase = 3; speaking = false; sentEl.classList.remove('speaking'); doneEl.classList.remove('on'); }
   }
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  vid.addEventListener('ended', async () => {          // آخر الفيديو: Done وبعدين الصوت، وبعدين من الأول
-    outro = true; setTyped(TL.length);
-    await wait(500); doneEl.classList.add('on'); showLetter(-1); await wait(1000);
-    const c = txtEl.querySelector('.caret'); if (c) c.remove();
-    sentEl.classList.add('speaking'); speaking = true; await wait(2300); speaking = false;
-    doneEl.classList.remove('on'); sentEl.classList.remove('speaking'); await wait(500);
-    reset(); outro = false; vid.currentTime = 0; vid.play().catch(() => {});
+  vid.addEventListener('ended', async () => {          // آخر الفيديو: وقفة صغيرة وبعدين من الأول
+    await wait(700); reset(); vid.currentTime = 0; vid.play().catch(() => {});
   });
 
   let wv = new Array(BARS).fill(0);
@@ -146,10 +156,10 @@
     requestAnimationFrame(frame);
   }
   if (RM) {                                          // تقليل الحركة: أول صورة من الفيديو ثابتة
-    chEl.textContent = 'ا'; confEl.style.width = '92%'; txtEl.textContent = typedText(TL.length);
+    chEl.textContent = 'م'; confEl.style.width = '92%'; txtEl.textContent = typedText(TL.length); sndBtn.hidden = true;
   } else {
     reset(); requestAnimationFrame(frame);
     // الفيديو بيشتغل بس وهو باين على الشاشة
-    new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (!outro) vid.play().catch(() => {}); } else vid.pause(); }), { threshold: .15 }).observe(handEl);
+    new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) vid.play().catch(() => {}); else { vid.pause(); if (voice) voice.pause(); } }), { threshold: .15 }).observe(handEl);
   }
 })();
