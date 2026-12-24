@@ -43,30 +43,21 @@ nav .btn{margin-inline-start:auto}
 .hero .meta b{color:var(--ink);font-family:var(--f-display)}
 
 /* hero stage (animated demo) */
-.stage{position:relative;aspect-ratio:1/1.02;border-radius:28px;overflow:hidden;opacity:0;animation:stageIn 1.2s var(--ease) .35s forwards}
+.stage{position:relative;aspect-ratio:1/1.02;overflow:visible;opacity:0;animation:stageIn 1.2s var(--ease) .35s forwards}
 @keyframes stageIn{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:none}}
-.stage::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
-  background:conic-gradient(from var(--ang,0deg),transparent 0 70%,rgba(var(--a-rgb),.9) 80%,rgba(var(--b-rgb),.9) 88%,transparent 95%);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 7s linear infinite}
 @property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes spin{to{--ang:360deg}}
-.stage .cam{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,var(--card-2) 0%,var(--bg-2) 60%,var(--bg) 100%)}
-.stage .cam::before{content:"";position:absolute;inset:0;opacity:.35;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px;
-  -webkit-mask:radial-gradient(circle at 50% 45%,#000 30%,transparent 75%);mask:radial-gradient(circle at 50% 45%,#000 30%,transparent 75%)}
-.stage .hand-vid{position:absolute;left:50%;top:47%;width:min(70%,460px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
-.stage .hand-vid::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,rgba(var(--a-rgb),.22) 0%,rgba(var(--a-rgb),.07) 45%,transparent 70%);animation:handGlow 3.2s ease-in-out infinite}
+/* الإيد عايمة على الصفحة من غير فريم: بتطلع وتنزل بهدوء */
+.stage .hand-vid{position:absolute;left:50%;top:46%;width:min(88%,560px);aspect-ratio:1;translate:-50% -50%;pointer-events:none;animation:floatY 6s ease-in-out infinite}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.stage .hand-vid::before{content:"";position:absolute;inset:-4%;border-radius:50%;background:radial-gradient(circle,rgba(var(--a-rgb),.24) 0%,rgba(var(--b-rgb),.08) 42%,transparent 68%);animation:handGlow 3.2s ease-in-out infinite}
 .stage .hand-vid video{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 24px 28px rgba(0,0,0,.5))}
 .stage .hand-vid.flat video{filter:none;-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%)}
 @keyframes handGlow{0%,100%{opacity:.75;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
-@media (max-width:760px){.stage .hand-vid{top:45%;width:min(60%,340px)}}
-@media (prefers-reduced-motion:reduce){.stage .hand-vid::before{animation:none}}
-.stage .corner{position:absolute;width:26px;height:26px;border:2px solid rgba(var(--a-rgb),.7);border-radius:4px}
-.stage .corner.tl{top:18px;left:18px;border-right:0;border-bottom:0}.stage .corner.tr{top:18px;right:18px;border-left:0;border-bottom:0}
-.stage .corner.bl{bottom:18px;left:18px;border-right:0;border-top:0}.stage .corner.br{bottom:18px;right:18px;border-left:0;border-top:0}
-.stage .rec{position:absolute;top:22px;inset-inline-start:56px;display:flex;align-items:center;gap:7px;font:700 12px var(--f-display);color:var(--ink-2)}
-.stage .rec i{width:8px;height:8px;border-radius:50%;background:#FF5A5A;animation:blink 1.4s ease-in-out infinite}
+@media (max-width:760px){.stage .hand-vid{top:45%;width:min(80%,380px)}}
+@media (prefers-reduced-motion:reduce){.stage .hand-vid,.stage .hand-vid::before{animation:none}}
 @keyframes blink{50%{opacity:.25}}
-.stage .demo-tag{position:absolute;top:18px;inset-inline-end:56px;font:700 11px var(--f-display);color:var(--ink-3);padding:4px 9px;border-radius:999px;border:1px solid var(--line)}
+.stage .demo-tag{position:absolute;top:18px;inset-inline-end:24px;font:700 11px var(--f-display);color:var(--ink-3);padding:4px 9px;border-radius:999px;border:1px solid var(--line)}
 .stage .pred{position:absolute;top:66px;inset-inline-start:24px;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 18px;border-radius:16px;
   background:rgba(var(--bg-rgb),.72);border:1px solid var(--line);backdrop-filter:blur(10px)}
 .stage .pred .ch{font:900 40px/1 var(--f-display);color:var(--cream);min-width:44px;text-align:center}
@@ -219,8 +210,7 @@ footer .container{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justif
   .stage .done{top:60px;inset-inline-end:14px}
   .stage .snd{top:106px;inset-inline-end:14px;width:36px;height:36px}
   .stage .sentence{inset-inline:14px;bottom:14px}.stage .sentence .txt{font-size:21px}
-  .stage .rec{inset-inline-start:48px}.stage .demo-tag{inset-inline-end:48px}
-  section{padding:80px 0}
+    section{padding:80px 0}
 }
 
 .new-tag{display:inline-block;margin-inline-end:6px;padding:1px 9px;border-radius:999px;background:var(--orange-soft);color:var(--orange);border:1px solid rgba(var(--b-rgb),.4);font:700 12px/1.7 var(--f-display)}
