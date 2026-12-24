@@ -8,6 +8,7 @@
   const MP_CDNS = [`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}`,
                    `https://unpkg.com/@mediapipe/tasks-vision@${MP_VERSION}`];
   const HAND_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+  const HOLISTIC_MODEL = 'https://storage.googleapis.com/mediapipe-models/holistic_landmarker/holistic_landmarker/float16/latest/holistic_landmarker.task';
   const CONNECTIONS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
     [9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20]];
   const Core = window.NatiqCore;
@@ -224,22 +225,102 @@
   let landmarker = null, stream = null, running = false, lastVideoTime = -1;
   let fpsN = 0, fpsT = performance.now(), detMs = 0;
 
-  async function loadLandmarker() {
-    if (landmarker) return landmarker;
-    chip('stModel', 'busy', 'بيحمّل MediaPipe...');
+  let vision = null;
+  async function loadVision() {
+    if (vision) return vision;
     let mod = null, base = null, lastErr = null;
     for (const cdn of MP_CDNS) {            // لو CDN واحد مقفول جرّب التاني
       try { mod = await import(`${cdn}/vision_bundle.mjs`); base = cdn; break; } catch (e) { lastErr = e; console.warn('CDN failed:', cdn, e); }
     }
     if (!mod) throw lastErr;
-    const { FilesetResolver, HandLandmarker } = mod;
-    const files = await FilesetResolver.forVisionTasks(`${base}/wasm`);
+    vision = { mod, files: await mod.FilesetResolver.forVisionTasks(`${base}/wasm`) };
+    return vision;
+  }
+
+  async function loadLandmarker() {
+    if (landmarker) return landmarker;
+    chip('stModel', 'busy', 'بيحمّل MediaPipe...');
+    const { mod: { HandLandmarker }, files } = await loadVision();
     const opts = d => ({ baseOptions: { modelAssetPath: HAND_MODEL, delegate: d }, runningMode: 'VIDEO', numHands: 2,
       minHandDetectionConfidence: 0.4, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
     try { landmarker = await HandLandmarker.createFromOptions(files, opts('GPU')); }
     catch (e) { console.warn('GPU delegate failed, CPU:', e); landmarker = await HandLandmarker.createFromOptions(files, opts('CPU')); }
-    chip('stModel', 'ok', 'الموديل جاهز (31 حرف + تحكم)');
+    if (!wordsMode) chip('stModel', 'ok', 'الموديل جاهز (31 حرف + تحكم)');
+    else chip('stModel', 'ok', `الموديل جاهز (${words.model.labels.length - 2} كلمات)`);
     return landmarker;
+  }
+
+  // ---------------- وضع الكلمات: Holistic (جسم + إيدين) -> NatiqWords -> كلمة ----------------
+  let wordsMode = false, holistic = null, words = null, wordShownAt = -1e9;
+  const flip = document.createElement('canvas'), fctx = flip.getContext('2d');
+
+  function loadScript(src) {
+    return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('مش قادر أحمّل ' + src)); document.head.append(s); });
+  }
+  async function loadWords() {                       // بيتحمّل أول مرة بس لما تختار "كلمات"
+    if (!words) {
+      if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224d');
+      words = new window.NatiqWords.WordsEngine(window.NATIQ_WORDS_MODEL);
+      const box = $('wordList'); box.textContent = 'الكلمات المتاحة (نزّل إيدك بين الكلمة والتانية): ';
+      words.model.labels.filter(l => !window.NatiqWords.SILENT.has(l)).forEach(l => { const b = document.createElement('b'); b.textContent = words.model.arabic[l]; box.append(b); });
+    }
+    if (!holistic) {
+      const { mod: { HolisticLandmarker }, files } = await loadVision();
+      const opts = d => ({ baseOptions: { modelAssetPath: HOLISTIC_MODEL, delegate: d }, runningMode: 'VIDEO',
+        minFaceDetectionConfidence: 0.5, minPoseDetectionConfidence: 0.5, minHandLandmarksConfidence: 0.5 });
+      try { holistic = await HolisticLandmarker.createFromOptions(files, opts('GPU')); }
+      catch (e) { console.warn('GPU delegate failed, CPU:', e); holistic = await HolisticLandmarker.createFromOptions(files, opts('CPU')); }
+    }
+  }
+  function showMode() {
+    $('modeLetters').setAttribute('aria-pressed', String(!wordsMode)); $('modeWords').setAttribute('aria-pressed', String(wordsMode));
+    $('wordList').hidden = $('speakWordsBox').hidden = !wordsMode;
+    $('letterCard').classList.toggle('word', wordsMode);
+    $('letterCh').innerHTML = $('letterNm').innerHTML = '&nbsp;'; $('confBar').firstElementChild.style.width = '0';
+  }
+  async function setMode(w) {
+    if (w === wordsMode) return;
+    if (w) {
+      $('modeWords').disabled = true; chip('stModel', 'busy', 'بيحمّل موديل الكلمات...');
+      try { await loadWords(); }
+      catch (e) { console.error(e); chip('stModel', 'err', 'موديل الكلمات ماتحمّلش'); toast('موديل الكلمات ماتحمّلش. اتأكد من النت وجرّب تاني.'); return; }
+      finally { $('modeWords').disabled = false; }
+      words.reset();
+    }
+    const text = engine.text; engine.reset(performance.now() / 1000); engine.text = text;   // الجملة بتفضل زي ما هي
+    detMs = 0; wordsMode = w; showMode();
+    chip('stModel', 'ok', w ? `الموديل جاهز (${words.model.labels.length - 2} كلمات)` : 'الموديل جاهز (31 حرف + تحكم)');
+  }
+  $('modeLetters').onclick = () => setMode(false); $('modeWords').onclick = () => setMode(true);
+  $('optSpeakWords').checked = LS.get('speakWords', '0') === '1';
+  $('optSpeakWords').onchange = e => LS.set('speakWords', e.target.checked ? '1' : '0');
+
+  /** نقط Holistic من الصورة المعكوسة -> كلمة + أوامر Done/space/delete بالإيدين */
+  function handleWordsFrame(pose, lh, rh, w, h, nowS) {
+    const r = words.step(window.NatiqWords.rawFrame(pose, lh, rh, w / h), nowS);
+    // الأوامر: بس لو الإيدين مرفوعين قدام الجسم (مش نازلين جنبه)
+    const up = p => p && pose && p[0].y < (pose[11].y + pose[12].y) / 2 + 0.9 * Math.abs(pose[11].x - pose[12].x) * w / h;
+    const both = up(lh) && up(rh), before = engine.text;
+    const hands = both ? [lh, rh].map(p => p.map(q => [1 - q.x, q.y])) : [];
+    const ev = engine.step({ hands, w, h, now: nowS });
+    if (ev.deleted) engine.text = before.trimEnd().replace(/\S+$/, '');      // في وضع الكلمات المسح بيشيل كلمة
+    if (r.word) {
+      engine.text += (engine.text && !engine.text.endsWith(' ') ? ' ' : '') + r.word + ' ';
+      const ch = $('letterCh'); ch.textContent = r.word; ch.classList.remove('pop'); void ch.offsetWidth; ch.classList.add('pop');
+      wordShownAt = nowS;
+      if ($('optSpeakWords').checked) Voice.say(r.word);
+    }
+    const isWord = r.label && !window.NatiqWords.SILENT.has(r.label), sure = isWord && r.conf >= words.gate.conf;
+    if (!r.word && nowS - wordShownAt > 2) $('letterCh').innerHTML = '&nbsp;';
+    $('letterNm').textContent = !pose ? 'مش شايف كتافك' : !r.label ? 'لحظة...' : sure ? 'متأكد' : r.label === 'idle' ? 'مستني إشارة' : 'مش متأكد';
+    $('confBar').firstElementChild.style.width = (isWord ? r.conf * 100 : 0).toFixed(0) + '%';
+    $('confBar').classList.toggle('low', !sure); $('letterCard').classList.toggle('ok', !!sure);
+    chip('modeChip', both ? 'busy' : pose ? 'ok' : '', both ? 'أوامر (إيدين)' : pose ? 'كلمات' : 'خلّي كتافك باينة في الكاميرا');
+    const cc = $('cmdChip'); cc.hidden = !(both && ev.cmd);
+    if (!cc.hidden) chip('cmdChip', ev.cmd === 'none' ? '' : 'ok', `${ev.cmd} ${(ev.cconf * 100).toFixed(0)}%`);
+    $('stage').classList.toggle('hand', !both && !!(lh || rh)); $('stage').classList.toggle('two', !!both);
+    afterStep(ev, r.label ? `${r.label} ${r.conf.toFixed(2)}` : '-', w, h);
+    return r;
   }
 
   async function openCamera(deviceId) {
@@ -328,15 +409,19 @@
     } else if (ev.mode === 'none') {
       $('letterCh').innerHTML = '&nbsp;'; $('letterNm').innerHTML = '&nbsp;'; $('confBar').firstElementChild.style.width = '0';
     }
+    if (ev.added && ev.added !== ' ') pulseLetter(ev.added);
+    afterStep(ev, engine.dbg || '-', w, h);
+    return ev;
+  }
+
+  function afterStep(ev, dbg, w, h) {                // مشترك بين وضع الحروف ووضع الكلمات
     $('doneRing').classList.toggle('on', engine.doneProgress > 0);
     $('doneArc').style.strokeDashoffset = String(264 * (1 - engine.doneProgress));
-    if (ev.added && ev.added !== ' ') pulseLetter(ev.added);
     if (ev.prefetch) Voice.prefetch(ev.prefetch);
     if (ev.say) { Voice.say(ev.say); showSpoken(ev.say); }
     renderText();
-    if ($('optDebug').checked) { $('debugLine').hidden = false; $('debugLine').textContent = `${engine.dbg || '-'} | MediaPipe ${detMs.toFixed(1)} ms | ${w}×${h}`; }
+    if ($('optDebug').checked) { $('debugLine').hidden = false; $('debugLine').textContent = `${dbg} | MediaPipe ${detMs.toFixed(1)} ms | ${w}×${h}`; }
     else $('debugLine').hidden = true;
-    return ev;
   }
 
   function loop() {
@@ -344,12 +429,25 @@
     if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
       lastVideoTime = video.currentTime;
       const t0 = performance.now();
-      const res = landmarker.detectForVideo(video, t0);
+      const W = video.videoWidth, H = video.videoHeight, useWords = wordsMode;
+      let res;
+      if (useWords) {                                // التدريب كان على صورة معكوسة (selfie)، فبنعكسها قبل Holistic
+        const k = Math.min(1, 720 / Math.max(W, H)); flip.width = Math.round(W * k); flip.height = Math.round(H * k);
+        fctx.setTransform(-1, 0, 0, 1, flip.width, 0); fctx.drawImage(video, 0, 0, flip.width, flip.height);
+        res = holistic.detectForVideo(flip, t0);
+      } else res = landmarker.detectForVideo(video, t0);
       const t1 = performance.now();
       detMs = detMs ? detMs * 0.9 + (t1 - t0) * 0.1 : t1 - t0;
-      const hands = (res.landmarks || []).map(l => l.map(p => [p.x, p.y]));
-      drawHands(hands);
-      handleFrame(hands, video.videoWidth, video.videoHeight, t1 / 1000);
+      if (useWords) {
+        const one = l => l && l[0] && l[0].length ? l[0] : null;
+        const lh = one(res.leftHandLandmarks), rh = one(res.rightHandLandmarks);
+        drawHands([lh, rh].filter(Boolean).map(l => l.map(p => [1 - p.x, p.y])));
+        handleWordsFrame(one(res.poseLandmarks), lh, rh, W, H, t0 / 1000);
+      } else {
+        const hands = (res.landmarks || []).map(l => l.map(p => [p.x, p.y]));
+        drawHands(hands);
+        handleFrame(hands, W, H, t1 / 1000);
+      }
       fpsN++;
       if (t1 - fpsT >= 1000) {
         chip('stFps', 'ok', `${Math.round(fpsN * 1000 / (t1 - fpsT))} fps · ${detMs.toFixed(0)} ms`);
@@ -360,5 +458,5 @@
   }
 
   // للاختبار من الـ console: natiq.feed([[ [x,y] x21 ]], 1280, 720, seconds)
-  window.natiq = { engine, Voice, feed: (hands, w, h, t) => handleFrame(hands, w || 1280, h || 720, t) };
+  window.natiq = { engine, Voice, setMode, feedWords: handleWordsFrame, get words() { return words; }, feed: (hands, w, h, t) => handleFrame(hands, w || 1280, h || 720, t) };
 })();

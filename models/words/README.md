@@ -1,26 +1,31 @@
-# Words Model (`nateq_words_model.keras`)
+# موديل الكلمات (`nateq_words_model.keras`)
 
-Dynamic Arabic Sign Language word-level recognition model (`Conv1D + BiLSTM`) trained with `tools/nateq_words_training.ipynb`.
+بيتعرّف على 4 كلمات متحركة: **أهلا، اسمي، بخير، ماما**، ومعاهم كلاسين ساكتين:
+- `idle`: واقف عادي.
+- `unknown`: إشارة مش من كلماتنا (الموديل يسكت بدل ما يخمّن).
 
-## Files
-- `nateq_words_model.keras` — Trained Keras model (30 frames × 195 normalized Holistic features per sample)
-- `labels.json` — Class order, Arabic label mapping, and extraction settings
+| الملف | إيه هو |
+|---|---|
+| `nateq_words_model.keras` | الموديل (Conv1D + BiLSTM)، مدخله (30، 136) |
+| `labels.json` | ترتيب الكلاسات والعربي وأقل ثقة |
+| `../words_model.js` | نفس الأوزان للموقع |
+| `../../tools/nateq_words_training.ipynb` | التسجيل والتدريب والتجربة الحية |
+| `../../tools/nateq_words.py` | المنطق المشترك: features، augmentation، WordGate |
+| `../../js/natiq-words.js` | نفس المنطق في المتصفح |
 
-## Currently Trained Classes (from `labels.json`)
-- `ahlan` → أهلا
-- `idle` → (no sign / neutral)
-- `esmi` → اسمي
-- `b5er` → بخير
+## القياسات (2026-12-24)
+كل الأرقام من تسجيلات **شخص واحد في نفس الجلسة**، فمش دقة على ناس جديدة، وماينفعش تتكتب كده في الفورم.
 
-## Training Data & Notebook
-- Notebook: `tools/nateq_words_training.ipynb`
-- Keypoint sequences: `tools/data_keypoints/` (`ahlan`, `b5er`, `esmi`, `idle`, and `mama` — 30 `.npy` sequences each)
-  - Note: `mama` keypoints are recorded and included in `tools/data_keypoints/mama/` for retraining, though not included in the currently saved `labels.json`.
+| الاختبار | النسخة القديمة | النسخة دي |
+|---|---|---|
+| كلمة ماتدرّبش عليها، اتقالت غلط بثقة | "ماما": 29 من 30 (ثقة 0.80+) | 1 من 240: كل كلمة من الأربعة اتشالت من التدريب واتجربت، عادي ومعكوس (ثقة 0.85+) |
+| الإيد التانية (معكوس صناعي) | 55% على 120 مقطع | 50 من 50 مقطع اختبار |
+| آخر تلت التسجيل (ماشافوش في التدريب) | - | 50 من 50 مقطع |
 
-## Feature Format
-Each frame has `195` features:
-- Upper-body Pose (`POSE_INDICES = 0..22`): `23 × 3 = 69`
-- Left Hand: `21 × 3 = 63`
-- Right Hand: `21 × 3 = 63`
+كلمة ورا كلمة من غير ما تنزّل إيدك لسه مش مظبوطة دايمًا: نزّل إيدك بين الكلمة والتانية.
 
-All coordinates are centered at the midpoint between shoulders (landmarks 11 & 12) and scaled by shoulder distance.
+## عشان نعرف الدقة الحقيقية
+سجّل من 3 أشخاص أو أكتر (غيّر `PERSON` في النوت بوك)، ومعاهم مقاطع `unknown` حقيقية. النوت بوك ساعتها بيختبر لوحده على شخص ماتدربش عليه.
+
+## بعد أي تدريب جديد
+خلية الحفظ في النوت بوك بتطلّع `words_model.js` كمان. بعدها: `node tools/test_words.js`.

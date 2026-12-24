@@ -95,7 +95,7 @@
   // فيديو إيد حقيقية من غير خلفية (WebM شفاف). Safari مبيعرضش شفافية WebM، فبياخد MP4 بخلفية غامقة وحواف بتختفي.
   const SAFARI = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
   const canWebm = !SAFARI && vid.canPlayType('video/webm; codecs="vp9"');
-  vid.src = 'assets/demo/' + (canWebm ? 'hand.webm' : 'hand.mp4') + '?v=20261224c';
+  vid.src = 'assets/demo/' + (canWebm ? 'hand.webm' : 'hand.mp4') + '?v=20261224d';
   if (!canWebm) handEl.classList.add('flat');
 
   // كل حرف في الفيديو بيبدأ إمتى (بالثانية)، من حركة الإيد في الفيديو نفسه

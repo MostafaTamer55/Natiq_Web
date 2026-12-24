@@ -1,0 +1,4 @@
+__pycache__/
+.ipynb_checkpoints/
+tools/holistic_landmarker.task
+tools/videos/

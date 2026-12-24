@@ -5,6 +5,7 @@
 | `index.html` | الصفحة الرئيسية للمشروع (landing page) |
 | `app.html` | التطبيق الحي: كاميرا ← الحروف تظهر ← Done بالإيدين ← الجملة تتقال بصوت |
 | `js/natiq-core.js` | نفس منطق `natiq_common.py` + نوت بوك 04 بالظبط (features، الموديلين، التصويت، Done ثانية بثقة 0.8، هزة = مسح، مسافة بعد 1.5 ثانية) |
+| `js/natiq-words.js` | وضع الكلمات (تجريبي): أهلا، اسمي، بخير، ماما. التفاصيل والقياسات في `models/words/README.md` |
 | `js/app.js` | الكاميرا + MediaPipe HandLandmarker في المتصفح + الصوت |
 | `models/*.js` | أوزان `sign_model.pkl` (MLP) و `control_model.pkl` (RandomForest) متحوّلة لـ JS |
 | `tools/` | التحويل والاختبارات وسيرفر VoiceTut المحلي |
@@ -52,5 +53,5 @@ node web\tools\test_engine.js              # منطق الحروف/Done/المس
 الفولدر ده static بالكامل، فممكن يترفع زي ما هو على GitHub Pages أو Netlify أو OBS static website على Huawei Cloud. لازم HTTPS عشان المتصفح يسمح بالكاميرا.
 
 ## Cache
-`index.html` and `app.html` load the local CSS/JS with `?v=<version>` (for example `js/landing.js?v=20261224b`).
+`index.html` and `app.html` load the local CSS/JS with `?v=<version>` (for example `js/landing.js?v=20261224d`).
 After changing any CSS or JS file, change that version in both HTML files, so browsers load the new files instead of an old cached copy.

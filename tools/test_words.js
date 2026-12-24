@@ -1,0 +1,67 @@
+// node tools/test_words.js -> يقارن js/natiq-words.js بـ Keras، ويجرّب بث حي كامل (سكون -> كلمة -> سكون ...)
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+const W = require('../js/natiq-words.js');
+const at = p => path.join(__dirname, p);
+const ctx = { window: {} }; vm.createContext(ctx); vm.runInContext(fs.readFileSync(at('../models/words_model.js'), 'utf8'), ctx);
+const json = ctx.window.NATIQ_WORDS_MODEL, model = new W.WordsModel(json);
+const f32 = b => { const u = Buffer.from(b, 'base64'); return new Float32Array(u.buffer.slice(u.byteOffset, u.byteOffset + u.length)); };
+const { cases, gate } = JSON.parse(fs.readFileSync(at('words_parity_cases.json'), 'utf8'));
+
+// 1) features + احتمالات = Keras
+let dF = 0, dP = 0;
+for (const c of cases) {
+  const feats = W.liveWindow(c.t, c.raw.map(f32), c.now).map(W.features), want = f32(c.feats);
+  feats.forEach((f, t) => f.forEach((v, i) => { dF = Math.max(dF, Math.abs(v - want[t * 136 + i])); }));
+  model.proba(feats).forEach((v, i) => { dP = Math.max(dP, Math.abs(v - c.proba[i])); });
+}
+console.log(`parity: ${cases.length} cases | max feature diff ${dF.toExponential(1)} | max proba diff ${dP.toExponential(1)}`);
+assert.ok(dF < 1e-4 && dP < 1e-4);
+
+// 2) WordGate = بايثون
+const g = new W.WordGate();
+gate.forEach(([l, c, t, mv, want], i) => assert.strictEqual(g.step(l, c, t, mv), want, 'gate step ' + i));
+console.log(`gate: ${gate.length} steps OK, ${gate.filter(x => x[4]).length} words`);
+
+// 3) بث حي من المقاطع المسجلة
+function npy(file) { const b = fs.readFileSync(file), n = 10 + b.readUInt16LE(8), d = b.subarray(n); const a = new Float32Array(d.buffer.slice(d.byteOffset, d.byteOffset + d.length)); return Array.from({ length: 30 }, (_, i) => a.subarray(i * 195, i * 195 + 195)); }
+const clip = (w, i) => npy(at(`data_keypoints/${w}/${String(i).padStart(4, '0')}.npy`));
+const words = json.labels.filter(l => !W.SILENT.has(l));
+let total = 0, right = 0, extra = 0;
+for (let i = 20; i < 30; i++) {
+  const e = new W.WordsEngine(json), got = []; let t = 0;
+  const play = (frames, secs) => { const n = Math.round(secs * 20); for (let k = 0; k < n; k++) { t += 0.05; const r = e.step(frames[Math.min(29, Math.floor(k * 30 / n))], t); if (r.word) got.push(r.word); } };
+  const order = words.slice(i % words.length).concat(words.slice(0, i % words.length));
+  play(clip('idle', i), 2.5);
+  for (const w of order) {
+    const c = clip(w, i), before = got.length;
+    play(c, 2); play([c[29]].concat(new Array(29).fill(c[29])), 5);          // بيعمل الإشارة ويفضل ماسكها 5 ثواني
+    play(clip('idle', i), 2.5);
+    const mine = got.slice(before); total++;
+    if (mine[0] === json.arabic_map[w]) right++;
+    extra += Math.max(0, mine.length - 1);
+  }
+}
+console.log(`stream: ${right}/${total} words correct, ${extra} extra words`);
+assert.ok(right >= total * 0.9 && extra <= total * 0.05, 'stream test');
+
+// 3ب) كلمة ورا كلمة من غير ما ينزل إيده (للمعلومية، من غير شرط)
+let tr = 0, tn = 0;
+for (let i = 20; i < 23; i++) for (const a of words) for (const b of words) if (a !== b) {
+  const e = new W.WordsEngine(json), got = []; let t = 0;
+  for (const c of [clip('idle', i), clip(a, i), clip(b, i)]) for (let k = 0; k < 44; k++) { t += 0.05; const r = e.step(c[Math.min(29, Math.floor(k * 30 / 44))], t); if (r.word) got.push(r.word); }
+  tn++; if (got.join() === [a, b].map(w => json.arabic_map[w]).join()) tr++;
+}
+console.log(`back-to-back pairs without rest: ${tr}/${tn} exact`);
+
+// 4) مفيش حد قدام الكاميرا -> مفيش كلام
+const e = new W.WordsEngine(json); let said = 0;
+for (let k = 0; k < 200; k++) if (e.step(W.rawFrame(null, null, null, 16 / 9), k * 0.05).word) said++;
+assert.strictEqual(said, 0);
+
+// 5) نفس الشخص على كاميرا 16:9 و 4:3 -> نفس الأرقام
+const P = Array.from({ length: 23 }, (_, i) => ({ x: 0.3 + 0.017 * i, y: 0.2 + 0.01 * ((i * 7) % 23), z: 0 }));
+const wide = P.map(p => ({ x: 0.5 + (p.x - 0.5) * 0.75, y: p.y, z: 0 }));
+W.rawFrame(P, null, null, 4 / 3).forEach((v, i) => assert.ok(Math.abs(v - W.rawFrame(wide, null, null, 16 / 9)[i]) < 1e-4));
+const t0 = process.hrtime.bigint(); for (let i = 0; i < 50; i++) model.proba(cases[0].raw.map(f32).map(W.features));
+console.log(`model ${(Number(process.hrtime.bigint() - t0) / 5e7).toFixed(1)} ms per window`);
+console.log('WORDS TESTS OK');

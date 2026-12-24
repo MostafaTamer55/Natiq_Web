@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/base.css?v=20261224c">
-<link rel="stylesheet" href="css/letters.css?v=20261224c">
+<link rel="stylesheet" href="css/base.css?v=20261224d">
+<link rel="stylesheet" href="css/letters.css?v=20261224d">
 <style>
 body{min-height:100vh}
 .wrap{max-width:1380px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 40px}
@@ -56,6 +56,14 @@ header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18p
 @keyframes sp{to{transform:rotate(360deg)}}
 .hud{position:absolute;inset-inline:12px;top:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;z-index:2}
 .hud .chip{background:rgba(7,14,32,.7)}
+.modes{display:inline-flex;padding:4px;gap:4px;border-radius:999px;background:rgba(7,14,32,.55);border:1px solid var(--line-2);margin-bottom:12px}
+.modes button{border:0;background:transparent;color:var(--ink-2);font:700 14px var(--f-display);padding:8px 20px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s}
+.modes button[aria-pressed=true]{background:var(--teal);color:#04201D}
+.modes button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.modes button:disabled{opacity:.5;cursor:wait}
+.word-list{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;color:var(--ink-3);font-size:13.5px;align-items:center}
+.word-list b{padding:4px 12px;border-radius:10px;background:var(--teal-soft);color:var(--ink);font:700 15px var(--f-display)}
+.letter-card.word .ch{font-size:38px;min-height:52px}
 .letter-card{position:absolute;inset-inline-start:14px;bottom:14px;min-width:128px;padding:10px 18px 12px;border-radius:18px;z-index:2;
   background:rgba(7,14,32,.78);backdrop-filter:blur(10px);border:1px solid var(--line);text-align:center;pointer-events:none;transition:border-color .3s,box-shadow .3s}
 .letter-card.ok{border-color:rgba(65,199,188,.55);box-shadow:0 14px 40px -18px var(--teal-glow)}
@@ -192,6 +200,11 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
   <div class="grid">
     <!-- ================= camera ================= -->
     <section class="panel glass enter" style="--d:1" aria-label="الكاميرا">
+      <div class="modes" role="group" aria-label="وضع التعرّف">
+        <button type="button" id="modeLetters" aria-pressed="true">حروف</button>
+        <button type="button" id="modeWords" aria-pressed="false">كلمات (تجريبي)</button>
+      </div>
+      <div class="word-list" id="wordList" hidden></div>
       <div class="stage" id="stage">
         <video id="video" playsinline muted></video>
         <canvas id="overlay"></canvas>
@@ -223,6 +236,7 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
       </div>
       <div class="stage-foot">
         <label class="toggle"><input type="checkbox" id="optLandmarks" checked> ارسم نقط الإيد</label>
+        <label class="toggle" id="speakWordsBox" hidden><input type="checkbox" id="optSpeakWords"> انطق كل كلمة أول ما تتعرف</label>
         <label class="toggle"><input type="checkbox" id="optDebug"> تفاصيل (debug)</label>
         <span class="sp"></span>
         <select id="camSelect" aria-label="اختار الكاميرا" style="width:auto;max-width:240px" hidden></select>
@@ -298,11 +312,12 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
   <footer>ناطق · فريق ناطق، جامعة المنصورة · الموديل بيشتغل جوه المتصفح (MediaPipe + نفس أوزان sign_model.pkl و control_model.pkl)</footer>
 </div>
 
-<script src="models/sign_model.js?v=20261224c"></script>
-<script src="models/control_model.js?v=20261224c"></script>
-<script src="js/natiq-core.js?v=20261224c"></script>
-<script src="models/letter_poses.js?v=20261224c"></script>
-<script src="js/letter-viewer.js?v=20261224c"></script>
-<script src="js/app.js?v=20261224c"></script>
+<script src="models/sign_model.js?v=20261224d"></script>
+<script src="models/control_model.js?v=20261224d"></script>
+<script src="js/natiq-core.js?v=20261224d"></script>
+<script src="js/natiq-words.js?v=20261224d"></script>
+<script src="models/letter_poses.js?v=20261224d"></script>
+<script src="js/letter-viewer.js?v=20261224d"></script>
+<script src="js/app.js?v=20261224d"></script>
 </body>
 </html>
