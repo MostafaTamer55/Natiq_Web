@@ -53,7 +53,21 @@ nav .btn{margin-inline-start:auto}
 .stage .cam{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,#13254A 0%,#0A1430 60%,#070E20 100%)}
 .stage .cam::before{content:"";position:absolute;inset:0;opacity:.35;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px;
   -webkit-mask:radial-gradient(circle at 50% 45%,#000 30%,transparent 75%);mask:radial-gradient(circle at 50% 45%,#000 30%,transparent 75%)}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage .hand-img{position:absolute;left:50%;top:47%;width:min(66%,430px);aspect-ratio:1;transform:translate(-50%,-50%);opacity:0;transition:opacity .45s var(--ease);pointer-events:none}
+.stage .hand-img.vis{opacity:1}
+.stage .hand-img::before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle,rgba(65,199,188,.22) 0%,rgba(65,199,188,.07) 45%,transparent 70%);animation:handGlow 3.2s ease-in-out infinite}
+.stage .hand-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;filter:drop-shadow(0 24px 28px rgba(0,0,0,.55));
+  transform:translateY(16px) scale(.93) rotate(-2deg);transition:opacity .38s var(--ease),transform .55s var(--ease-spring)}
+.stage .hand-img img.on{opacity:1;transform:none;animation:handFloat 4.5s ease-in-out .55s infinite}
+.stage .hand-img img.out{opacity:0;transform:translateY(-10px) scale(1.03);transition:opacity .3s var(--ease),transform .4s var(--ease)}
+.stage .hand-img .scan{position:absolute;inset-inline:6%;top:0;height:2px;z-index:2;opacity:0;border-radius:2px;
+  background:linear-gradient(90deg,transparent,rgba(65,199,188,.95),transparent);box-shadow:0 0 18px 4px rgba(65,199,188,.45)}
+.stage .hand-img .scan.go{animation:handScan .9s var(--ease) both}
+@media (max-width:760px){.stage .hand-img{top:45%;width:min(54%,330px)}}
+@keyframes handFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(.6deg)}}
+@keyframes handGlow{0%,100%{opacity:.75;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes handScan{0%{top:6%;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:92%;opacity:0}}
+@media (prefers-reduced-motion:reduce){.stage .hand-img img,.stage .hand-img img.on,.stage .hand-img::before{animation:none;transition:none}.stage .hand-img .scan{display:none}}
 .stage .corner{position:absolute;width:26px;height:26px;border:2px solid rgba(65,199,188,.7);border-radius:4px}
 .stage .corner.tl{top:18px;left:18px;border-right:0;border-bottom:0}.stage .corner.tr{top:18px;right:18px;border-left:0;border-bottom:0}
 .stage .corner.bl{bottom:18px;left:18px;border-right:0;border-top:0}.stage .corner.br{bottom:18px;right:18px;border-left:0;border-top:0}
