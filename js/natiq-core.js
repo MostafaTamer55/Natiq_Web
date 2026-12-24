@@ -109,6 +109,7 @@
     constructor(signModel, ctrlModel, opts) {
       this.sign = signModel; this.ctrl = ctrlModel || null;
       this.o = Object.assign({}, DEFAULTS, opts || {});
+      this.erase = t => t.slice(0, -1);              // الصفحة بتبدّلها عشان تمسح الكلمة كلها لو كانت آخر حاجة
       this.reset(0);
     }
     reset(now) {
@@ -121,6 +122,13 @@
       this.prevText = ''; this.textChangedAt = now || 0;
       this.lastSay = { text: null, t: -1e9 };
       this.lastShake = -1e9;
+    }
+    /** إيد مرفوعة بس مش بنقرا حروف دلوقتي (لسه عاملة كلمة): مفيش حرف ولا مسافة */
+    hold(now) {
+      this.lastHand = now; this.dbg = '';
+      this.votes = []; this.cvotes = []; this.wrist = []; this.smooth = null; this.lastLbl = null; this.clast = null;
+      this.doneSince = null; this.doneFired = false; this.doneProgress = 0;
+      return { mode: 'hold', letter: null, conf: 0, cmd: null, cconf: 0, say: null, prefetch: null, added: null, deleted: false };
     }
     _push(arr, v, n) { arr.push(v); if (arr.length > n) arr.shift(); }
 
@@ -147,7 +155,7 @@
             if (t !== this.clast) { this.clast = t; this.cmdSince = now; this.cmdFired = 0; this.cmdLast = 0; }
             const held = now - this.cmdSince >= o.CMD_HOLD_S;
             if (t === 'delete' && held && (this.cmdFired === 0 || now - this.cmdLast >= o.DEL_REPEAT_S)) {
-              if (this.text) { this.text = this.text.slice(0, -1); ev.deleted = true; }
+              if (this.text) { this.text = this.erase(this.text); ev.deleted = true; }
               this.cmdFired++; this.cmdLast = now;
             }
             if (t === 'space' && held && this.cmdFired === 0) {
@@ -180,7 +188,7 @@
         const full = this.wrist.length > 3 && now - this.wrist[0][0] >= o.SHAKE_S * 0.75;
         if (full && now - this.lastShake >= o.SHAKE_COOLDOWN_S && (Math.max(...xs) - Math.min(...xs)) > o.SHAKE_DX) {
           this.lastShake = now;
-          if (this.text) { this.text = this.text.slice(0, -1); ev.deleted = true; }   // هزة = مسح
+          if (this.text) { this.text = this.erase(this.text); ev.deleted = true; }   // هزة = مسح
           this.wrist = []; this.votes = []; this.lastLbl = null; this.smooth = null;
         } else {
           const a = o.EMA_ALPHA;

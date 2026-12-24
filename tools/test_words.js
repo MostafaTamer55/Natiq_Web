@@ -53,6 +53,24 @@ for (let i = 20; i < 23; i++) for (const a of words) for (const b of words) if (
 }
 console.log(`back-to-back pairs without rest: ${tr}/${tn} exact`);
 
+// 3ج) حروف وكلمات مع بعض: Holistic بطيء (4 و 10 فريم/ث) وحرف غلط وسط الحركة لازم يتشال
+for (const fps of [4, 10]) {
+  let ok = 0, n = 0;
+  for (let i = 20; i < 30; i++) {
+    const e = new W.WordsEngine(json), m = new W.Merge(); let s = 'كتاب ', t = 0;
+    const play = (c, secs, junk) => { const N = Math.round(secs * fps); for (let k = 0; k < N; k++) {
+      t += 1 / fps; const r = e.step(c[Math.min(29, Math.floor(k * 30 / N))], t); m.frame(e.raisedSince, s);
+      if (r.word) s = m.addWord(r.word, t) ?? s;
+      if (junk && k === Math.floor(N * 0.6) && !m.blocked && e.raisedSince !== null) s += junk;
+    } };
+    play(clip('idle', i), 2.5);
+    for (const w of words) { const want = s.trimEnd() + ' ' + json.arabic_map[w] + ' '; play(clip(w, i), 2, 'س'); play(clip('idle', i), 2.5); n++; if (s === want) ok++; }
+    assert.strictEqual(m.erase(s).trimEnd(), s.trimEnd().split(' ').slice(0, -1).join(' '));     // المسح بيشيل الكلمة كلها
+    assert.strictEqual(m.erase('كتاب'), 'كتا');
+  }
+  console.log(`letters + words at ${fps} fps: ${ok}/${n}`); assert.ok(ok >= n * 0.95);
+}
+
 // 4) مفيش حد قدام الكاميرا -> مفيش كلام
 const e = new W.WordsEngine(json); let said = 0;
 for (let k = 0; k < 200; k++) if (e.step(W.rawFrame(null, null, null, 16 / 9), k * 0.05).word) said++;

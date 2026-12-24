@@ -1,5 +1,5 @@
 /*
- * natiq-words.js - وضع الكلمات: نفس منطق tools/nateq_words.py بـ JS (features + الموديل + WordGate).
+ * natiq-words.js - الكلمات: نفس منطق tools/nateq_words.py بـ JS (features + الموديل + WordGate).
  * مالوش دعوة بالكاميرا، فبيشتغل في المتصفح وفي Node (الاختبار: node tools/test_words.js).
  */
 (function (root, factory) {
@@ -34,6 +34,17 @@
     return out;
   }
 
+  /** تحت الخط ده (y من 0 لـ 1) الإيد نازلة جنب الجسم مش بتعمل إشارة. null لو الكتاف مش باينة */
+  const LOW = 1.2;                                       // بعرض الكتفين تحت الكتف
+  function restLine(pose, aspect) {
+    if (!pose || pose.length < 23) return null;
+    const a = pose[11], b = pose[12], s = Math.hypot((a.x - b.x) * (aspect || TRAIN_ASPECT) / TRAIN_ASPECT, a.y - b.y);
+    return s < 1e-4 ? null : (a.y + b.y) / 2 + LOW * s;
+  }
+  function handRaised(f) {                               // لو الإيد مش باينة بناخد رسغ الـ pose
+    return [[LH, 15], [RH, 16]].some(([at, wrist]) => f[(handOn(f, at) ? at : wrist) * 3 + 1] < LOW);
+  }
+
   function handOn(f, at) { for (let i = at * 3; i < (at + 21) * 3; i++) if (f[i] !== 0) return true; return false; }
 
   // فريم بين فريمين. لو الإيد ظاهرة في واحد بس ناخد الأقرب بدل ما نخلطها بأصفار
@@ -66,6 +77,20 @@
       if (hi - lo >= min) return true;
     }
     return false;
+  }
+
+  // الإيد راحت وجت 3 مرات أو أكتر = هزة مسح، مش كلمة (الكلمات المسجلة أقصاها مرتين)
+  function shaken(win, amp = 0.25) {
+    return [15, 16].some(p => {
+      let n = 0, dir = 0, ext = win[0][p * 3];
+      for (const f of win) {
+        const x = f[p * 3];
+        if (dir >= 0 && x < ext - amp) { if (dir) n++; dir = -1; ext = x; }
+        else if (dir <= 0 && x > ext + amp) { if (dir) n++; dir = 1; ext = x; }
+        else if (dir > 0 ? x > ext : dir < 0 && x < ext) ext = x;
+      }
+      return n >= 3;
+    });
   }
 
   function features(raw) {
@@ -162,12 +187,18 @@
 
   class WordsEngine {
     constructor(json, every = 0.1) { this.model = new WordsModel(json); this.gate = new WordGate(); this.every = every; this.reset(); }
-    reset() { this.t = []; this.f = []; this.last = -1e9; this.label = null; this.conf = 0; this.gate.reset(); }
+    reset() { this.t = []; this.f = []; this.last = -1e9; this.label = null; this.conf = 0; this.raisedSince = null; this.low = null; this.body = false; this.gate.reset(); }
     /** raw = rawFrame(...)، now بالثواني. بيرجع { label, conf, word } و word = الكلمة العربي لحظة ما تتأكد */
     step(raw, now) {
       if (this.t.length && now - this.t[this.t.length - 1] > 0.7) this.reset();   // الصفحة وقفت: نبدأ نافذة جديدة
       this.t.push(now); this.f.push(raw);
       while (this.t.length > 2 && now - this.t[1] >= WINDOW_S) { this.t.shift(); this.f.shift(); }
+      this.body = raw.some(v => v !== 0);                // شايفين الكتاف؟
+      if (this.body && handRaised(raw)) { this.low = null; if (this.raisedSince === null) this.raisedSince = now; }
+      else if (this.raisedSince !== null) {              // نزلت 0.3 ثانية = خلاص
+        if (this.low === null) this.low = now;
+        if (now - this.low >= 0.3) this.raisedSince = null;
+      }
       let word = null;
       if (now - this.last >= this.every) {
         const win = liveWindow(this.t, this.f, now);
@@ -177,11 +208,41 @@
           for (let i = 1; i < p.length; i++) if (p[i] > p[k]) k = i;
           this.label = this.model.labels[k]; this.conf = p[k];
           const hit = this.gate.step(this.label, this.conf, now, hasMotion(win));
-          if (hit) word = this.model.arabic[hit] || hit;
+          if (hit && !shaken(win)) word = this.model.arabic[hit] || hit;
         }
       }
       return { label: this.label, conf: this.conf, word };
     }
   }
-  return { SEQ, WINDOW_S, SILENT, rawFrame, liveWindow, hasMotion, features, WordsModel, WordGate, WordsEngine };
+
+  // ---------------- دمج الحروف والكلمات في جملة واحدة (نفس Merge في natiq_words_live.py بتاع النوت بوك) ----------------
+  /**
+   * أول ما الإيد تترفع بنحفظ الجملة. لو الإشارة طلعت كلمة بنرجع للجملة المحفوظة ونضيف الكلمة، فأي حروف
+   * اتكتبت بالغلط وسط الحركة بتتشال، والحروف بتستنى لحد ما الإيد تنزل. الكلمة بتتقبل في أول FIRST_S ثواني
+   * من رفع الإيد بس، عشان التهجّي الطويل مايتقلبش كلمة.
+   */
+  class Merge {
+    constructor(firstS = 3.5) { this.firstS = firstS; this.before = new Map(); this.reset(); }
+    reset() { this.snap = null; this.since = null; this.blocked = false; }
+    /** كل فريم قبل الحروف. raisedSince من WordsEngine */
+    frame(raisedSince, text) {
+      if (raisedSince === null) this.reset();
+      else if (raisedSince !== this.since) { this.snap = text; this.since = raisedSince; this.blocked = false; }
+    }
+    /** الجملة اتغيرت بإيد المستخدم (زرار، كيبورد، أمر بالإيدين): دي الجملة اللي نبني عليها */
+    sync(text) { if (this.since !== null) this.snap = text; }
+    /** بيرجع الجملة الجديدة، أو null لو الكلمة متتقبلش */
+    addWord(word, now) {
+      if (this.since === null || this.blocked || now - this.since > this.firstS) return null;
+      const out = (this.snap.trimEnd() + ' ' + word).trimStart() + ' ';
+      this.before.set(out.trimEnd(), this.snap); this.blocked = true;
+      return out;
+    }
+    /** مسح: الكلمة كلها لو كانت آخر حاجة اتكتبت، غير كده آخر حرف */
+    erase(text) {
+      const b = this.before.get(text.trimEnd());
+      return b === undefined ? text.slice(0, -1) : b;
+    }
+  }
+  return { SEQ, WINDOW_S, SILENT, rawFrame, restLine, liveWindow, hasMotion, features, WordsModel, WordGate, WordsEngine, Merge };
 });

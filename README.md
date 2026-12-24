@@ -4,10 +4,10 @@
 |---|---|
 | `index.html` | الصفحة الرئيسية للمشروع (landing page) |
 | `app.html` | التطبيق الحي: كاميرا ← الحروف تظهر ← Done بالإيدين ← الجملة تتقال بصوت |
-| `reply.html` | الاتجاه العكسي: اللي بيسمع يقول الرد أو يكتبه، ويظهر إشارات حرف حرف (`js/reply.js`, `css/reply.css`) |
+| `app.html#speak` | وضع «تحدث»: اللي بيسمع يقول الرد أو يكتبه، ويظهر إشارات حرف حرف (`js/reply.js`, `css/reply.css`). `reply.html` بيحوّل عليه |
 | `js/natiq-spell.js` | تحويل النص لإشارات: ال، لا، ة، الهمزات (أ إ آ = ا، ؤ = و، ئ ى = ي). الأرقام والإنجليزي والهمزة لوحدها بتتعرض مكتوبة. الاختبار: `node tools/test_spell.js` |
 | `js/natiq-core.js` | نفس منطق `natiq_common.py` + نوت بوك 04 بالظبط (features، الموديلين، التصويت، Done ثانية بثقة 0.8، هزة = مسح، مسافة بعد 1.5 ثانية) |
-| `js/natiq-words.js` | وضع الكلمات (تجريبي): أهلا، اسمي، بخير، ماما. التفاصيل والقياسات في `models/words/README.md` |
+| `js/natiq-words.js` | الكلمات، ودمجها مع الحروف في نفس الجملة: أهلا، اسمي، بخير، ماما. التفاصيل والقياسات في `models/words/README.md` |
 | `js/app.js` | الكاميرا + MediaPipe HandLandmarker في المتصفح + الصوت |
 | `models/*.js` | أوزان `sign_model.pkl` (MLP) و `control_model.pkl` (RandomForest) متحوّلة لـ JS |
 | `tools/` | التحويل والاختبارات وسيرفر VoiceTut المحلي |
@@ -54,9 +54,9 @@ node web\tools\test_engine.js              # منطق الحروف/Done/المس
 
 الفولدر ده static بالكامل، فممكن يترفع زي ما هو على GitHub Pages أو Netlify أو OBS static website على Huawei Cloud. لازم HTTPS عشان المتصفح يسمح بالكاميرا.
 
-## الرد بالصوت (`reply.html`)
+## الرد بالصوت (وضع «تحدث»)
 بيستخدم التعرّف على الكلام بتاع المتصفح (Web Speech API، `ar-EG`): محتاج نت وإذن الميكروفون، والمتصفح بيبعت الصوت لخدمته هو. الأضمن Chrome. مش متاح في Firefox (الكتابة تفضل شغالة).
 
 ## Cache
-`index.html`, `app.html` and `reply.html` load the local CSS/JS with `?v=<version>` (for example `js/landing.js?v=20261224e`).
-After changing any CSS or JS file, change that version in all three HTML files, so browsers load the new files instead of an old cached copy.
+`index.html` and `app.html` load the local CSS/JS with `?v=<version>` (for example `js/landing.js?v=20261224e`).
+After changing any CSS or JS file, change that version in both HTML files (and for `words_model.js` in `js/app.js`), so browsers load the new files instead of an old cached copy.

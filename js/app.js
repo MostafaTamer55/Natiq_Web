@@ -25,7 +25,7 @@
   // ---------------- models ----------------
   const sign = window.NATIQ_SIGN_MODEL, ctrl = window.NATIQ_CONTROL_MODEL;
   if (!sign) { chip('stModel', 'err', 'الموديل مش موجود'); }
-  else chip('stModel', 'ok', ctrl ? 'الموديل جاهز (31 حرف + تحكم)' : 'الحروف بس (مفيش تحكم)');
+  else chip('stModel', 'ok', ctrl ? 'الموديل جاهز' : 'مفيش موديل أوامر');
   const engine = new Core.NatiqEngine(sign, ctrl);
 
   // ---------------- alphabet strip ----------------
@@ -49,19 +49,19 @@
     const box = $('textbox');
     if (grew || shrank) { box.classList.remove('bump', 'del'); void box.offsetWidth; box.classList.add(grew ? 'bump' : 'del'); }
     box.textContent = '';
-    if (!engine.text) { box.innerHTML = '<span class="ph">الحروف اللي بتعملها هتظهر هنا...</span>'; return; }
+    if (!engine.text) { box.innerHTML = '<span class="ph">الحروف والكلمات اللي بتعملها هتظهر هنا...</span>'; return; }
     box.append(document.createTextNode(engine.text));
     const c = document.createElement('span'); c.className = 'caret'; box.append(c);
   }
 
-  const history = [];
+  const spokenLog = [];
   function showSpoken(text) {
     const s = $('spoken'); s.classList.remove('empty', 'new'); void s.offsetWidth; s.classList.add('new');
     s.querySelector('.t').textContent = text;
     toast(text);
-    history.unshift(text); if (history.length > 8) history.pop();
+    spokenLog.unshift(text); if (spokenLog.length > 8) spokenLog.pop();
     const ul = $('hist'); ul.textContent = '';
-    history.slice(1).forEach(t => {
+    spokenLog.slice(1).forEach(t => {
       const li = document.createElement('li');
       const b = document.createElement('button'); b.innerHTML = '<svg class="i"><use href="#i-play"/></svg>'; b.title = 'انطقها تاني'; b.setAttribute('aria-label', 'انطقها تاني'); b.onclick = () => Voice.say(t);
       li.append(b, document.createTextNode(t)); ul.append(li);
@@ -199,26 +199,49 @@
       : `مش قادر أوصل لسيرفر VoiceTut على ${$('ttsUrl').value.trim()}. اتأكد إن شباك السيرفر مفتوح ومكتوب فيه "VoiceTut ready" (تحميل الموديل بياخد حوالي دقيقة)، وبعدين افتح الموقع من اللينك اللي السيرفر بيطبعه: http://127.0.0.1:5005/app.html`;
     function localNote(kind, msg) { const n = $('localNote'); n.className = 'note' + (kind === 'warn' ? ' warn' : ''); n.textContent = msg; }
     $('ttsSpeaker').onchange = e => LS.set('speaker', e.target.value);
-    return { say, prefetch, unlock: () => { if (synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } } };
+    function hush() { if (synth) synth.cancel(); if (audio) audio.pause(); setTalking(false); }
+    return { say, prefetch, hush, unlock: () => { if (synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } } };
   })();
   $('testVoice').onclick = () => Voice.say('أهلاً، أنا ناطق');
 
   // ---------------- manual controls (keyboard + buttons) ----------------
+  const merge = new window.NatiqWords.Merge();
+  engine.erase = t => merge.erase(t);                // آخر حاجة كلمة؟ تتمسح كلها. حرف؟ يتمسح لوحده
+  function edit(text) { engine.text = text; merge.sync(text); renderText(); }
+  const addSpace = () => { if (engine.text && !engine.text.endsWith(' ')) edit(engine.text + ' '); };
   function doneNow() {
     const t = engine.text.trim(); if (!t) return;
-    engine.lastSentence = t; engine.text = ''; Voice.say(t); showSpoken(t); renderText();
+    engine.lastSentence = t; edit(''); Voice.say(t); showSpoken(t);
   }
   $('sayBtn').onclick = doneNow;
-  $('spaceBtn').onclick = () => { if (engine.text && !engine.text.endsWith(' ')) engine.text += ' '; renderText(); };
-  $('delBtn').onclick = () => { engine.text = engine.text.slice(0, -1); renderText(); };
-  $('clearBtn').onclick = () => { engine.text = ''; renderText(); };
+  $('spaceBtn').onclick = addSpace;
+  $('delBtn').onclick = () => edit(engine.erase(engine.text));
+  $('clearBtn').onclick = () => edit('');
   document.addEventListener('keydown', e => {
-    if (e.target.closest('input,select,textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === 'Enter') { e.preventDefault(); doneNow(); }
-    else if (e.key === 'Backspace') { e.preventDefault(); engine.text = engine.text.slice(0, -1); renderText(); }
-    else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); if (engine.text && !engine.text.endsWith(' ')) engine.text += ' '; renderText(); }
-    else if (/^[\u0621-\u064A]$/.test(e.key)) { engine.text += e.key; pulseLetter(e.key); renderText(); }
+    if (view !== 'sign' || e.target.closest('input,select,textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Enter' && !e.target.closest('button,a,summary')) { e.preventDefault(); doneNow(); }
+    else if (e.key === 'Backspace') { e.preventDefault(); edit(engine.erase(engine.text)); }
+    else if (e.key === ' ' && !e.target.closest('button,a,summary')) { e.preventDefault(); addSpace(); }
+    else if (/^[\u0621-\u064A]$/.test(e.key)) { edit(engine.text + e.key); pulseLetter(e.key); }
   });
+
+  // ---------------- إشارة / تحدث ----------------
+  // الكاميرا بتفضل مفتوحة في وضع «تحدث» بس التعرّف بيقف، فالرجوع بيبقى في لحظتها
+  let view = 'sign';
+  function setView(v) {
+    view = v === 'speak' ? 'speak' : 'sign';
+    $('viewSign').hidden = view !== 'sign'; $('viewSpeak').hidden = view !== 'speak';
+    $('tabSign').setAttribute('aria-pressed', String(view === 'sign')); $('tabSpeak').setAttribute('aria-pressed', String(view === 'speak'));
+    if (view === 'sign') {
+      window.natiqReply.leave();
+      const text = engine.text; engine.reset(performance.now() / 1000); engine.text = text;   // الجملة بتفضل زي ما هي
+      merge.reset(); if (words) words.reset(); body = null;
+    }
+    try { history.replaceState(null, '', view === 'speak' ? '#speak' : location.pathname + location.search); } catch (e) { /* file:// */ }
+    scrollTo(0, 0);
+  }
+  $('tabSign').onclick = $('toSign').onclick = () => setView('sign');
+  $('tabSpeak').onclick = $('toSpeak').onclick = () => setView('speak');
 
   // ---------------- camera + MediaPipe ----------------
   const video = $('video'), canvas = $('overlay'), ctx = canvas.getContext('2d');
@@ -245,81 +268,71 @@
       minHandDetectionConfidence: 0.4, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
     try { landmarker = await HandLandmarker.createFromOptions(files, opts('GPU')); }
     catch (e) { console.warn('GPU delegate failed, CPU:', e); landmarker = await HandLandmarker.createFromOptions(files, opts('CPU')); }
-    if (!wordsMode) chip('stModel', 'ok', 'الموديل جاهز (31 حرف + تحكم)');
-    else chip('stModel', 'ok', `الموديل جاهز (${words.model.labels.length - 2} كلمات)`);
+    chip('stModel', 'ok', '31 حرف جاهزين');
     return landmarker;
   }
 
-  // ---------------- وضع الكلمات: Holistic (جسم + إيدين) -> NatiqWords -> كلمة ----------------
-  let wordsMode = false, holistic = null, words = null, wordShownAt = -1e9;
+  // ---------------- الكلمات: Holistic (جسم + إيدين) -> NatiqWords -> كلمة، جنب الحروف في نفس الوقت ----------------
+  let holistic = null, words = null, wordsOn = false, loadingWords = false;
+  let body = null;                                   // آخر حاجة Holistic شافها: { t, low, seen }
+  let holMs = 0, holN = 0, holNext = 0, wordShownAt = -1e9, handSince = null;
   const flip = document.createElement('canvas'), fctx = flip.getContext('2d');
 
   function loadScript(src) {
     return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('مش قادر أحمّل ' + src)); document.head.append(s); });
   }
-  async function loadWords() {                       // بيتحمّل أول مرة بس لما تختار "كلمات"
-    if (!words) {
-      if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224e');
-      words = new window.NatiqWords.WordsEngine(window.NATIQ_WORDS_MODEL);
-      const box = $('wordList'); box.textContent = 'الكلمات المتاحة (نزّل إيدك بين الكلمة والتانية): ';
-      words.model.labels.filter(l => !window.NatiqWords.SILENT.has(l)).forEach(l => { const b = document.createElement('b'); b.textContent = words.model.arabic[l]; box.append(b); });
-    }
-    if (!holistic) {
-      const { mod: { HolisticLandmarker }, files } = await loadVision();
-      const opts = d => ({ baseOptions: { modelAssetPath: HOLISTIC_MODEL, delegate: d }, runningMode: 'VIDEO',
-        minFaceDetectionConfidence: 0.5, minPoseDetectionConfidence: 0.5, minHandLandmarksConfidence: 0.5 });
-      try { holistic = await HolisticLandmarker.createFromOptions(files, opts('GPU')); }
-      catch (e) { console.warn('GPU delegate failed, CPU:', e); holistic = await HolisticLandmarker.createFromOptions(files, opts('CPU')); }
-    }
+  function initWords() {
+    if (words) return;
+    words = new window.NatiqWords.WordsEngine(window.NATIQ_WORDS_MODEL);
+    const box = $('wordList'); box.textContent = 'كلمات كاملة بإشارة واحدة: ';
+    words.model.labels.filter(l => !window.NatiqWords.SILENT.has(l)).forEach(l => { const b = document.createElement('b'); b.textContent = words.model.arabic[l]; box.append(b); });
+    box.hidden = false;
   }
-  function showMode() {
-    $('modeLetters').setAttribute('aria-pressed', String(!wordsMode)); $('modeWords').setAttribute('aria-pressed', String(wordsMode));
-    $('wordList').hidden = $('speakWordsBox').hidden = !wordsMode;
-    $('letterCard').classList.toggle('word', wordsMode);
-    $('letterCh').innerHTML = $('letterNm').innerHTML = '&nbsp;'; $('confBar').firstElementChild.style.width = '0';
-  }
-  async function setMode(w) {
-    if (w === wordsMode) return;
-    if (w) {
-      $('modeWords').disabled = true; chip('stModel', 'busy', 'بيحمّل موديل الكلمات...');
-      try { await loadWords(); }
-      catch (e) { console.error(e); chip('stModel', 'err', 'موديل الكلمات ماتحمّلش'); toast('موديل الكلمات ماتحمّلش. اتأكد من النت وجرّب تاني.'); return; }
-      finally { $('modeWords').disabled = false; }
-      words.reset();
+  async function loadWords() {                       // بعد ما الكاميرا تفتح: الحروف بتشتغل على طول والكلمات تلحقها
+    if (wordsOn || loadingWords) return;
+    loadingWords = true; chip('stModel', 'busy', 'الحروف جاهزة، بيحمّل الكلمات...');
+    try {
+      if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224g');
+      if (!holistic) {
+        const { mod: { HolisticLandmarker }, files } = await loadVision();
+        const opts = d => ({ baseOptions: { modelAssetPath: HOLISTIC_MODEL, delegate: d }, runningMode: 'VIDEO',
+          minFaceDetectionConfidence: 0.5, minPoseDetectionConfidence: 0.5, minHandLandmarksConfidence: 0.5 });
+        try { holistic = await HolisticLandmarker.createFromOptions(files, opts('GPU')); }
+        catch (e) { console.warn('GPU delegate failed, CPU:', e); holistic = await HolisticLandmarker.createFromOptions(files, opts('CPU')); }
+      }
+      initWords(); words.reset(); merge.reset(); holMs = holN = 0; wordsOn = true;
+      chip('stModel', 'ok', `31 حرف + ${words.model.labels.length - 2} كلمات`);
+    } catch (e) {
+      console.error(e); chip('stModel', 'err', 'الحروف بس، الكلمات ماتحمّلتش');
+      toast('الكلمات ماتحمّلتش، والحروف شغالة. اتأكد من النت وافتح الصفحة تاني.');
     }
-    const text = engine.text; engine.reset(performance.now() / 1000); engine.text = text;   // الجملة بتفضل زي ما هي
-    detMs = 0; wordsMode = w; showMode();
-    chip('stModel', 'ok', w ? `الموديل جاهز (${words.model.labels.length - 2} كلمات)` : 'الموديل جاهز (31 حرف + تحكم)');
+    loadingWords = false;
   }
-  $('modeLetters').onclick = () => setMode(false); $('modeWords').onclick = () => setMode(true);
   $('optSpeakWords').checked = LS.get('speakWords', '0') === '1';
   $('optSpeakWords').onchange = e => LS.set('speakWords', e.target.checked ? '1' : '0');
 
-  /** نقط Holistic من الصورة المعكوسة -> كلمة + أوامر Done/space/delete بالإيدين */
-  function handleWordsFrame(pose, lh, rh, w, h, nowS) {
-    const r = words.step(window.NatiqWords.rawFrame(pose, lh, rh, w / h), nowS);
-    // الأوامر: بس لو الإيدين مرفوعين قدام الجسم (مش نازلين جنبه)
-    const up = p => p && pose && p[0].y < (pose[11].y + pose[12].y) / 2 + 0.9 * Math.abs(pose[11].x - pose[12].x) * w / h;
-    const both = up(lh) && up(rh), before = engine.text;
-    const hands = both ? [lh, rh].map(p => p.map(q => [1 - q.x, q.y])) : [];
-    const ev = engine.step({ hands, w, h, now: nowS });
-    if (ev.deleted) engine.text = before.trimEnd().replace(/\S+$/, '');      // في وضع الكلمات المسح بيشيل كلمة
-    if (r.word) {
-      engine.text += (engine.text && !engine.text.endsWith(' ') ? ' ' : '') + r.word + ' ';
-      const ch = $('letterCh'); ch.textContent = r.word; ch.classList.remove('pop'); void ch.offsetWidth; ch.classList.add('pop');
-      wordShownAt = nowS;
-      if ($('optSpeakWords').checked) Voice.say(r.word);
+  // Holistic تقيل، فبياخد أقل من ثلثين الوقت والباقي للحروف. الكلمات محتاجة 4 فريمات في الثانية على الأقل.
+  const HOL_GAP_MS = 66, HOL_MAX_MS = 160;
+  function runHolistic(t0, W, H) {
+    if (!wordsOn || t0 < holNext) return;
+    const k = Math.min(1, 720 / Math.max(W, H)); flip.width = Math.round(W * k); flip.height = Math.round(H * k);
+    fctx.setTransform(-1, 0, 0, 1, flip.width, 0); fctx.drawImage(video, 0, 0, flip.width, flip.height);   // معكوسة زي التدريب
+    const res = holistic.detectForVideo(flip, t0), end = performance.now();
+    if (++holN > 5) holMs = holMs ? holMs * 0.9 + (end - t0) * 0.1 : end - t0;                             // أول كام مرة أبطأ من الطبيعي
+    holNext = Math.max(t0 + HOL_GAP_MS, end + (end - t0) * 0.5);
+    if (holN > 25 && holMs > HOL_MAX_MS) {
+      wordsOn = false; body = null; merge.reset(); $('wordList').hidden = true;
+      chip('stModel', 'busy', 'حروف بس (الجهاز بطيء على الكلمات)'); return;
     }
-    const isWord = r.label && !window.NatiqWords.SILENT.has(r.label), sure = isWord && r.conf >= words.gate.conf;
-    if (!r.word && nowS - wordShownAt > 2) $('letterCh').innerHTML = '&nbsp;';
-    $('letterNm').textContent = !pose ? 'مش شايف كتافك' : !r.label ? 'لحظة...' : sure ? 'متأكد' : r.label === 'idle' ? 'مستني إشارة' : 'مش متأكد';
-    $('confBar').firstElementChild.style.width = (isWord ? r.conf * 100 : 0).toFixed(0) + '%';
-    $('confBar').classList.toggle('low', !sure); $('letterCard').classList.toggle('ok', !!sure);
-    chip('modeChip', both ? 'busy' : pose ? 'ok' : '', both ? 'أوامر (إيدين)' : pose ? 'كلمات' : 'خلّي كتافك باينة في الكاميرا');
-    const cc = $('cmdChip'); cc.hidden = !(both && ev.cmd);
-    if (!cc.hidden) chip('cmdChip', ev.cmd === 'none' ? '' : 'ok', `${ev.cmd} ${(ev.cconf * 100).toFixed(0)}%`);
-    $('stage').classList.toggle('hand', !both && !!(lh || rh)); $('stage').classList.toggle('two', !!both);
-    afterStep(ev, r.label ? `${r.label} ${r.conf.toFixed(2)}` : '-', w, h);
+    const one = l => l && l[0] && l[0].length ? l[0] : null;
+    feedBody(one(res.poseLandmarks), one(res.leftHandLandmarks), one(res.rightHandLandmarks), W, H, t0 / 1000);
+  }
+  /** نقط Holistic من الصورة المعكوسة. الكلمة بتستنى في pendingWord لحد handleFrame */
+  let pendingWord = null;
+  function feedBody(pose, lh, rh, w, h, nowS) {
+    const r = words.step(window.NatiqWords.rawFrame(pose, lh, rh, w / h), nowS);
+    body = { t: nowS, low: window.NatiqWords.restLine(pose, w / h) };
+    if (r.word) pendingWord = r.word;
     return r;
   }
 
@@ -356,10 +369,10 @@
       chip('stCam', 'busy', 'بيفتح الكاميرا...');
       await Promise.all([openCamera(LS.get('cam', null)).catch(() => openCamera(null)), loadLandmarker()]);
       video.classList.add('on'); $('startBox').classList.add('leaving');
-      setTimeout(() => { $('startBox').hidden = true; $('startBox').classList.remove('leaving'); }, 600);
+      setTimeout(() => { if (running) $('startBox').hidden = true; $('startBox').classList.remove('leaving'); }, 600);
       $('stopBtn').hidden = false; $('letterCard').hidden = false;
       engine.reset(performance.now() / 1000); shownText = null; renderText();
-      running = true; requestAnimationFrame(loop);
+      running = true; requestAnimationFrame(loop); loadWords();
     } catch (e) { showErr(e); }
     $('startBtn').disabled = false; $('startBox').classList.remove('busy');
   }
@@ -390,31 +403,54 @@
 
   // ---------------- one frame (also used by tests via window.natiq.feed) ----------------
   function handleFrame(hands, w, h, nowS) {
-    const ev = engine.step({ hands, w, h, now: nowS });
+    const seen = wordsOn && body && nowS - body.t < 0.7 ? body : null;
+    if (seen && seen.low !== null) hands = hands.filter(p => p[0][1] < seen.low);   // إيد نازلة جنب الجسم مش إشارة
+    if (!hands.length) handSince = null; else if (handSince === null) handSince = nowS;
+
+    const before = engine.text; let word = null, lettersOn = true;
+    if (seen) {
+      merge.frame(words.raisedSince, engine.text);
+      // الإيد لسه طالعة و Holistic لسه ماشافهاش مرفوعة: نستنى لحظة عشان مايتكتبش حرف غلط قبل الكلمة
+      lettersOn = !merge.blocked && !(words.body && words.raisedSince === null && nowS - (handSince ?? nowS) < 0.6);
+    } else if (wordsOn) merge.reset();
+    if (pendingWord && hands.length < 2) {
+      const text = merge.addWord(pendingWord, nowS);
+      if (text !== null) { word = pendingWord; engine.text = text; lettersOn = false; }
+    }
+    pendingWord = null;
+
+    const ev = hands.length === 1 && !lettersOn ? engine.hold(nowS) : engine.step({ hands, w, h, now: nowS });
+    if (ev.mode === 'two' && engine.text !== before) merge.sync(engine.text);       // أمر بالإيدين غيّر الجملة
+    if (word) { wordShownAt = nowS; if ($('optSpeakWords').checked) Voice.say(word); }
+
     // HUD
-    const mode = { one: ['ok', 'حروف (إيد واحدة)'], two: ['busy', 'أوامر (إيدين)'], grace: ['busy', 'أوامر (إيدين)'], none: ['', 'مستني إيد'] }[ev.mode];
+    const mode = ev.mode === 'hold' ? (merge.blocked ? ['busy', 'نزّل إيدك للي بعدها'] : ['ok', 'شايف إيدك'])
+      : ev.mode === 'none' && seen && !words.body ? ['', 'خلّي كتافك باينة عشان الكلمات']
+      : { one: ['ok', 'شايف إيدك'], two: ['busy', 'أوامر (إيدين)'], grace: ['busy', 'أوامر (إيدين)'], none: ['', 'مستني إيد'] }[ev.mode];
     chip('modeChip', mode[0], mode[1]);
     const cc = $('cmdChip');
     if (ev.mode === 'two' && ev.cmd) { cc.hidden = false; chip('cmdChip', ev.cmd === 'none' ? '' : 'ok', `${ev.cmd} ${(ev.cconf * 100).toFixed(0)}%`); }
     else cc.hidden = true;
-    $('stage').classList.toggle('hand', ev.mode === 'one');
+    $('stage').classList.toggle('hand', ev.mode === 'one' || ev.mode === 'hold');
     $('stage').classList.toggle('two', ev.mode === 'two' || ev.mode === 'grace');
-    $('letterCard').classList.toggle('ok', ev.mode === 'one' && ev.conf >= engine.o.CONF);
-    if (ev.mode === 'one' && ev.letter) {
-      const chEl = $('letterCh'), ch = Core.AR[ev.letter] || '?';
-      if (chEl.textContent !== ch) { chEl.textContent = ch; chEl.classList.remove('pop'); void chEl.offsetWidth; chEl.classList.add('pop'); }
-      $('letterNm').textContent = ev.letter;
-      $('confBar').firstElementChild.style.width = (ev.conf * 100).toFixed(0) + '%';
-      $('confBar').classList.toggle('low', ev.conf < engine.o.CONF);
-    } else if (ev.mode === 'none') {
-      $('letterCh').innerHTML = '&nbsp;'; $('letterNm').innerHTML = '&nbsp;'; $('confBar').firstElementChild.style.width = '0';
+    const showWord = nowS - wordShownAt < 1.6, show = (ch, nm, conf, ok) => {
+      const el = $('letterCh');
+      if (el.textContent !== ch) { el.textContent = ch; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+      $('letterNm').textContent = nm; $('confBar').firstElementChild.style.width = (conf * 100).toFixed(0) + '%';
+      $('confBar').classList.toggle('low', !ok); $('letterCard').classList.toggle('ok', ok);
+    };
+    $('letterCard').classList.toggle('word', showWord);
+    if (word) show(word, 'كلمة', words.conf, true);
+    else if (!showWord) {
+      if (ev.mode === 'one' && ev.letter) show(Core.AR[ev.letter] || '?', ev.letter, ev.conf, ev.conf >= engine.o.CONF);
+      else if (ev.mode === 'none' || ev.mode === 'hold') show('\u00a0', '\u00a0', 0, false);
     }
     if (ev.added && ev.added !== ' ') pulseLetter(ev.added);
-    afterStep(ev, engine.dbg || '-', w, h);
+    afterStep(ev, (engine.dbg || '-') + (wordsOn && words.label ? ` | ${words.label} ${words.conf.toFixed(2)} (${holMs.toFixed(0)} ms)` : ''), w, h);
     return ev;
   }
 
-  function afterStep(ev, dbg, w, h) {                // مشترك بين وضع الحروف ووضع الكلمات
+  function afterStep(ev, dbg, w, h) {
     $('doneRing').classList.toggle('on', engine.doneProgress > 0);
     $('doneArc').style.strokeDashoffset = String(264 * (1 - engine.doneProgress));
     if (ev.prefetch) Voice.prefetch(ev.prefetch);
@@ -426,28 +462,16 @@
 
   function loop() {
     if (!running) return;
-    if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+    if (view === 'sign' && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
       lastVideoTime = video.currentTime;
-      const t0 = performance.now();
-      const W = video.videoWidth, H = video.videoHeight, useWords = wordsMode;
-      let res;
-      if (useWords) {                                // التدريب كان على صورة معكوسة (selfie)، فبنعكسها قبل Holistic
-        const k = Math.min(1, 720 / Math.max(W, H)); flip.width = Math.round(W * k); flip.height = Math.round(H * k);
-        fctx.setTransform(-1, 0, 0, 1, flip.width, 0); fctx.drawImage(video, 0, 0, flip.width, flip.height);
-        res = holistic.detectForVideo(flip, t0);
-      } else res = landmarker.detectForVideo(video, t0);
-      const t1 = performance.now();
+      const t0 = performance.now(), W = video.videoWidth, H = video.videoHeight;
+      const res = landmarker.detectForVideo(video, t0), t1 = performance.now();
       detMs = detMs ? detMs * 0.9 + (t1 - t0) * 0.1 : t1 - t0;
-      if (useWords) {
-        const one = l => l && l[0] && l[0].length ? l[0] : null;
-        const lh = one(res.leftHandLandmarks), rh = one(res.rightHandLandmarks);
-        drawHands([lh, rh].filter(Boolean).map(l => l.map(p => [1 - p.x, p.y])));
-        handleWordsFrame(one(res.poseLandmarks), lh, rh, W, H, t0 / 1000);
-      } else {
-        const hands = (res.landmarks || []).map(l => l.map(p => [p.x, p.y]));
-        drawHands(hands);
-        handleFrame(hands, W, H, t1 / 1000);
-      }
+      const hands = (res.landmarks || []).map(l => l.map(p => [p.x, p.y]));
+      drawHands(hands);
+      try { runHolistic(t1, W, H); }
+      catch (e) { console.error(e); wordsOn = false; body = null; chip('stModel', 'err', 'حروف بس، الكلمات وقفت'); }   // الحروف تكمل
+      handleFrame(hands, W, H, t1 / 1000);
       fpsN++;
       if (t1 - fpsT >= 1000) {
         chip('stFps', 'ok', `${Math.round(fpsN * 1000 / (t1 - fpsT))} fps · ${detMs.toFixed(0)} ms`);
@@ -457,6 +481,12 @@
     requestAnimationFrame(loop);
   }
 
+  if (location.hash === '#speak') setView('speak');
+  addEventListener('hashchange', () => { if (location.hash === '#speak') setView('speak'); });
+
   // للاختبار من الـ console: natiq.feed([[ [x,y] x21 ]], 1280, 720, seconds)
-  window.natiq = { engine, Voice, setMode, feedWords: handleWordsFrame, get words() { return words; }, feed: (hands, w, h, t) => handleFrame(hands, w || 1280, h || 720, t) };
+  // ومعاها كلمات: natiq.testWords() مرة واحدة، وبعدين natiq.feedBody(pose, lh, rh, 1280, 720, seconds) قبل feed
+  window.natiq = { engine, merge, Voice, setView, feedBody, get words() { return words; },
+    testWords: async () => { if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224g'); initWords(); wordsOn = true; },
+    feed: (hands, w, h, t) => handleFrame(hands, w || 1280, h || 720, t) };
 })();
