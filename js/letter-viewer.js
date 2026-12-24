@@ -168,7 +168,7 @@
 
     // ظل على الأرض
     const g0 = ctx.createRadialGradient(W / 2, H * 0.92, 4, W / 2, H * 0.92, W * 0.32);
-    g0.addColorStop(0, 'rgba(65,199,188,.18)'); g0.addColorStop(1, 'rgba(65,199,188,0)');
+    g0.addColorStop(0, 'rgba(255,181,71,.18)'); g0.addColorStop(1, 'rgba(255,181,71,0)');
     ctx.fillStyle = g0; ctx.beginPath(); ctx.ellipse(W / 2, H * 0.92, W * 0.32, H * 0.05, 0, 0, Math.PI * 2); ctx.fill();
 
     const unit = Math.min(S, Math.min(W, H) * 0.26);              // طول الكف على الشاشة تقريبًا

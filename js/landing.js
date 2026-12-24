@@ -87,7 +87,7 @@
 
   // ---------------- hero demo: real hand video + typing + voice ----------------
   const waveEl = $('#demoWave'); const BARS = 18;
-  for (let i = 0; i < BARS; i++) waveEl.appendChild(document.createElement('i'));
+  for (let i = 0; i < BARS; i++) { const b = document.createElement('i'); b.style.setProperty('--i', i); waveEl.appendChild(b); }
   const bars = Array.from(waveEl.children);
   const chEl = $('#demoCh'), confEl = $('#demoConf'), txtEl = $('#demoTxt'), sentEl = $('#demoSentence'), doneEl = $('#demoDone');
   const vid = $('#demoVid'), handEl = $('#demoHand');
@@ -95,7 +95,7 @@
   // فيديو إيد حقيقية من غير خلفية (WebM شفاف). Safari مبيعرضش شفافية WebM، فبياخد MP4 بخلفية غامقة وحواف بتختفي.
   const SAFARI = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
   const canWebm = !SAFARI && vid.canPlayType('video/webm; codecs="vp9"');
-  vid.src = 'assets/demo/' + (canWebm ? 'hand.webm' : 'hand.mp4') + '?v=20261224e';
+  vid.src = 'assets/demo/' + (canWebm ? 'hand.webm' : 'hand.mp4') + '?v=20261224j';
   if (!canWebm) handEl.classList.add('flat');
 
   // كل إشارة في الفيديو بتثبت إمتى (بالثانية)، من حركة الإيد في الفيديو نفسه. true = مسافة قبلها (كلمة جديدة)
@@ -108,7 +108,7 @@
   sndBtn.addEventListener('click', () => {
     soundOn = !soundOn; sndBtn.setAttribute('aria-pressed', soundOn);
     sndBtn.setAttribute('aria-label', soundOn ? 'اقفل صوت العرض' : 'شغّل صوت العرض'); sndBtn.title = soundOn ? 'اقفل الصوت' : 'شغّل الصوت';
-    if (soundOn && !voice) { voice = new Audio('assets/demo/salam.mp3?v=20261224e'); voice.preload = 'auto'; voice.load(); }
+    if (soundOn && !voice) { voice = new Audio('assets/demo/salam.mp3?v=20261224j'); voice.preload = 'auto'; voice.load(); }
     if (!soundOn && voice) voice.pause();
   });
   function sayIt() { if (soundOn && voice) { voice.currentTime = 0; voice.play().catch(() => {}); } }

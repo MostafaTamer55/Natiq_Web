@@ -3,7 +3,7 @@
 #viewSpeak .panel{padding:18px;min-width:0}
 #viewSpeak .panel h1,#viewSpeak .panel h2{color:var(--ink);margin:0 0 6px;font:800 20px/1.5 var(--f-display)}
 #viewSpeak .panel p{margin:0 0 14px;color:var(--ink-2);font-size:14.5px}
-#viewSpeak textarea{width:100%;min-height:120px;resize:vertical;background:rgba(7,14,32,.6);color:var(--ink);border:1px solid var(--line-2);border-radius:16px;padding:14px 16px;font:700 22px/1.6 var(--f-display)}
+#viewSpeak textarea{width:100%;min-height:120px;resize:vertical;background:rgba(var(--bg-rgb),.6);color:var(--ink);border:1px solid var(--line-2);border-radius:16px;padding:14px 16px;font:700 22px/1.6 var(--f-display)}
 #viewSpeak textarea::placeholder{color:var(--ink-3);font-weight:500;font-family:var(--f-body);font-size:17px}
 #viewSpeak textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px var(--teal-soft)}
 #viewSpeak .send{width:100%;margin-top:10px;font-size:17px;padding:16px}
@@ -11,9 +11,9 @@
 #viewSpeak .talk .i{font-size:22px}
 #viewSpeak .panel #micNote{margin:6px 0 16px;font-size:12.5px}
 #viewSpeak .panel #micErr{color:var(--warn);margin:8px 0 0}
-#viewSpeak .listen{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:#0a1530}
-#viewSpeak .listen button{width:96px;height:96px;border-radius:50%;border:0;display:grid;place-items:center;font-size:38px;cursor:pointer;background:var(--orange);color:#2a1206;animation:mic 1.5s ease-out infinite}
-@keyframes mic{0%{box-shadow:0 0 0 0 var(--orange-glow)}100%{box-shadow:0 0 0 34px rgba(243,144,101,0)}}
+#viewSpeak .listen{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:var(--bg-2)}
+#viewSpeak .listen button{width:96px;height:96px;border-radius:50%;border:0;display:grid;place-items:center;font-size:38px;cursor:pointer;background:var(--orange);color:var(--on-b);animation:mic 1.5s ease-out infinite}
+@keyframes mic{0%{box-shadow:0 0 0 0 var(--orange-glow)}100%{box-shadow:0 0 0 34px rgba(var(--b-rgb),0)}}
 #viewSpeak .listen.wait button{animation:none;opacity:.6}
 #viewSpeak .listen b{font:700 19px var(--f-display)}
 #viewSpeak .listen small{color:var(--ink-2);font-size:14px}
@@ -24,7 +24,7 @@
 #viewSpeak .panel .label{margin:18px 0 0;font-size:13.5px;color:var(--ink-3)}
 #viewSpeak button:focus-visible,#viewSpeak a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 
-#viewSpeak .stage{position:relative;aspect-ratio:auto;height:clamp(300px,54vh,560px);border-radius:18px;border:1px solid var(--line);overflow:hidden;background:radial-gradient(60% 60% at 50% 55%,#17305c,#0a1530 75%)}
+#viewSpeak .stage{position:relative;aspect-ratio:auto;height:clamp(300px,54vh,560px);border-radius:18px;border:1px solid var(--line);overflow:hidden;background:radial-gradient(60% 60% at 50% 55%,var(--card-2),var(--bg-2) 75%)}
 #viewSpeak .hand{position:absolute;inset:14px 14px 0;transition:none}
 #viewSpeak .hand img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;opacity:0;filter:drop-shadow(0 18px 22px rgba(0,0,0,.5));
   transform:translateY(9%) scale(calc(var(--s,1)*.94));transform-origin:50% 100%;transition:opacity .16s linear,transform .2s ease-in}
@@ -33,7 +33,7 @@
 #viewSpeak .card-text{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;font:800 clamp(48px,11vw,130px)/1.1 var(--f-display);color:var(--cream);overflow-wrap:anywhere}
 #viewSpeak .card-text small{display:block;font:500 16px/1.6 var(--f-body);color:var(--ink-2);margin-top:12px}
 #viewSpeak .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--ink-2);padding:24px;font-size:17px}
-#viewSpeak .now{position:absolute;top:14px;inset-inline-start:14px;min-width:92px;min-height:92px;padding:6px 16px;display:grid;place-items:center;border-radius:20px;background:rgba(7,14,32,.8);border:1px solid rgba(65,199,188,.5);font:800 54px/1.35 var(--f-display);color:var(--cream)}
+#viewSpeak .now{position:absolute;top:14px;inset-inline-start:14px;min-width:92px;min-height:92px;padding:6px 16px;display:grid;place-items:center;border-radius:20px;background:rgba(var(--bg-rgb),.8);border:1px solid rgba(var(--a-rgb),.5);font:800 54px/1.35 var(--f-display);color:var(--cream)}
 #viewSpeak .count{position:absolute;top:14px;left:14px}
 #viewSpeak .sentence{margin:14px 0 0;min-height:1.7em;text-align:center;font:800 clamp(28px,4.4vw,52px)/1.7 var(--f-display);color:var(--ink-3);overflow-wrap:anywhere}
 #viewSpeak .sentence span{transition:color .2s}
@@ -44,11 +44,11 @@
 #viewSpeak .controls .ic{width:46px;padding:0}
 #viewSpeak .speed{display:inline-flex;padding:4px;gap:2px;border-radius:999px;border:1px solid var(--line-2)}
 #viewSpeak .speed button{border:0;background:transparent;color:var(--ink-2);font:700 13.5px var(--f-display);padding:8px 14px;border-radius:999px;cursor:pointer}
-#viewSpeak .speed button[aria-pressed=true]{background:var(--teal);color:#04201D}
+#viewSpeak .speed button[aria-pressed=true]{background:var(--teal);color:var(--on-a)}
 
 #viewSpeak .strip-panel{margin-top:18px}
 #viewSpeak .words{display:flex;flex-wrap:wrap;gap:14px}
-#viewSpeak .word{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-radius:16px;background:rgba(7,14,32,.4);border:1px solid var(--line)}
+#viewSpeak .word{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-radius:16px;background:rgba(var(--bg-rgb),.4);border:1px solid var(--line)}
 #viewSpeak .tile{width:84px;padding:6px 4px 4px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--ink);cursor:pointer;text-align:center;font:800 19px/1.5 var(--f-display)}
 #viewSpeak .tile .pic{height:72px;display:grid;place-items:center;overflow:hidden;color:var(--cream);font-size:24px}
 #viewSpeak .tile img{width:72px;height:72px;object-fit:contain}

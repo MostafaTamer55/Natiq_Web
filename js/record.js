@@ -42,7 +42,7 @@
   const video = $('video'), canvas = $('overlay'), ctx = canvas.getContext('2d');
   const tracker = window.NatiqTracker(video, {
     onHands({ hands }) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#41C7BC';
+      ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#FFB547';
       for (const h of hands) for (const p of h) { ctx.beginPath(); ctx.arc(p[0] * canvas.width, p[1] * canvas.height, canvas.width / 200, 0, 7); ctx.fill(); }
     },
     onBody({ pose, hands, t }) {
