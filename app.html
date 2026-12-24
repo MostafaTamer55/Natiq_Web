@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/base.css?v=20261224l">
-<link rel="stylesheet" href="css/letters.css?v=20261224l">
-<link rel="stylesheet" href="css/reply.css?v=20261224l">
+<link rel="stylesheet" href="css/base.css?v=20261224m">
+<link rel="stylesheet" href="css/letters.css?v=20261224m">
+<link rel="stylesheet" href="css/reply.css?v=20261224m">
 <style>
 body{min-height:100vh}
 .wrap{max-width:1380px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 40px}
@@ -84,6 +84,10 @@ header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18p
 .stage-foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
 .stage-foot .sp{flex:1}
 .toggle{display:inline-flex;align-items:center;gap:8px;color:var(--ink-2);font-size:13.5px;cursor:pointer;user-select:none}
+.seg{display:inline-flex;padding:3px;border-radius:999px;border:1px solid var(--line);background:rgba(var(--bg-rgb),.55)}
+.seg button{border:0;background:none;color:var(--ink-3);font:700 12.5px var(--f-display);padding:6px 12px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-checked="true"]{background:var(--teal);color:var(--on-a)}
 .toggle input{appearance:none;width:34px;height:20px;border-radius:999px;background:var(--card-2);border:1px solid var(--line-2);position:relative;cursor:pointer;transition:background .3s}
 .toggle input::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:var(--ink-3);transition:transform .35s var(--ease-spring),background .3s}
 .toggle input:checked{background:var(--teal-soft);border-color:rgba(var(--a-rgb),.6)}
@@ -249,6 +253,11 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
         </div>
       </div>
       <div class="stage-foot">
+        <div class="seg" id="readMode" role="radiogroup" aria-label="يقرا إيه">
+          <button type="button" role="radio" data-m="auto" title="حروف وكلمات مع بعض">تلقائي</button>
+          <button type="button" role="radio" data-m="letters" title="حروف بس، الكلمات مقفولة">حروف بس</button>
+          <button type="button" role="radio" data-m="words" title="كلمات بس، مش هيكتب حروف من إيد واحدة">كلمات بس</button>
+        </div>
         <label class="toggle"><input type="checkbox" id="optLandmarks" checked> ارسم نقط الإيد</label>
         <label class="toggle"><input type="checkbox" id="optSpeakWords"> انطق كل كلمة أول ما تتعرف</label>
         <label class="toggle"><input type="checkbox" id="optDebug"> تفاصيل (debug)</label>
@@ -384,15 +393,15 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
   <footer>ناطق · فريق ناطق، جامعة المنصورة · الموديل بيشتغل جوه المتصفح (MediaPipe + نفس أوزان sign_model.pkl و control_model.pkl)</footer>
 </div>
 
-<script src="models/sign_model.js?v=20261224l"></script>
-<script src="models/control_model.js?v=20261224l"></script>
-<script src="js/natiq-core.js?v=20261224l"></script>
-<script src="js/natiq-words.js?v=20261224l"></script>
-<script src="models/letter_poses.js?v=20261224l"></script>
-<script src="js/letter-viewer.js?v=20261224l"></script>
-<script src="js/natiq-spell.js?v=20261224l"></script>
-<script src="js/reply.js?v=20261224l"></script>
-<script src="js/vision-worker.js?v=20261224l"></script>
-<script src="js/app.js?v=20261224l"></script>
+<script src="models/sign_model.js?v=20261224m"></script>
+<script src="models/control_model.js?v=20261224m"></script>
+<script src="js/natiq-core.js?v=20261224m"></script>
+<script src="js/natiq-words.js?v=20261224m"></script>
+<script src="models/letter_poses.js?v=20261224m"></script>
+<script src="js/letter-viewer.js?v=20261224m"></script>
+<script src="js/natiq-spell.js?v=20261224m"></script>
+<script src="js/reply.js?v=20261224m"></script>
+<script src="js/vision-worker.js?v=20261224m"></script>
+<script src="js/app.js?v=20261224m"></script>
 </body>
 </html>

@@ -275,9 +275,9 @@
     if (wordsOn || loadingWords) return;
     loadingWords = true; chip('stModel', 'busy', 'الحروف جاهزة، بيحمّل الكلمات...');
     try {
-      if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224l');
+      if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224m');
       await tracker.loadPose();
-      initWords(); words.reset(); merge.reset(); poseGap = poseN = 0; wordsOn = tracker.poseOn = true;
+      initWords(); words.reset(); merge.reset(); poseGap = poseN = 0; wordsOn = true; tracker.poseOn = readMode !== 'letters';
       chip('stModel', 'ok', `31 حرف + ${words.model.labels.length - 2} كلمات`);
     } catch (e) {
       console.error(e); chip('stModel', 'err', 'الحروف بس، الكلمات ماتحمّلتش');
@@ -285,6 +285,15 @@
     }
     loadingWords = false;
   }
+  // يقرا إيه: تلقائي (حروف + كلمات)، حروف بس، أو كلمات بس (من غير حروف بإيد واحدة، والأوامر بالإيدين شغالة)
+  let readMode = LS.get('readMode', 'auto');
+  function setReadMode(m) {
+    readMode = ['auto', 'letters', 'words'].includes(m) ? m : 'auto'; LS.set('readMode', readMode);
+    document.querySelectorAll('#readMode button').forEach(b => b.setAttribute('aria-checked', b.dataset.m === readMode));
+    if (tracker) tracker.poseOn = wordsOn && readMode !== 'letters';
+    merge.reset(); if (words) words.reset(); body = null; pendingWord = null;
+  }
+  document.querySelectorAll('#readMode button').forEach(b => b.onclick = () => setReadMode(b.dataset.m));
   $('optSpeakWords').checked = LS.get('speakWords', '0') === '1';
   $('optSpeakWords').onchange = e => LS.set('speakWords', e.target.checked ? '1' : '0');
 
@@ -304,6 +313,7 @@
   }
   /** نقط الجسم والإيدين زي الصورة المعكوسة (NatiqWords.fromCamera). الكلمة بتستنى في pendingWord لحد handleFrame */
   let pendingWord = null;
+  setReadMode(readMode);
   function feedBody(pose, lh, rh, w, h, nowS) {
     const r = words.step(window.NatiqWords.rawFrame(pose, lh, rh, w / h), nowS);
     body = { t: nowS, low: window.NatiqWords.restLine(pose, w / h) };
@@ -378,7 +388,8 @@
 
   // ---------------- one frame (also used by tests via window.natiq.feed) ----------------
   function handleFrame(hands, w, h, nowS) {
-    const seen = wordsOn && body && nowS - body.t < 0.7 ? body : null;
+    const useWords = wordsOn && readMode !== 'letters';
+    const seen = useWords && body && nowS - body.t < 0.7 ? body : null;
     if (seen && seen.low !== null) hands = hands.filter(p => p[0][1] < seen.low);   // إيد نازلة جنب الجسم مش إشارة
     if (!hands.length) handSince = null; else if (handSince === null) handSince = nowS;
 
@@ -388,6 +399,8 @@
       // الإيد لسه طالعة ونقط الجسم لسه ماشافتهاش مرفوعة: نستنى لحظة عشان مايتكتبش حرف غلط قبل الكلمة
       lettersOn = !merge.blocked && !(words.body && words.raisedSince === null && nowS - (handSince ?? nowS) < 0.6);
     } else if (wordsOn) merge.reset();
+    if (readMode === 'words') lettersOn = false;                 // كلمات بس: إيد واحدة مابتكتبش حروف
+    if (!useWords) pendingWord = null;
     if (pendingWord && hands.length < 2) {
       const text = merge.addWord(pendingWord, nowS);
       if (text !== null) { word = pendingWord; engine.text = text; lettersOn = false; }
@@ -454,6 +467,6 @@
   // للاختبار من الـ console: natiq.feed([[ [x,y] x21 ]], 1280, 720, seconds)
   // ومعاها كلمات: natiq.testWords() مرة واحدة، وبعدين natiq.feedBody(pose, lh, rh, 1280, 720, seconds) قبل feed
   window.natiq = { engine, merge, Voice, setView, feedBody, get words() { return words; },
-    testWords: async () => { if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224l'); initWords(); wordsOn = true; },
+    testWords: async () => { if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224m'); initWords(); wordsOn = true; },
     feed: (hands, w, h, t) => handleFrame(hands, w || 1280, h || 720, t) };
 })();
