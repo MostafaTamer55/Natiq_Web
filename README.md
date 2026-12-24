@@ -50,3 +50,7 @@ node web\tools\test_engine.js              # منطق الحروف/Done/المس
 ## النشر أونلاين
 
 الفولدر ده static بالكامل، فممكن يترفع زي ما هو على GitHub Pages أو Netlify أو OBS static website على Huawei Cloud. لازم HTTPS عشان المتصفح يسمح بالكاميرا.
+
+## Cache
+`index.html` and `app.html` load the local CSS/JS with `?v=<version>` (for example `js/landing.js?v=20261224b`).
+After changing any CSS or JS file, change that version in both HTML files, so browsers load the new files instead of an old cached copy.
