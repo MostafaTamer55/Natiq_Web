@@ -1,4 +1,4 @@
-/* ناطق - صفحة الرد: اللي بيسمع يكتب، والكلام يظهر إشارات حرف حرف (js/natiq-spell.js بيحوّل النص). */
+/* ناطق - صفحة الرد: اللي بيسمع يتكلم أو يكتب، والكلام يظهر إشارات حرف حرف (js/natiq-spell.js بيحوّل النص). */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -67,11 +67,48 @@
   async function send(text) {
     const next = window.NatiqSpell.spell(text), id = ++job;
     $('err').hidden = !!next.length; if (!next.length) { $('text').focus(); return; }
+    if (rec) rec.abort();
     pause(); toks = next; at = -1; build(); present(true);
     const keys = [...new Set(toks.filter(t => t.type === 'sign').map(t => t.key))];
     await Promise.race([Promise.all(keys.map(loaded)), new Promise(r => setTimeout(r, 4000))]);   // عشان مفيش حرف يظهر فاضي
     if (id === job) play();
   }
+
+  // ---------------- الرد بالصوت ----------------
+  // التعرّف على الكلام من المتصفح نفسه (Web Speech API). مش موجود في Firefox، فالزرار بيستخبى والكتابة تفضل شغالة.
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const MIC_ERR = {
+    'not-allowed': 'المتصفح مانع الميكروفون. اسمح بيه من علامة القفل جنب عنوان الموقع وجرّب تاني.',
+    'audio-capture': 'مش لاقي ميكروفون. اتأكد إنه متوصل ومش مستخدم في برنامج تاني.',
+    'network': 'خدمة التعرّف على الكلام مش بترد. اتأكد من النت، ولو فضلت كده افتح الصفحة في Chrome.',
+    'language-not-supported': 'المتصفح ده مش بيفهم كلام عربي. افتح الصفحة في Chrome.',
+    'no-speech': 'مسمعتش كلام. قرّب من الميكروفون وجرّب تاني.',
+  };
+  MIC_ERR['service-not-allowed'] = 'المتصفح ده مانع خدمة التعرّف على الكلام. افتح الصفحة في Chrome.';
+  let rec = null;
+  function micError(msg) { $('micErr').textContent = msg; $('micErr').hidden = !msg; }
+  function listen() {
+    if (rec) { rec.stop(); return; }                 // دوسة تانية = خلصت كلام
+    pause(); job++;                                  // وقف أي رد لسه بيتحمّل
+    const r = rec = new SR(), wasPresent = document.body.classList.contains('present');
+    let text = '', err = '';
+    r.lang = 'ar-EG'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+    micError(''); $('err').hidden = true; $('heard').textContent = ''; $('micState').textContent = 'بيفتح الميكروفون...';
+    $('listen').hidden = false; $('listen').classList.add('wait'); present(true);
+    r.onaudiostart = () => { $('micState').textContent = 'اتكلم، أنا سامعك'; $('listen').classList.remove('wait'); };
+    r.onresult = e => { text = Array.from(e.results, x => x[0].transcript).join(' ').replace(/\s+/g, ' ').trim(); $('heard').textContent = text; };
+    r.onerror = e => { err = e.error; };
+    r.onend = () => {                                // بييجي دايمًا في الآخر، حتى بعد خطأ
+      if (rec !== r) return;
+      rec = null; $('listen').hidden = true;
+      if (text && err !== 'aborted') { $('text').value = text; send(text); return; }
+      if (!wasPresent) present(false);
+      if (err !== 'aborted') { if (wasPresent) present(false); micError(MIC_ERR[err] || (err ? 'حصلت مشكلة في الميكروفون (' + err + '). جرّب تاني.' : MIC_ERR['no-speech'])); }
+    };
+    try { r.start(); } catch (e) { err = e.name; r.onend(); }
+  }
+  if (SR) { $('mic').hidden = $('mic2').hidden = false; $('mic').onclick = $('mic2').onclick = $('micStop').onclick = listen; }
+  else $('micNote').textContent = 'الرد بالصوت مش متاح في المتصفح ده. افتح الصفحة في Chrome، أو اكتب الرد.';
 
   // ---------------- وضع العرض ----------------
   const small = matchMedia('(max-width:900px)');
@@ -91,11 +128,11 @@
   function setSpeed(s) { speed = s; document.querySelectorAll('#speed button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s)); try { localStorage.setItem('natiq-reply-speed', s); } catch (e) { /* */ } if (playing) tick(); }
   $('speed').onclick = e => { const b = e.target.closest('button'); if (b) setSpeed(b.dataset.s); };
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { present(false); return; }
+    if (e.key === 'Escape') { if (rec) rec.abort(); else present(false); return; }
     if (e.target.closest('textarea,button,a') || !toks.length) return;
     if (e.key === ' ') { e.preventDefault(); $('play').click(); } else if (e.key === 'ArrowLeft') step(1); else if (e.key === 'ArrowRight') step(-1);
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (rec) rec.abort(); if (playing) pause(); });
   // اتفتحت من صفحة الكاميرا؟ الرجوع يقفل التاب ده بس، والكاميرا تفضل شغالة في التاب بتاعها
   $('back').onclick = e => { if (window.opener && !window.opener.closed) { e.preventDefault(); window.close(); } };
   setSpeed(speed);

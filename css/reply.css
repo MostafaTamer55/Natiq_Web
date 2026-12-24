@@ -15,6 +15,17 @@ textarea{width:100%;min-height:120px;resize:vertical;background:rgba(7,14,32,.6)
 textarea::placeholder{color:var(--ink-3);font-weight:500;font-family:var(--f-body);font-size:17px}
 textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px var(--teal-soft)}
 .send{width:100%;margin-top:10px;font-size:17px;padding:16px}
+.talk{width:100%;font-size:19px;padding:20px;margin-bottom:4px}
+.talk .i{font-size:22px}
+.panel #micNote{margin:6px 0 16px;font-size:12.5px}
+.panel #micErr{color:var(--warn);margin:8px 0 0}
+.listen{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:#0a1530}
+.listen button{width:96px;height:96px;border-radius:50%;border:0;display:grid;place-items:center;font-size:38px;cursor:pointer;background:var(--orange);color:#2a1206;animation:mic 1.5s ease-out infinite}
+@keyframes mic{0%{box-shadow:0 0 0 0 var(--orange-glow)}100%{box-shadow:0 0 0 34px rgba(243,144,101,0)}}
+.listen.wait button{animation:none;opacity:.6}
+.listen b{font:700 19px var(--f-display)}
+.listen small{color:var(--ink-2);font-size:14px}
+#heard{min-height:1.6em;font:800 clamp(24px,4vw,42px)/1.6 var(--f-display);color:var(--teal);overflow-wrap:anywhere}
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .quick button{border:1px solid var(--line-2);background:rgba(255,255,255,.03);color:var(--ink);border-radius:999px;padding:10px 15px;font:600 14.5px/1.2 var(--f-body);cursor:pointer;transition:background .2s,border-color .2s}
 .quick button:hover{border-color:var(--teal);background:var(--teal-soft)}
@@ -67,4 +78,4 @@ body.present .stage{flex:1;height:auto;min-height:0}
   .tile{width:70px}.tile .pic{height:58px}.tile img{width:58px;height:58px}
 }
 @media (max-width:480px){.brand span{display:none}}
-@media (prefers-reduced-motion:reduce){.hand img,.hand img.on{transition:opacity .15s linear;transform:scale(var(--s,1))}}
+@media (prefers-reduced-motion:reduce){.listen button{animation:none}.hand img,.hand img.on{transition:opacity .15s linear;transform:scale(var(--s,1))}}
