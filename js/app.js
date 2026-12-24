@@ -275,7 +275,7 @@
     if (wordsOn || loadingWords) return;
     loadingWords = true; chip('stModel', 'busy', 'الحروف جاهزة، بيحمّل الكلمات...');
     try {
-      if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224j');
+      if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224k');
       await tracker.loadPose();
       initWords(); words.reset(); merge.reset(); poseGap = poseN = 0; wordsOn = tracker.poseOn = true;
       chip('stModel', 'ok', `31 حرف + ${words.model.labels.length - 2} كلمات`);
@@ -371,7 +371,7 @@
       ctx.stroke();
       for (let i = 0; i < pts.length; i++) {
         ctx.beginPath(); ctx.arc(pts[i][0] * W, pts[i][1] * H, i === 0 ? W / 160 : W / 240, 0, 7);
-        ctx.fillStyle = i % 4 === 0 && i ? '#FF6FA8' : '#FFB547'; ctx.fill();
+        ctx.fillStyle = i % 4 === 0 && i ? '#FF7A59' : '#F5B041'; ctx.fill();
       }
     }
   }
@@ -454,6 +454,6 @@
   // للاختبار من الـ console: natiq.feed([[ [x,y] x21 ]], 1280, 720, seconds)
   // ومعاها كلمات: natiq.testWords() مرة واحدة، وبعدين natiq.feedBody(pose, lh, rh, 1280, 720, seconds) قبل feed
   window.natiq = { engine, merge, Voice, setView, feedBody, get words() { return words; },
-    testWords: async () => { if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224j'); initWords(); wordsOn = true; },
+    testWords: async () => { if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224k'); initWords(); wordsOn = true; },
     feed: (hands, w, h, t) => handleFrame(hands, w || 1280, h || 720, t) };
 })();
