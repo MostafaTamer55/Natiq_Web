@@ -22,19 +22,19 @@ const g = new W.WordGate();
 gate.forEach(([l, c, t, mv, want], i) => assert.strictEqual(g.step(l, c, t, mv), want, 'gate step ' + i));
 console.log(`gate: ${gate.length} steps OK, ${gate.filter(x => x[4]).length} words`);
 
-// 3) بث حي من المقاطع المسجلة
+// 3) بث حي من المقاطع المسجلة، بنفس طريق الصفحة (WordsEngine + Merge)
 function npy(file) { const b = fs.readFileSync(file), n = 10 + b.readUInt16LE(8), d = b.subarray(n); const a = new Float32Array(d.buffer.slice(d.byteOffset, d.byteOffset + d.length)); return Array.from({ length: 30 }, (_, i) => a.subarray(i * 195, i * 195 + 195)); }
 const clip = (w, i) => npy(at(`data_keypoints/${w}/${String(i).padStart(4, '0')}.npy`));
 const words = json.labels.filter(l => !W.SILENT.has(l));
 let total = 0, right = 0, extra = 0;
 for (let i = 20; i < 30; i++) {
-  const e = new W.WordsEngine(json), got = []; let t = 0;
-  const play = (frames, secs) => { const n = Math.round(secs * 20); for (let k = 0; k < n; k++) { t += 0.05; const r = e.step(frames[Math.min(29, Math.floor(k * 30 / n))], t); if (r.word) got.push(r.word); } };
+  const e = new W.WordsEngine(json), m = new W.Merge(), got = []; let t = 0;
+  const play = (frames, secs) => { const n = Math.round(secs * 20); for (let k = 0; k < n; k++) { t += 0.05; const r = e.step(frames[Math.min(29, Math.floor(k * 30 / n))], t); m.frame(e.raisedSince, ''); if (r.word && m.addWord(r.word, t)) got.push(r.word); } };
   const order = words.slice(i % words.length).concat(words.slice(0, i % words.length));
   play(clip('idle', i), 2.5);
   for (const w of order) {
     const c = clip(w, i), before = got.length;
-    play(c, 2); play([c[29]].concat(new Array(29).fill(c[29])), 5);          // بيعمل الإشارة ويفضل ماسكها 5 ثواني
+    play(c, 2); play(new Array(30).fill(c[29]), 5);          // بيعمل الإشارة ويفضل ماسكها 5 ثواني
     play(clip('idle', i), 2.5);
     const mine = got.slice(before); total++;
     if (mine[0] === json.arabic_map[w]) right++;
@@ -42,7 +42,7 @@ for (let i = 20; i < 30; i++) {
   }
 }
 console.log(`stream: ${right}/${total} words correct, ${extra} extra words`);
-assert.ok(right >= total * 0.9 && extra <= total * 0.05, 'stream test');
+assert.ok(right >= total * 0.9 && extra === 0, 'stream test');
 
 // 3ب) كلمة ورا كلمة من غير ما ينزل إيده (للمعلومية، من غير شرط)
 let tr = 0, tn = 0;
