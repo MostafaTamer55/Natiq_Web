@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ناطق - تسجيل الكلمات</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css?v=20261224i">
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+h1{font:800 24px/1.5 var(--f-display);margin:0 0 4px}
+.lead{margin:0 0 16px;color:var(--ink-2)}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{padding:16px;min-width:0;backdrop-filter:none}
+.stage{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0a1530;border:6px solid transparent;transition:border-color .1s}
+.stage.rec{border-color:var(--bad)} .stage.good{border-color:var(--good)} .stage.redo{border-color:var(--warn)}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.big{position:absolute;inset-inline:0;top:0;padding:12px;text-align:center;background:linear-gradient(rgba(7,14,32,.9),rgba(7,14,32,.55) 75%,transparent);z-index:2}
+.big b{display:block;font:800 clamp(28px,5vw,52px)/1.4 var(--f-display);color:var(--cream)}
+.big span{font-size:clamp(15px,2vw,19px);color:var(--ink)}
+.bar{position:absolute;inset-inline:0;bottom:0;height:10px;background:rgba(255,255,255,.12);z-index:2}
+.bar i{display:block;height:100%;width:0;background:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ol button{width:100%;display:flex;align-items:center;gap:10px;text-align:start;padding:12px 14px;border-radius:14px;border:1px solid var(--line-2);background:rgba(7,14,32,.5);color:var(--ink);font:700 17px var(--f-display);cursor:pointer}
+ol button[aria-current=true]{border-color:var(--teal);background:var(--teal-soft)}
+ol button small{display:block;font:400 13px/1.6 var(--f-body);color:var(--ink-2)}
+ol .n{margin-inline-start:auto;color:var(--ink-3);white-space:nowrap} ol .full .n{color:var(--good)}
+ol button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.note{font-size:14px;color:var(--ink-2)} .note.err{color:var(--warn)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>سجّل الكلمات بإيدك</h1>
+  <p class="lead">الصفحة بتسجّل نقط الإيد والجسم بس، مش الفيديو. حوالي 10 دقايق، وتقدر تقف وتكمّل بعدين.</p>
+  <div class="grid">
+    <section class="panel glass">
+      <div class="stage" id="stage">
+        <video id="video" playsinline muted></video><canvas id="overlay"></canvas>
+        <div class="big"><b id="title">جاهز؟</b><span id="hint">دوس «افتح الكاميرا». خلّي راسك وكتافك وإيدك باينين.</span></div>
+        <div class="bar"><i id="bar"></i></div>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="go" type="button">افتح الكاميرا</button>
+        <button class="btn ghost" id="undo" type="button" disabled>امسح آخر تسجيلة</button>
+      </div>
+      <p class="note" id="msg" role="status"></p>
+    </section>
+    <section class="panel glass">
+      <ol id="list"></ol>
+      <div class="row"><button class="btn accent" id="save" type="button" disabled>نزّل ملف التسجيلات</button></div>
+      <p class="note">لما تخلص، نزّل الملف وابعته لـ Claude في المشروع عشان يدرّب الموديل عليه.</p>
+      <div class="row"><button class="btn ghost sm" id="reset" type="button">ابدأ من الأول</button></div>
+    </section>
+  </div>
+</div>
+<script src="js/natiq-words.js?v=20261224i"></script>
+<script src="js/vision-worker.js?v=20261224i"></script>
+<script src="js/record.js?v=20261224i"></script>
+</body>
+</html>

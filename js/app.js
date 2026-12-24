@@ -223,7 +223,8 @@
   // ---------------- إشارة / تحدث ----------------
   // في وضع «تحدث» التعرّف والصورة بيقفوا (عشان الجهاز يفضى للميكروفون)، بس الكاميرا مش بتتقفل فالرجوع في لحظتها
   function pauseCamera(off) {
-    if (!stream) return;
+    if (!running) return;
+    if (off) tracker.stop(); else tracker.start();
     stream.getTracks().forEach(t => { t.enabled = !off; });
     if (off) video.pause(); else video.play().catch(e => console.warn('video:', e));
   }
@@ -246,15 +247,13 @@
 
   // ---------------- camera + MediaPipe ----------------
   const video = $('video'), canvas = $('overlay'), ctx = canvas.getContext('2d');
-  let stream = null, running = false, lastVideoTime = -1;
+  let stream = null, running = false;
   let fpsN = 0, fpsT = performance.now(), detMs = 0;
 
-  let vision = null, handsReady = null;
-  function loadHands() {                             // مرة واحدة، ولو فشلت نجرّب تاني مع الدوسة الجاية
+  const tracker = window.NatiqTracker(video, { onHands, onBody });
+  function loadHands() {
     chip('stModel', 'busy', 'بيحمّل MediaPipe...');
-    if (!vision) vision = window.NatiqVision(onResult);
-    if (!handsReady) { handsReady = vision.load('hands'); handsReady.catch(() => { handsReady = null; }); }
-    return handsReady.then(() => chip('stModel', 'ok', '31 حرف جاهزين'));
+    return tracker.loadHands().then(() => chip('stModel', 'ok', '31 حرف جاهزين'));
   }
 
   // ---------------- الكلمات: جسم + إيدين -> NatiqWords -> كلمة، جنب الحروف في نفس الوقت ----------------
@@ -276,9 +275,9 @@
     if (wordsOn || loadingWords) return;
     loadingWords = true; chip('stModel', 'busy', 'الحروف جاهزة، بيحمّل الكلمات...');
     try {
-      if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224h');
-      await vision.load('pose');
-      initWords(); words.reset(); merge.reset(); poseGap = poseN = 0; wordsOn = true;
+      if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224i');
+      await tracker.loadPose();
+      initWords(); words.reset(); merge.reset(); poseGap = poseN = 0; wordsOn = tracker.poseOn = true;
       chip('stModel', 'ok', `31 حرف + ${words.model.labels.length - 2} كلمات`);
     } catch (e) {
       console.error(e); chip('stModel', 'err', 'الحروف بس، الكلمات ماتحمّلتش');
@@ -291,11 +290,13 @@
 
   // الكلمات محتاجة 4 فريمات في الثانية على الأقل. لو الجهاز أبطأ من كده نكمل حروف بس.
   const POSE_MAX_GAP_MS = 230;
-  function onBody(pose, hands, W, H, t) {
+  function onBody({ pose, hands, t }) {
+    if (!wordsOn) return;
+    const W = video.videoWidth, H = video.videoHeight;
     const gap = t - poseT; poseT = t;
     if (gap < 1000 && ++poseN > 5) poseGap = poseGap ? poseGap * 0.9 + gap * 0.1 : gap;                    // أول كام مرة أبطأ من الطبيعي
     if (poseN > 25 && poseGap > POSE_MAX_GAP_MS) {
-      wordsOn = false; body = null; merge.reset(); $('wordList').hidden = true;
+      wordsOn = tracker.poseOn = false; body = null; merge.reset(); $('wordList').hidden = true;
       chip('stModel', 'busy', 'حروف بس (الجهاز بطيء على الكلمات)'); return;
     }
     const f = window.NatiqWords.fromCamera(pose, hands, W / H);
@@ -346,12 +347,12 @@
       setTimeout(() => { if (running) $('startBox').hidden = true; $('startBox').classList.remove('leaving'); }, 600);
       $('stopBtn').hidden = false; $('letterCard').hidden = false;
       engine.reset(performance.now() / 1000); shownText = null; renderText();
-      running = true; document.body.classList.add('live'); requestAnimationFrame(loop); loadWords();
+      running = true; document.body.classList.add('live'); tracker.start(); loadWords();
     } catch (e) { showErr(e); }
     $('startBtn').disabled = false; $('startBox').classList.remove('busy');
   }
   function stop() {
-    running = false; document.body.classList.remove('live'); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
+    running = false; tracker.stop(); document.body.classList.remove('live'); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
     video.classList.remove('on'); $('stage').classList.remove('hand', 'two');
     $('startBox').hidden = false; $('stopBtn').hidden = true; $('letterCard').hidden = true;
     chip('stCam', '', 'الكاميرا'); chip('stFps', '', '-- fps'); ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -430,32 +431,16 @@
     if (ev.prefetch) Voice.prefetch(ev.prefetch);
     if (ev.say) { Voice.say(ev.say); showSpoken(ev.say); }
     renderText();
-    if ($('optDebug').checked) { $('debugLine').hidden = false; $('debugLine').textContent = `${dbg} | MediaPipe ${detMs.toFixed(1)} ms | ${w}×${h}`; }
+    if ($('optDebug').checked) { $('debugLine').hidden = false; $('debugLine').textContent = `${dbg} | MediaPipe ${detOn} ${detMs.toFixed(1)} ms | ${w}×${h}`; }
     else $('debugLine').hidden = true;
   }
 
-  // الصفحة بتبعت أحدث فريم للـ worker لما يفضى، فمفيش فريمات بتتراكم والصفحة ماتستناش
-  const FRAME_W = 960, FRAME_MS = 30;
-  let sentAt = 0, grabbing = false;
-  function loop() {
-    if (!running) return;
-    const now = performance.now();
-    if (view === 'sign' && !vision.busy && !grabbing && now - sentAt >= FRAME_MS && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
-      lastVideoTime = video.currentTime; sentAt = now; grabbing = true;
-      const k = Math.min(1, FRAME_W / video.videoWidth);
-      createImageBitmap(video, { resizeWidth: Math.round(video.videoWidth * k), resizeHeight: Math.round(video.videoHeight * k) })
-        .then(b => vision.detect(b, now, wordsOn), e => console.warn('frame:', e)).finally(() => { grabbing = false; });
-    }
-    requestAnimationFrame(loop);
-  }
-  function onResult(r) {
-    if (!running || view !== 'sign') return;         // الكاميرا وقفت أو رحنا لـ «تحدث» والفريم في الطريق
-    if (r.error) console.error('MediaPipe:', r.error);
+  let detOn = '';
+  function onHands({ hands, ms, on, t }) {
     const W = video.videoWidth, H = video.videoHeight, now = performance.now();
-    detMs = detMs ? detMs * 0.9 + r.ms * 0.1 : r.ms;
-    drawHands(r.hands);
-    if (wordsOn && r.pose !== undefined) onBody(r.pose, r.hands, W, H, r.t);
-    handleFrame(r.hands, W, H, r.t / 1000);
+    detMs = detMs ? detMs * 0.9 + ms * 0.1 : ms; detOn = on;
+    drawHands(hands);
+    handleFrame(hands, W, H, t / 1000);
     fpsN++;
     if (now - fpsT >= 1000) {
       chip('stFps', 'ok', `${Math.round(fpsN * 1000 / (now - fpsT))} fps · ${detMs.toFixed(0)} ms`);
@@ -469,6 +454,6 @@
   // للاختبار من الـ console: natiq.feed([[ [x,y] x21 ]], 1280, 720, seconds)
   // ومعاها كلمات: natiq.testWords() مرة واحدة، وبعدين natiq.feedBody(pose, lh, rh, 1280, 720, seconds) قبل feed
   window.natiq = { engine, merge, Voice, setView, feedBody, get words() { return words; },
-    testWords: async () => { if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224h'); initWords(); wordsOn = true; },
+    testWords: async () => { if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224i'); initWords(); wordsOn = true; },
     feed: (hands, w, h, t) => handleFrame(hands, w || 1280, h || 720, t) };
 })();

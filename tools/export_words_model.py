@@ -55,7 +55,7 @@ def parity_cases(model, meta):
             cases.append({"label": lab, "t": t.tolist(), "now": 2.15, "raw": [b64(r) for r in x],
                           "feats": b64(W.to_features(win)), "proba": p.astype(float).tolist()})
     gate, g = [], W.WordGate()
-    labs = ["mama", "ahlan", "idle", "unknown"]
+    labs = ["b5er", "ahlan", "idle", "unknown"]
     lab = "idle"
     for k in range(400):
         if rng.random() < 0.12:
