@@ -4,7 +4,7 @@
 |---|---|
 | `index.html` | الصفحة الرئيسية للمشروع (landing page) |
 | `app.html` | التطبيق الحي: كاميرا ← الحروف تظهر ← Done بالإيدين ← الجملة تتقال بصوت |
-| `reply.html` | الاتجاه العكسي: اللي بيسمع يكتب الرد، ويظهر إشارات حرف حرف (`js/reply.js`, `css/reply.css`) |
+| `reply.html` | الاتجاه العكسي: اللي بيسمع يقول الرد أو يكتبه، ويظهر إشارات حرف حرف (`js/reply.js`, `css/reply.css`) |
 | `js/natiq-spell.js` | تحويل النص لإشارات: ال، لا، ة، الهمزات (أ إ آ = ا، ؤ = و، ئ ى = ي). الأرقام والإنجليزي والهمزة لوحدها بتتعرض مكتوبة. الاختبار: `node tools/test_spell.js` |
 | `js/natiq-core.js` | نفس منطق `natiq_common.py` + نوت بوك 04 بالظبط (features، الموديلين، التصويت، Done ثانية بثقة 0.8، هزة = مسح، مسافة بعد 1.5 ثانية) |
 | `js/natiq-words.js` | وضع الكلمات (تجريبي): أهلا، اسمي، بخير، ماما. التفاصيل والقياسات في `models/words/README.md` |
@@ -53,6 +53,9 @@ node web\tools\test_engine.js              # منطق الحروف/Done/المس
 ## النشر أونلاين
 
 الفولدر ده static بالكامل، فممكن يترفع زي ما هو على GitHub Pages أو Netlify أو OBS static website على Huawei Cloud. لازم HTTPS عشان المتصفح يسمح بالكاميرا.
+
+## الرد بالصوت (`reply.html`)
+بيستخدم التعرّف على الكلام بتاع المتصفح (Web Speech API، `ar-EG`): محتاج نت وإذن الميكروفون، والمتصفح بيبعت الصوت لخدمته هو. الأضمن Chrome. مش متاح في Firefox (الكتابة تفضل شغالة).
 
 ## Cache
 `index.html`, `app.html` and `reply.html` load the local CSS/JS with `?v=<version>` (for example `js/landing.js?v=20261224e`).
