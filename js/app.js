@@ -1,14 +1,9 @@
 /*
- * app.js - التطبيق الحي: كاميرا -> MediaPipe HandLandmarker (في المتصفح) -> NatiqEngine -> نص -> صوت.
+ * app.js - التطبيق الحي: كاميرا -> MediaPipe في worker (js/vision-worker.js) -> NatiqEngine -> نص -> صوت.
  * سكريبت عادي (مش module) عشان الصفحة تشتغل كمان لو اتفتحت بدبل كليك (file://).
  */
 (function () {
   'use strict';
-  const MP_VERSION = '0.10.21';
-  const MP_CDNS = [`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}`,
-                   `https://unpkg.com/@mediapipe/tasks-vision@${MP_VERSION}`];
-  const HAND_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
-  const HOLISTIC_MODEL = 'https://storage.googleapis.com/mediapipe-models/holistic_landmarker/holistic_landmarker/float16/latest/holistic_landmarker.task';
   const CONNECTIONS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
     [9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20]];
   const Core = window.NatiqCore;
@@ -226,12 +221,18 @@
   });
 
   // ---------------- إشارة / تحدث ----------------
-  // الكاميرا بتفضل مفتوحة في وضع «تحدث» بس التعرّف بيقف، فالرجوع بيبقى في لحظتها
+  // في وضع «تحدث» التعرّف والصورة بيقفوا (عشان الجهاز يفضى للميكروفون)، بس الكاميرا مش بتتقفل فالرجوع في لحظتها
+  function pauseCamera(off) {
+    if (!stream) return;
+    stream.getTracks().forEach(t => { t.enabled = !off; });
+    if (off) video.pause(); else video.play().catch(e => console.warn('video:', e));
+  }
   let view = 'sign';
   function setView(v) {
     view = v === 'speak' ? 'speak' : 'sign';
     $('viewSign').hidden = view !== 'sign'; $('viewSpeak').hidden = view !== 'speak';
     $('tabSign').setAttribute('aria-pressed', String(view === 'sign')); $('tabSpeak').setAttribute('aria-pressed', String(view === 'speak'));
+    pauseCamera(view === 'speak');
     if (view === 'sign') {
       window.natiqReply.leave();
       const text = engine.text; engine.reset(performance.now() / 1000); engine.text = text;   // الجملة بتفضل زي ما هي
@@ -245,38 +246,21 @@
 
   // ---------------- camera + MediaPipe ----------------
   const video = $('video'), canvas = $('overlay'), ctx = canvas.getContext('2d');
-  let landmarker = null, stream = null, running = false, lastVideoTime = -1;
+  let stream = null, running = false, lastVideoTime = -1;
   let fpsN = 0, fpsT = performance.now(), detMs = 0;
 
-  let vision = null;
-  async function loadVision() {
-    if (vision) return vision;
-    let mod = null, base = null, lastErr = null;
-    for (const cdn of MP_CDNS) {            // لو CDN واحد مقفول جرّب التاني
-      try { mod = await import(`${cdn}/vision_bundle.mjs`); base = cdn; break; } catch (e) { lastErr = e; console.warn('CDN failed:', cdn, e); }
-    }
-    if (!mod) throw lastErr;
-    vision = { mod, files: await mod.FilesetResolver.forVisionTasks(`${base}/wasm`) };
-    return vision;
-  }
-
-  async function loadLandmarker() {
-    if (landmarker) return landmarker;
+  let vision = null, handsReady = null;
+  function loadHands() {                             // مرة واحدة، ولو فشلت نجرّب تاني مع الدوسة الجاية
     chip('stModel', 'busy', 'بيحمّل MediaPipe...');
-    const { mod: { HandLandmarker }, files } = await loadVision();
-    const opts = d => ({ baseOptions: { modelAssetPath: HAND_MODEL, delegate: d }, runningMode: 'VIDEO', numHands: 2,
-      minHandDetectionConfidence: 0.4, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
-    try { landmarker = await HandLandmarker.createFromOptions(files, opts('GPU')); }
-    catch (e) { console.warn('GPU delegate failed, CPU:', e); landmarker = await HandLandmarker.createFromOptions(files, opts('CPU')); }
-    chip('stModel', 'ok', '31 حرف جاهزين');
-    return landmarker;
+    if (!vision) vision = window.NatiqVision(onResult);
+    if (!handsReady) { handsReady = vision.load('hands'); handsReady.catch(() => { handsReady = null; }); }
+    return handsReady.then(() => chip('stModel', 'ok', '31 حرف جاهزين'));
   }
 
-  // ---------------- الكلمات: Holistic (جسم + إيدين) -> NatiqWords -> كلمة، جنب الحروف في نفس الوقت ----------------
-  let holistic = null, words = null, wordsOn = false, loadingWords = false;
-  let body = null;                                   // آخر حاجة Holistic شافها: { t, low, seen }
-  let holMs = 0, holN = 0, holNext = 0, wordShownAt = -1e9, handSince = null;
-  const flip = document.createElement('canvas'), fctx = flip.getContext('2d');
+  // ---------------- الكلمات: جسم + إيدين -> NatiqWords -> كلمة، جنب الحروف في نفس الوقت ----------------
+  let words = null, wordsOn = false, loadingWords = false;
+  let body = null;                                   // آخر مرة شفنا الجسم: { t, low }
+  let poseGap = 0, poseN = 0, poseT = 0, wordShownAt = -1e9, handSince = null;
 
   function loadScript(src) {
     return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('مش قادر أحمّل ' + src)); document.head.append(s); });
@@ -292,15 +276,9 @@
     if (wordsOn || loadingWords) return;
     loadingWords = true; chip('stModel', 'busy', 'الحروف جاهزة، بيحمّل الكلمات...');
     try {
-      if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224g');
-      if (!holistic) {
-        const { mod: { HolisticLandmarker }, files } = await loadVision();
-        const opts = d => ({ baseOptions: { modelAssetPath: HOLISTIC_MODEL, delegate: d }, runningMode: 'VIDEO',
-          minFaceDetectionConfidence: 0.5, minPoseDetectionConfidence: 0.5, minHandLandmarksConfidence: 0.5 });
-        try { holistic = await HolisticLandmarker.createFromOptions(files, opts('GPU')); }
-        catch (e) { console.warn('GPU delegate failed, CPU:', e); holistic = await HolisticLandmarker.createFromOptions(files, opts('CPU')); }
-      }
-      initWords(); words.reset(); merge.reset(); holMs = holN = 0; wordsOn = true;
+      if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224h');
+      await vision.load('pose');
+      initWords(); words.reset(); merge.reset(); poseGap = poseN = 0; wordsOn = true;
       chip('stModel', 'ok', `31 حرف + ${words.model.labels.length - 2} كلمات`);
     } catch (e) {
       console.error(e); chip('stModel', 'err', 'الحروف بس، الكلمات ماتحمّلتش');
@@ -311,23 +289,19 @@
   $('optSpeakWords').checked = LS.get('speakWords', '0') === '1';
   $('optSpeakWords').onchange = e => LS.set('speakWords', e.target.checked ? '1' : '0');
 
-  // Holistic تقيل، فبياخد أقل من ثلثين الوقت والباقي للحروف. الكلمات محتاجة 4 فريمات في الثانية على الأقل.
-  const HOL_GAP_MS = 66, HOL_MAX_MS = 160;
-  function runHolistic(t0, W, H) {
-    if (!wordsOn || t0 < holNext) return;
-    const k = Math.min(1, 720 / Math.max(W, H)); flip.width = Math.round(W * k); flip.height = Math.round(H * k);
-    fctx.setTransform(-1, 0, 0, 1, flip.width, 0); fctx.drawImage(video, 0, 0, flip.width, flip.height);   // معكوسة زي التدريب
-    const res = holistic.detectForVideo(flip, t0), end = performance.now();
-    if (++holN > 5) holMs = holMs ? holMs * 0.9 + (end - t0) * 0.1 : end - t0;                             // أول كام مرة أبطأ من الطبيعي
-    holNext = Math.max(t0 + HOL_GAP_MS, end + (end - t0) * 0.5);
-    if (holN > 25 && holMs > HOL_MAX_MS) {
+  // الكلمات محتاجة 4 فريمات في الثانية على الأقل. لو الجهاز أبطأ من كده نكمل حروف بس.
+  const POSE_MAX_GAP_MS = 230;
+  function onBody(pose, hands, W, H, t) {
+    const gap = t - poseT; poseT = t;
+    if (gap < 1000 && ++poseN > 5) poseGap = poseGap ? poseGap * 0.9 + gap * 0.1 : gap;                    // أول كام مرة أبطأ من الطبيعي
+    if (poseN > 25 && poseGap > POSE_MAX_GAP_MS) {
       wordsOn = false; body = null; merge.reset(); $('wordList').hidden = true;
       chip('stModel', 'busy', 'حروف بس (الجهاز بطيء على الكلمات)'); return;
     }
-    const one = l => l && l[0] && l[0].length ? l[0] : null;
-    feedBody(one(res.poseLandmarks), one(res.leftHandLandmarks), one(res.rightHandLandmarks), W, H, t0 / 1000);
+    const f = window.NatiqWords.fromCamera(pose, hands, W / H);
+    feedBody(f.pose, f.lh, f.rh, W, H, t / 1000);
   }
-  /** نقط Holistic من الصورة المعكوسة. الكلمة بتستنى في pendingWord لحد handleFrame */
+  /** نقط الجسم والإيدين زي الصورة المعكوسة (NatiqWords.fromCamera). الكلمة بتستنى في pendingWord لحد handleFrame */
   let pendingWord = null;
   function feedBody(pose, lh, rh, w, h, nowS) {
     const r = words.step(window.NatiqWords.rawFrame(pose, lh, rh, w / h), nowS);
@@ -367,17 +341,17 @@
     Voice.unlock();
     try {
       chip('stCam', 'busy', 'بيفتح الكاميرا...');
-      await Promise.all([openCamera(LS.get('cam', null)).catch(() => openCamera(null)), loadLandmarker()]);
+      await Promise.all([openCamera(LS.get('cam', null)).catch(() => openCamera(null)), loadHands()]);
       video.classList.add('on'); $('startBox').classList.add('leaving');
       setTimeout(() => { if (running) $('startBox').hidden = true; $('startBox').classList.remove('leaving'); }, 600);
       $('stopBtn').hidden = false; $('letterCard').hidden = false;
       engine.reset(performance.now() / 1000); shownText = null; renderText();
-      running = true; requestAnimationFrame(loop); loadWords();
+      running = true; document.body.classList.add('live'); requestAnimationFrame(loop); loadWords();
     } catch (e) { showErr(e); }
     $('startBtn').disabled = false; $('startBox').classList.remove('busy');
   }
   function stop() {
-    running = false; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
+    running = false; document.body.classList.remove('live'); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
     video.classList.remove('on'); $('stage').classList.remove('hand', 'two');
     $('startBox').hidden = false; $('stopBtn').hidden = true; $('letterCard').hidden = true;
     chip('stCam', '', 'الكاميرا'); chip('stFps', '', '-- fps'); ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -410,7 +384,7 @@
     const before = engine.text; let word = null, lettersOn = true;
     if (seen) {
       merge.frame(words.raisedSince, engine.text);
-      // الإيد لسه طالعة و Holistic لسه ماشافهاش مرفوعة: نستنى لحظة عشان مايتكتبش حرف غلط قبل الكلمة
+      // الإيد لسه طالعة ونقط الجسم لسه ماشافتهاش مرفوعة: نستنى لحظة عشان مايتكتبش حرف غلط قبل الكلمة
       lettersOn = !merge.blocked && !(words.body && words.raisedSince === null && nowS - (handSince ?? nowS) < 0.6);
     } else if (wordsOn) merge.reset();
     if (pendingWord && hands.length < 2) {
@@ -446,7 +420,7 @@
       else if (ev.mode === 'none' || ev.mode === 'hold') show('\u00a0', '\u00a0', 0, false);
     }
     if (ev.added && ev.added !== ' ') pulseLetter(ev.added);
-    afterStep(ev, (engine.dbg || '-') + (wordsOn && words.label ? ` | ${words.label} ${words.conf.toFixed(2)} (${holMs.toFixed(0)} ms)` : ''), w, h);
+    afterStep(ev, (engine.dbg || '-') + (wordsOn && words.label ? ` | ${words.label} ${words.conf.toFixed(2)} (${poseGap.toFixed(0)} ms)` : ''), w, h);
     return ev;
   }
 
@@ -460,25 +434,33 @@
     else $('debugLine').hidden = true;
   }
 
+  // الصفحة بتبعت أحدث فريم للـ worker لما يفضى، فمفيش فريمات بتتراكم والصفحة ماتستناش
+  const FRAME_W = 960, FRAME_MS = 30;
+  let sentAt = 0, grabbing = false;
   function loop() {
     if (!running) return;
-    if (view === 'sign' && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
-      lastVideoTime = video.currentTime;
-      const t0 = performance.now(), W = video.videoWidth, H = video.videoHeight;
-      const res = landmarker.detectForVideo(video, t0), t1 = performance.now();
-      detMs = detMs ? detMs * 0.9 + (t1 - t0) * 0.1 : t1 - t0;
-      const hands = (res.landmarks || []).map(l => l.map(p => [p.x, p.y]));
-      drawHands(hands);
-      try { runHolistic(t1, W, H); }
-      catch (e) { console.error(e); wordsOn = false; body = null; chip('stModel', 'err', 'حروف بس، الكلمات وقفت'); }   // الحروف تكمل
-      handleFrame(hands, W, H, t1 / 1000);
-      fpsN++;
-      if (t1 - fpsT >= 1000) {
-        chip('stFps', 'ok', `${Math.round(fpsN * 1000 / (t1 - fpsT))} fps · ${detMs.toFixed(0)} ms`);
-        fpsN = 0; fpsT = t1;
-      }
+    const now = performance.now();
+    if (view === 'sign' && !vision.busy && !grabbing && now - sentAt >= FRAME_MS && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+      lastVideoTime = video.currentTime; sentAt = now; grabbing = true;
+      const k = Math.min(1, FRAME_W / video.videoWidth);
+      createImageBitmap(video, { resizeWidth: Math.round(video.videoWidth * k), resizeHeight: Math.round(video.videoHeight * k) })
+        .then(b => vision.detect(b, now, wordsOn), e => console.warn('frame:', e)).finally(() => { grabbing = false; });
     }
     requestAnimationFrame(loop);
+  }
+  function onResult(r) {
+    if (!running || view !== 'sign') return;         // الكاميرا وقفت أو رحنا لـ «تحدث» والفريم في الطريق
+    if (r.error) console.error('MediaPipe:', r.error);
+    const W = video.videoWidth, H = video.videoHeight, now = performance.now();
+    detMs = detMs ? detMs * 0.9 + r.ms * 0.1 : r.ms;
+    drawHands(r.hands);
+    if (wordsOn && r.pose !== undefined) onBody(r.pose, r.hands, W, H, r.t);
+    handleFrame(r.hands, W, H, r.t / 1000);
+    fpsN++;
+    if (now - fpsT >= 1000) {
+      chip('stFps', 'ok', `${Math.round(fpsN * 1000 / (now - fpsT))} fps · ${detMs.toFixed(0)} ms`);
+      fpsN = 0; fpsT = now;
+    }
   }
 
   if (location.hash === '#speak') setView('speak');
@@ -487,6 +469,6 @@
   // للاختبار من الـ console: natiq.feed([[ [x,y] x21 ]], 1280, 720, seconds)
   // ومعاها كلمات: natiq.testWords() مرة واحدة، وبعدين natiq.feedBody(pose, lh, rh, 1280, 720, seconds) قبل feed
   window.natiq = { engine, merge, Voice, setView, feedBody, get words() { return words; },
-    testWords: async () => { if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224g'); initWords(); wordsOn = true; },
+    testWords: async () => { if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224h'); initWords(); wordsOn = true; },
     feed: (hands, w, h, t) => handleFrame(hands, w || 1280, h || 720, t) };
 })();

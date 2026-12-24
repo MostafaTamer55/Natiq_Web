@@ -108,8 +108,9 @@
     };
     try { r.start(); } catch (e) { err = e.name; r.onend(); }
   }
-  if (SR) { $('mic').hidden = $('mic2').hidden = false; $('mic').onclick = $('mic2').onclick = $('micStop').onclick = listen; }
-  else $('micNote').textContent = 'الرد بالصوت مش متاح في المتصفح ده. افتح الصفحة في Chrome، أو اكتب الرد.';
+  // Brave فيه الزرار بس قافل خدمة التعرّف نفسها، فبيفشل دايمًا
+  if (SR && !navigator.brave) { $('mic').hidden = $('mic2').hidden = false; $('mic').onclick = $('mic2').onclick = $('micStop').onclick = listen; }
+  else $('micNote').textContent = 'الرد بالصوت مش متاح في المتصفح ده (زي Brave و Firefox). افتح الصفحة في Chrome، أو اكتب الرد.';
 
   // ---------------- وضع العرض ----------------
   const small = matchMedia('(max-width:900px)');

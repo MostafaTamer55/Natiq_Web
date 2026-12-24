@@ -80,6 +80,17 @@ assert.strictEqual(said, 0);
 const P = Array.from({ length: 23 }, (_, i) => ({ x: 0.3 + 0.017 * i, y: 0.2 + 0.01 * ((i * 7) % 23), z: 0 }));
 const wide = P.map(p => ({ x: 0.5 + (p.x - 0.5) * 0.75, y: p.y, z: 0 }));
 W.rawFrame(P, null, null, 4 / 3).forEach((v, i) => assert.ok(Math.abs(v - W.rawFrame(wide, null, null, 16 / 9)[i]) < 1e-4));
+
+// 6) نقط الكاميرا (مش معكوسة) -> fromCamera -> نفس الأرقام اللي اتدرّب عليها
+const swap = i => i < 1 ? 0 : i < 4 ? i + 3 : i < 7 ? i - 3 : i % 2 ? i + 1 : i - 1;
+for (const w of words) for (const f of clip(w, 22)) {
+  const pts = (at0, n) => Array.from({ length: n }, (_, i) => [1 - (0.5 + f[(at0 + i) * 3] * 0.2), 0.4 + f[(at0 + i) * 3 + 1] * 0.2]);
+  const seen = at0 => f.slice(at0 * 3, (at0 + 21) * 3).some(v => v !== 0), P0 = pts(0, 23);
+  const c = W.fromCamera(P0.map((_, i) => P0[swap(i)]), [44, 23].filter(seen).map(k => pts(k, 21)), 4 / 3);
+  const got = W.features(W.rawFrame(c.pose, c.lh, c.rh, 4 / 3));
+  W.features(f).forEach((v, i) => assert.ok(Math.abs(v - got[i]) < 1e-3, 'fromCamera ' + w + ' ' + i));
+}
+
 const t0 = process.hrtime.bigint(); for (let i = 0; i < 50; i++) model.proba(cases[0].raw.map(f32).map(W.features));
 console.log(`model ${(Number(process.hrtime.bigint() - t0) / 5e7).toFixed(1)} ms per window`);
 console.log('WORDS TESTS OK');
