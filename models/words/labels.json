@@ -1,18 +1,25 @@
 {
   "labels": [
     "ahlan",
-    "idle",
     "esmi",
-    "b5er"
+    "b5er",
+    "mama",
+    "idle",
+    "unknown"
   ],
   "arabic_map": {
     "ahlan": "أهلا",
-    "idle": "",
     "esmi": "اسمي",
-    "b5er": "بخير"
+    "b5er": "بخير",
+    "mama": "ماما",
+    "idle": "",
+    "unknown": ""
   },
   "sequence_length": 30,
-  "feature_dim": 195,
+  "window_seconds": 2.0,
+  "raw_dim": 195,
+  "feature_dim": 136,
+  "confidence": 0.85,
   "pose_indices": [
     0,
     1,
