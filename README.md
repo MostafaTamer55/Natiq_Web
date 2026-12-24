@@ -7,6 +7,7 @@
 | `app.html#speak` | وضع «تحدث»: اللي بيسمع يقول الرد أو يكتبه، ويظهر إشارات حرف حرف (`js/reply.js`, `css/reply.css`). `reply.html` بيحوّل عليه |
 | `js/natiq-spell.js` | تحويل النص لإشارات: ال، لا، ة، الهمزات (أ إ آ = ا، ؤ = و، ئ ى = ي). الأرقام والإنجليزي والهمزة لوحدها بتتعرض مكتوبة. الاختبار: `node tools/test_spell.js` |
 | `js/natiq-core.js` | نفس منطق `natiq_common.py` + نوت بوك 04 بالظبط (features، الموديلين، التصويت، Done ثانية بثقة 0.8، هزة = مسح، مسافة بعد 1.5 ثانية) |
+| `js/vision-worker.js` | MediaPipe (نقط الإيدين والجسم) في worker على المعالج، عشان الصفحة ماتعلقش |
 | `js/natiq-words.js` | الكلمات، ودمجها مع الحروف في نفس الجملة: أهلا، اسمي، بخير، ماما. التفاصيل والقياسات في `models/words/README.md` |
 | `js/app.js` | الكاميرا + MediaPipe HandLandmarker في المتصفح + الصوت |
 | `models/*.js` | أوزان `sign_model.pkl` (MLP) و `control_model.pkl` (RandomForest) متحوّلة لـ JS |

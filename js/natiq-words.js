@@ -34,6 +34,22 @@
     return out;
   }
 
+  /**
+   * نقط الكاميرا (صورة مش معكوسة) -> نفس اللي Holistic كان بيطلعه من الصورة المعكوسة: { pose, lh, rh }.
+   * pose = [[x,y]] من PoseLandmarker، hands = [[[x,y] x21]] من HandLandmarker. كل إيد بتروح لأقرب رسغ.
+   */
+  function fromCamera(pose, hands, aspect) {
+    if (!pose || pose.length < 23) return { pose: null, lh: null, rh: null };
+    const pt = p => ({ x: 1 - p[0], y: p[1], z: 0 }), P = pose.slice(0, 23).map(pt);
+    for (let i = 1; i < 23; i++) {                       // العكس بيبدّل شمال ويمين
+      const j = i < 4 ? i + 3 : i >= 7 && i % 2 ? i + 1 : 0;
+      if (j) { const q = P[i]; P[i] = P[j]; P[j] = q; }
+    }
+    const H = hands.slice(0, 2).map(h => h.map(pt)), dist = (h, w) => h ? Math.hypot((h[0].x - P[w].x) * aspect, h[0].y - P[w].y) : 0;
+    const [a, b = null] = H, straight = dist(a, 15) + dist(b, 16) <= dist(a, 16) + dist(b, 15);
+    return !a ? { pose: P, lh: null, rh: null } : straight ? { pose: P, lh: a, rh: b } : { pose: P, lh: b, rh: a };
+  }
+
   /** تحت الخط ده (y من 0 لـ 1) الإيد نازلة جنب الجسم مش بتعمل إشارة. null لو الكتاف مش باينة */
   const LOW = 1.2;                                       // بعرض الكتفين تحت الكتف
   function restLine(pose, aspect) {
@@ -244,5 +260,5 @@
       return b === undefined ? text.slice(0, -1) : b;
     }
   }
-  return { SEQ, WINDOW_S, SILENT, rawFrame, restLine, liveWindow, hasMotion, features, WordsModel, WordGate, WordsEngine, Merge };
+  return { SEQ, WINDOW_S, SILENT, rawFrame, fromCamera, restLine, liveWindow, hasMotion, features, WordsModel, WordGate, WordsEngine, Merge };
 });
