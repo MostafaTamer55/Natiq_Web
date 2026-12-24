@@ -85,78 +85,71 @@
     alpha.appendChild(b);
   });
 
-  // ---------------- hero demo: real hand per letter + typing + voice ----------------
+  // ---------------- hero demo: real hand video + typing + voice ----------------
   const waveEl = $('#demoWave'); const BARS = 18;
   for (let i = 0; i < BARS; i++) waveEl.appendChild(document.createElement('i'));
   const bars = Array.from(waveEl.children);
-
-  // صورة الإيد الحقيقية لكل حرف (نفس صور نافذة الحروف في assets/letters/)
-  const IMG_DIR = window.NATIQ_LETTER_IMG_DIR || 'assets/letters/';
-  const KEY = {'ا':'Alef','أ':'Alef','إ':'Alef','آ':'Alef','ب':'Beh','ت':'Teh','ث':'Theh','ج':'Jeem','ح':'Hah','خ':'Khah','د':'Dal','ذ':'Thal','ر':'Reh','ز':'Zain','س':'Seen','ش':'Sheen','ص':'Sad','ض':'Dad','ط':'Tah','ظ':'Zah','ع':'Ain','غ':'Ghain','ف':'Feh','ق':'Qaf','ك':'Kaf','ل':'Lam','م':'Meem','ن':'Noon','ه':'Heh','و':'Waw','ي':'Yeh','ى':'Yeh','ة':'Teh_Marbuta'};
-  const handEl = $('#demoHand'), imgs = Array.from(handEl.querySelectorAll('img'));
-  let front = 0, showSeq = 0;
-  const cache = {};
-  function preload(key) { if (!cache[key]) { const im = new Image(); im.decoding = 'async'; im.src = IMG_DIR + key + '.webp'; cache[key] = im; } return cache[key]; }
-  function showHand(key) {
-    const seq = ++showSeq, back = imgs[1 - front], im = preload(key);
-    const go = () => {
-      if (seq !== showSeq) return;
-      back.src = im.src;
-      imgs[front].classList.remove('on'); imgs[front].classList.add('out');
-      back.classList.remove('out'); void back.offsetWidth; back.classList.add('on');
-      front = 1 - front;
-      handEl.classList.add('vis');
-      const sc = handEl.querySelector('.scan'); sc.classList.remove('go'); void sc.offsetWidth; sc.classList.add('go');
-    };
-    if (im.complete && im.naturalWidth) go(); else { im.onload = go; im.onerror = () => {}; }
-  }
-  function hideHand() { showSeq++; handEl.classList.remove('vis'); }
-
-  const PHRASES = ['السلام عليكم', 'أنا اسمي ناطق', 'شكرًا ليكم'];
   const chEl = $('#demoCh'), confEl = $('#demoConf'), txtEl = $('#demoTxt'), sentEl = $('#demoSentence'), doneEl = $('#demoDone');
-  let speaking = false;
-  PHRASES.join('').split('').forEach(c => { if (KEY[c]) preload(KEY[c]); });
+  const vid = $('#demoVid'), handEl = $('#demoHand');
 
-  // نص واحد مش span لكل حرف، عشان الحروف العربي تفضل متوصلة
-  let typed = '';
-  function setCaret() { typed = ''; txtEl.innerHTML = '<span class="tx"></span><i class="caret"></i>'; }
-  function addChar(ch) {
-    typed += ch; const tx = txtEl.querySelector('.tx'); tx.textContent = typed;
-    tx.classList.remove('bump'); void tx.offsetWidth; tx.classList.add('bump');
+  // فيديو إيد حقيقية من غير خلفية (WebM شفاف). Safari مبيعرضش شفافية WebM، فبياخد MP4 بخلفية غامقة وحواف بتختفي.
+  const SAFARI = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+  const canWebm = !SAFARI && vid.canPlayType('video/webm; codecs="vp9"');
+  vid.src = 'assets/demo/' + (canWebm ? 'hand.webm' : 'hand.mp4') + '?v=20261224d';
+  if (!canWebm) handEl.classList.add('flat');
+
+  // كل حرف في الفيديو بيبدأ إمتى (بالثانية)، من حركة الإيد في الفيديو نفسه
+  const TL = [[0.1, 'ا'], [1.25, 'خ'], [3.08, 'د'], [4.3, 'ذ'], [5.25, 'ت'], [6.2, 'ش'], [7.05, 'ق'], [8.2, 'ي'], [9.2, 'لا']];
+  const TYPE_AFTER = .3;
+  let shown = -1, typedN = 0, speaking = false, outro = false;
+
+  function setCaret() { txtEl.innerHTML = '<span class="tx"></span><i class="caret"></i>'; }
+  function typedText(n) { return TL.slice(0, n).map(x => x[1]).join(' '); }
+  function setTyped(n) {
+    typedN = n; let tx = txtEl.querySelector('.tx'); if (!tx) { setCaret(); tx = txtEl.querySelector('.tx'); }
+    tx.textContent = typedText(n); tx.classList.remove('bump'); void tx.offsetWidth; tx.classList.add('bump');
+  }
+  function showLetter(i) {
+    shown = i;
+    if (i < 0) { chEl.innerHTML = '&nbsp;'; confEl.style.width = '0'; return; }
+    chEl.textContent = TL[i][1]; chEl.classList.remove('pop'); void chEl.offsetWidth; chEl.classList.add('pop');
+    confEl.style.width = (84 + ((i * 37) % 14)).toFixed(0) + '%';
+  }
+  function reset() { setCaret(); typedN = 0; showLetter(-1); sentEl.classList.remove('speaking'); doneEl.classList.remove('on'); }
+  function sync() {
+    if (outro) return;
+    const t = vid.currentTime; let i = -1;
+    for (let k = 0; k < TL.length; k++) if (t >= TL[k][0]) i = k;
+    if (i < shown) reset();                          // الفيديو رجع للأول
+    if (i !== shown) { if (i > shown + 1 || i < 0) showLetter(i); else { confEl.style.width = '18%'; showLetter(i); } }
+    let n = 0; for (let k = 0; k < TL.length; k++) if (t >= TL[k][0] + TYPE_AFTER) n = k + 1;
+    if (n !== typedN) setTyped(n);
   }
   const wait = ms => new Promise(r => setTimeout(r, ms));
-
-  async function story() {
-    let pi = 0;
-    while (true) {
-      const phrase = PHRASES[pi++ % PHRASES.length];
-      txtEl.textContent = ''; setCaret(); sentEl.classList.remove('speaking'); doneEl.classList.remove('on');
-      for (const ch of phrase) {
-        if (ch === ' ') { hideHand(); chEl.innerHTML = '&nbsp;'; confEl.style.width = '0'; await wait(700); addChar(' '); await wait(350); continue; }
-        if (!KEY[ch]) { addChar(ch); continue; }          // تشكيل زي التنوين: بيتكتب من غير إشارة
-        showHand(KEY[ch]); confEl.style.width = '18%'; await wait(560);
-        chEl.textContent = ch; chEl.classList.remove('pop'); void chEl.offsetWidth; chEl.classList.add('pop');
-        confEl.style.width = (82 + Math.random() * 16).toFixed(0) + '%';
-        await wait(300); addChar(ch); await wait(340);
-      }
-      hideHand(); await wait(600);
-      doneEl.classList.add('on'); chEl.innerHTML = '&nbsp;'; confEl.style.width = '0'; await wait(1000);
-      const c = txtEl.querySelector('.caret'); if (c) c.remove();
-      sentEl.classList.add('speaking'); speaking = true; await wait(2300); speaking = false;
-      doneEl.classList.remove('on'); sentEl.classList.remove('speaking'); await wait(900);
-    }
-  }
+  vid.addEventListener('ended', async () => {          // آخر الفيديو: Done وبعدين الصوت، وبعدين من الأول
+    outro = true; setTyped(TL.length);
+    await wait(500); doneEl.classList.add('on'); showLetter(-1); await wait(1000);
+    const c = txtEl.querySelector('.caret'); if (c) c.remove();
+    sentEl.classList.add('speaking'); speaking = true; await wait(2300); speaking = false;
+    doneEl.classList.remove('on'); sentEl.classList.remove('speaking'); await wait(500);
+    reset(); outro = false; vid.currentTime = 0; vid.play().catch(() => {});
+  });
 
   let wv = new Array(BARS).fill(0);
   function frame(now) {
     const t = now / 1000;
+    sync();
     bars.forEach((b, i) => {
       const target = speaking ? 6 + Math.abs(Math.sin(t * 9 + i * .8) * Math.sin(t * 3.3 + i * .35)) * 28 : 6;
       wv[i] += (target - wv[i]) * .35; b.style.height = wv[i].toFixed(1) + 'px';
     });
     requestAnimationFrame(frame);
   }
-  if (RM) {                                          // تقليل الحركة: صورة ثابتة
-    showHand('Noon'); chEl.textContent = 'ن'; confEl.style.width = '92%'; txtEl.textContent = PHRASES[0];
-  } else { requestAnimationFrame(frame); story(); }
+  if (RM) {                                          // تقليل الحركة: أول صورة من الفيديو ثابتة
+    chEl.textContent = 'ا'; confEl.style.width = '92%'; txtEl.textContent = typedText(TL.length);
+  } else {
+    reset(); requestAnimationFrame(frame);
+    // الفيديو بيشتغل بس وهو باين على الشاشة
+    new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (!outro) vid.play().catch(() => {}); } else vid.pause(); }), { threshold: .15 }).observe(handEl);
+  }
 })();

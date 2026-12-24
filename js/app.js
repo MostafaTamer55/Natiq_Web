@@ -259,7 +259,7 @@
   }
   async function loadWords() {                       // بيتحمّل أول مرة بس لما تختار "كلمات"
     if (!words) {
-      if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224c');
+      if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261224d');
       words = new window.NatiqWords.WordsEngine(window.NATIQ_WORDS_MODEL);
       const box = $('wordList'); box.textContent = 'الكلمات المتاحة (نزّل إيدك بين الكلمة والتانية): ';
       words.model.labels.filter(l => !window.NatiqWords.SILENT.has(l)).forEach(l => { const b = document.createElement('b'); b.textContent = words.model.arabic[l]; box.append(b); });
