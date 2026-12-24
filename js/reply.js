@@ -1,4 +1,4 @@
-/* ناطق - صفحة الرد: اللي بيسمع يتكلم أو يكتب، والكلام يظهر إشارات حرف حرف (js/natiq-spell.js بيحوّل النص). */
+/* ناطق - وضع «تحدث» في app.html: اللي بيسمع يتكلم أو يكتب، والكلام يظهر إشارات حرف حرف (js/natiq-spell.js بيحوّل النص). */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -90,6 +90,7 @@
   function listen() {
     if (rec) { rec.stop(); return; }                 // دوسة تانية = خلصت كلام
     pause(); job++;                                  // وقف أي رد لسه بيتحمّل
+    window.natiq.Voice.hush();                       // عشان الميكروفون مايسمعش صوت ناطق نفسه
     const r = rec = new SR(), wasPresent = document.body.classList.contains('present');
     let text = '', err = '';
     r.lang = 'ar-EG'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
@@ -128,12 +129,13 @@
   function setSpeed(s) { speed = s; document.querySelectorAll('#speed button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s)); try { localStorage.setItem('natiq-reply-speed', s); } catch (e) { /* */ } if (playing) tick(); }
   $('speed').onclick = e => { const b = e.target.closest('button'); if (b) setSpeed(b.dataset.s); };
   document.addEventListener('keydown', e => {
+    if ($('viewSpeak').hidden) return;
     if (e.key === 'Escape') { if (rec) rec.abort(); else present(false); return; }
     if (e.target.closest('textarea,button,a') || !toks.length) return;
     if (e.key === ' ') { e.preventDefault(); $('play').click(); } else if (e.key === 'ArrowLeft') step(1); else if (e.key === 'ArrowRight') step(-1);
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (rec) rec.abort(); if (playing) pause(); });
-  // اتفتحت من صفحة الكاميرا؟ الرجوع يقفل التاب ده بس، والكاميرا تفضل شغالة في التاب بتاعها
-  $('back').onclick = e => { if (window.opener && !window.opener.closed) { e.preventDefault(); window.close(); } };
+  // رجعنا لوضع «إشارة»: وقف كل حاجة هنا
+  window.natiqReply = { leave() { job++; if (rec) rec.abort(); pause(); present(false); } };
   setSpeed(speed);
 })();

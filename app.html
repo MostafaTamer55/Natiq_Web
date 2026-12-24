@@ -8,8 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/base.css?v=20261224f">
-<link rel="stylesheet" href="css/letters.css?v=20261224f">
+<link rel="stylesheet" href="css/base.css?v=20261224g">
+<link rel="stylesheet" href="css/letters.css?v=20261224g">
+<link rel="stylesheet" href="css/reply.css?v=20261224g">
 <style>
 body{min-height:100vh}
 .wrap{max-width:1380px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 40px}
@@ -56,11 +57,10 @@ header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18p
 @keyframes sp{to{transform:rotate(360deg)}}
 .hud{position:absolute;inset-inline:12px;top:12px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;z-index:2}
 .hud .chip{background:rgba(7,14,32,.7)}
-.modes{display:inline-flex;padding:4px;gap:4px;border-radius:999px;background:rgba(7,14,32,.55);border:1px solid var(--line-2);margin-bottom:12px}
-.modes button{border:0;background:transparent;color:var(--ink-2);font:700 14px var(--f-display);padding:8px 20px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s}
+.modes{display:inline-flex;padding:4px;gap:4px;border-radius:999px;background:rgba(7,14,32,.55);border:1px solid var(--line-2);margin-bottom:14px}
+.modes button{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--ink-2);font:700 16px var(--f-display);padding:9px 26px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s}
 .modes button[aria-pressed=true]{background:var(--teal);color:#04201D}
 .modes button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.modes button:disabled{opacity:.5;cursor:wait}
 .word-list{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;color:var(--ink-3);font-size:13.5px;align-items:center}
 .word-list b{padding:4px 12px;border-radius:10px;background:var(--teal-soft);color:var(--ink);font:700 15px var(--f-display)}
 .letter-card.word .ch{font-size:38px;min-height:52px}
@@ -179,6 +179,12 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l11-7z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
 </svg>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="grain" aria-hidden="true"></div>
@@ -187,7 +193,7 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
   <header class="glass enter">
     <a class="brand" href="index.html" title="الصفحة الرئيسية">
       <img src="assets/icon.png" alt="">
-      <div><b>ناطق</b><span>من الإشارة للحرف، ومن الجملة لصوت</span></div>
+      <div><b>ناطق</b><span>من الإشارة للصوت، ومن الكلام للإشارة</span></div>
     </a>
     <div class="status" aria-live="polite">
       <span class="chip" id="stModel"><span class="dot"></span><span>الموديل</span></span>
@@ -197,13 +203,17 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
     </div>
   </header>
 
+  <div class="modes enter" role="group" aria-label="إشارة أو تحدث">
+    <button type="button" id="tabSign" aria-pressed="true"><svg class="i"><use href="#i-hand"/></svg>إشارة</button>
+    <button type="button" id="tabSpeak" aria-pressed="false"><svg class="i"><use href="#i-mic"/></svg>تحدث</button>
+  </div>
+
+  <!-- ================= إشارة: كاميرا -> نص -> صوت ================= -->
+  <div id="viewSign">
+
   <div class="grid">
     <!-- ================= camera ================= -->
     <section class="panel glass enter" style="--d:1" aria-label="الكاميرا">
-      <div class="modes" role="group" aria-label="وضع التعرّف">
-        <button type="button" id="modeLetters" aria-pressed="true">حروف</button>
-        <button type="button" id="modeWords" aria-pressed="false">كلمات (تجريبي)</button>
-      </div>
       <div class="word-list" id="wordList" hidden></div>
       <div class="stage" id="stage">
         <video id="video" playsinline muted></video>
@@ -236,7 +246,7 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
       </div>
       <div class="stage-foot">
         <label class="toggle"><input type="checkbox" id="optLandmarks" checked> ارسم نقط الإيد</label>
-        <label class="toggle" id="speakWordsBox" hidden><input type="checkbox" id="optSpeakWords"> انطق كل كلمة أول ما تتعرف</label>
+        <label class="toggle"><input type="checkbox" id="optSpeakWords"> انطق كل كلمة أول ما تتعرف</label>
         <label class="toggle"><input type="checkbox" id="optDebug"> تفاصيل (debug)</label>
         <span class="sp"></span>
         <select id="camSelect" aria-label="اختار الكاميرا" style="width:auto;max-width:240px" hidden></select>
@@ -248,11 +258,11 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
     <!-- ================= text + voice ================= -->
     <section class="panel glass enter" style="--d:2" aria-label="النص والصوت">
       <h2><svg class="i"><use href="#i-text"/></svg>الجملة الحالية</h2>
-      <div class="textbox" id="textbox" aria-live="polite"><span class="ph">الحروف اللي بتعملها هتظهر هنا...</span></div>
+      <div class="textbox" id="textbox" aria-live="polite"><span class="ph">الحروف والكلمات اللي بتعملها هتظهر هنا...</span></div>
       <div class="row">
         <button class="btn primary sm" id="sayBtn"><svg class="i"><use href="#i-sound"/></svg>انطق الجملة (Done)</button>
         <button class="btn ghost sm" id="spaceBtn"><svg class="i"><use href="#i-space"/></svg>مسافة</button>
-        <button class="btn ghost sm" id="delBtn"><svg class="i"><use href="#i-back"/></svg>امسح حرف</button>
+        <button class="btn ghost sm" id="delBtn"><svg class="i"><use href="#i-back"/></svg>امسح</button>
         <button class="btn ghost sm" id="clearBtn"><svg class="i"><use href="#i-trash"/></svg>امسح الكل</button>
       </div>
       <p class="note">ممكن كمان تكتب من الكيبورد: حروف عربي، <kbd>Space</kbd> مسافة، <kbd>Backspace</kbd> مسح، <kbd>Enter</kbd> انطق.</p>
@@ -261,7 +271,7 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
         <h2><svg class="i"><use href="#i-sound"/></svg>آخر جملة اتنطقت</h2>
         <div class="s empty" id="spoken"><span class="t">لسه مفيش. اعمل علامة Done بالإيدين ثانية كاملة.</span><span class="wave" id="spokenWave"></span></div>
         <ul class="hist" id="hist"></ul>
-        <a class="btn accent sm" href="reply.html" target="natiq-reply" style="margin-top:12px"><svg class="i"><use href="#i-hand"/></svg>رد عليه بالإشارة</a>
+        <button type="button" class="btn accent sm" id="toSpeak" style="margin-top:12px"><svg class="i"><use href="#i-mic"/></svg>دوره يتحدث</button>
       </div>
 
       <details id="voiceBox">
@@ -301,24 +311,83 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
     <h2><svg class="i"><use href="#i-info"/></svg>إزاي تستخدمه</h2>
     <div class="guide-grid">
       <div class="g"><div class="ic"><svg class="i"><use href="#i-hand"/></svg></div><div><b>إيد واحدة ثابتة</b><span>على حرف = الحرف يتكتب. لو فضلت ماسكه يتكرر كل ثانية.</span></div></div>
-      <div class="g"><div class="ic"><svg class="i"><use href="#i-wave"/></svg></div><div><b>هز الإيد</b><span>يمسح آخر حرف (مرة كل ثانية بالكتير).</span></div></div>
+      <div class="g"><div class="ic"><svg class="i"><use href="#i-text"/></svg></div><div><b>كلمة كاملة بإشارة</b><span>ارفع إيدك واعمل الإشارة، وبعدين نزّل إيدك قبل اللي بعدها. خلّي كتافك باينة.</span></div></div>
+      <div class="g"><div class="ic"><svg class="i"><use href="#i-wave"/></svg></div><div><b>هز الإيد</b><span>يمسح آخر حرف أو كلمة (مرة كل ثانية بالكتير).</span></div></div>
       <div class="g"><div class="ic"><svg class="i"><use href="#i-down"/></svg></div><div><b>نزّل إيدك ١.٥ ثانية</b><span>مسافة بين الكلمات.</span></div></div>
-      <div class="g"><div class="ic"><svg class="i"><use href="#i-hands"/></svg></div><div><b>space / delete بالإيدين</b><span>مسافة، أو مسح حرف كل ثانية.</span></div></div>
+      <div class="g"><div class="ic"><svg class="i"><use href="#i-hands"/></svg></div><div><b>space / delete بالإيدين</b><span>مسافة، أو مسح آخر حرف أو كلمة كل ثانية.</span></div></div>
       <div class="g done"><div class="ic"><svg class="i"><use href="#i-check"/></svg></div><div><b>Done بالإيدين ثانية كاملة</b><span>الجملة تتنطق بصوت. مفيش إنهاء تلقائي.</span></div></div>
     </div>
     <p class="letters-h">مش فاكر إشارة حرف؟ دوس عليه تشوف شكل الإيد.</p>
     <div class="letters" id="letters"></div>
   </section>
+  </div>
+
+  <!-- ================= تحدث: كلام أو كتابة -> إشارات ================= -->
+  <div id="viewSpeak" hidden>
+  <div class="grid">
+    <section class="panel glass" aria-label="الرد">
+      <h2>قول ردك أو اكتبه</h2>
+      <p>كلامك هيظهر بلغة الإشارة حرف حرف، والجملة مكتوبة تحته.</p>
+      <button class="btn accent talk" id="mic" type="button" hidden><svg class="i"><use href="#i-mic"/></svg><span>اتكلم</span></button>
+      <p class="label" id="micErr" role="alert" hidden></p>
+      <p class="label" id="micNote">محتاج نت. صوتك بيتبعت لخدمة التعرّف على الكلام بتاعة المتصفح عشان يتحوّل لنص، وناطق مش بيسجّله.</p>
+      <form id="form">
+        <textarea id="text" maxlength="120" enterkeyhint="send" aria-label="الرد" placeholder="مثلاً: السلام عليكم"></textarea>
+        <p class="label" id="err" role="alert" hidden>اكتب كلمة بالعربي الأول.</p>
+        <button class="btn primary send" type="submit"><svg class="i"><use href="#i-hand"/></svg>اعرضه بالإشارة</button>
+      </form>
+      <p class="label">ردود سريعة</p>
+      <div class="quick" id="quick">
+        <button type="button">السلام عليكم</button><button type="button">أهلا</button><button type="button">اسمك ايه</button><button type="button">استنى دقيقة</button><button type="button">محتاج مساعدة؟</button><button type="button">شكرا</button><button type="button">نعم</button><button type="button">لا</button>
+      </div>
+    </section>
+
+    <section class="panel glass show" aria-label="الرد بالإشارة">
+      <div class="stage">
+        <div class="empty" id="empty">قول الرد أو اكتبه، والإشارات هتظهر هنا</div>
+        <div class="hand" id="hand" aria-hidden="true"><img alt=""><img alt=""></div>
+        <div class="card-text" id="cardText" hidden><div></div></div>
+        <div class="now" id="now" hidden></div>
+        <div class="listen" id="listen" hidden>
+          <button type="button" id="micStop" aria-label="خلصت كلام"><svg class="i"><use href="#i-mic"/></svg></button>
+          <b id="micState"></b>
+          <div id="heard" aria-live="polite"></div>
+          <small>لما تسكت، الإشارات بتبدأ لوحدها</small>
+        </div>
+        <span class="chip count" id="count" dir="ltr" hidden></span>
+      </div>
+      <div class="sentence" id="sentence"></div>
+      <div class="controls" id="controls" hidden>
+        <button class="btn ghost sm ic" id="prev" type="button" aria-label="الحرف اللي قبله"><svg class="i"><use href="#i-right"/></svg></button>
+        <button class="btn primary sm" id="play" type="button"></button>
+        <button class="btn ghost sm ic" id="next" type="button" aria-label="الحرف اللي بعده"><svg class="i"><use href="#i-left"/></svg></button>
+        <div class="speed" id="speed" role="group" aria-label="السرعة"><button type="button" data-s="slow">بطيء</button><button type="button" data-s="normal">عادي</button><button type="button" data-s="fast">سريع</button></div>
+        <button class="btn accent sm" id="mic2" type="button" hidden><svg class="i"><use href="#i-mic"/></svg>رد بالصوت</button>
+        <button class="btn ghost sm" id="full" type="button"><svg class="i"><use href="#i-full"/></svg>كبّر الشاشة</button>
+        <button class="btn ghost sm" id="toSign" type="button"><svg class="i"><use href="#i-cam"/></svg>رد بالإشارة</button>
+        <button class="btn ghost sm" id="close" type="button" hidden><svg class="i"><use href="#i-text"/></svg>اكتب رد تاني</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel glass strip-panel" id="stripPanel" aria-label="كل الحروف" hidden>
+    <h2>الرد كله حرف حرف</h2>
+    <p>دوس على أي حرف عشان تعرضه لوحده.</p>
+    <div class="words" id="words"></div>
+  </section>
+  </div>
 
   <footer>ناطق · فريق ناطق، جامعة المنصورة · الموديل بيشتغل جوه المتصفح (MediaPipe + نفس أوزان sign_model.pkl و control_model.pkl)</footer>
 </div>
 
-<script src="models/sign_model.js?v=20261224f"></script>
-<script src="models/control_model.js?v=20261224f"></script>
-<script src="js/natiq-core.js?v=20261224f"></script>
-<script src="js/natiq-words.js?v=20261224f"></script>
-<script src="models/letter_poses.js?v=20261224f"></script>
-<script src="js/letter-viewer.js?v=20261224f"></script>
-<script src="js/app.js?v=20261224f"></script>
+<script src="models/sign_model.js?v=20261224g"></script>
+<script src="models/control_model.js?v=20261224g"></script>
+<script src="js/natiq-core.js?v=20261224g"></script>
+<script src="js/natiq-words.js?v=20261224g"></script>
+<script src="models/letter_poses.js?v=20261224g"></script>
+<script src="js/letter-viewer.js?v=20261224g"></script>
+<script src="js/natiq-spell.js?v=20261224g"></script>
+<script src="js/reply.js?v=20261224g"></script>
+<script src="js/app.js?v=20261224g"></script>
 </body>
 </html>
