@@ -50,8 +50,10 @@ html.lv-lock{overflow:hidden}
 .lv-stage.has-img{cursor:default}
 .lv-stage.has-img canvas,.lv-stage.has-img .lv-hint,.lv-stage.has-img .lv-floor{display:none}
 .lv-stage.has-img .lv-photo{display:grid}
-.lv-photo img{width:var(--sz,300px);height:var(--sz,300px);border-radius:22px;background:#F4F4F2;
-  box-shadow:0 30px 60px -24px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08);transition:transform .45s var(--ease)}
+.lv-photo::before{content:"";position:absolute;inset:0;margin:auto;width:min(78%,var(--sz,300px));aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,rgba(65,199,188,.20) 0%,rgba(65,199,188,.06) 45%,transparent 70%)}
+.lv-photo img{position:relative;width:var(--sz,300px);height:var(--sz,300px);object-fit:contain;
+  filter:drop-shadow(0 22px 26px rgba(0,0,0,.55));transition:transform .45s var(--ease)}
 .lv-photo.mirror img{transform:scaleX(-1)}
 .lv-photo.in img{animation:lvImg .6s var(--ease-spring) both}
 .lv-photo.mirror.in img{animation-name:lvImgM}
