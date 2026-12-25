@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/base.css?v=20261225a">
-<link rel="stylesheet" href="css/landing.css?v=20261225a">
+<link rel="stylesheet" href="css/landing.css?v=20261225b">
 <link rel="stylesheet" href="css/letters.css?v=20261225a">
 </head>
 <body>
@@ -75,7 +75,7 @@
 
   <div class="stage" id="stage" aria-label="عرض توضيحي متحرك: إيد بتعمل حروف، والجملة بتتكتب وبعدين بتتقال">
     <i class="ring" aria-hidden="true"></i>
-    <div class="hand-vid" id="demoHand" aria-hidden="true"><video id="demoVid" muted playsinline preload="auto" poster="assets/demo/hand-poster.webp"></video></div>
+    <div class="hand-vid" id="demoHand" aria-hidden="true"><video id="demoVid" muted playsinline preload="auto" poster="assets/demo/hand-poster.webp?v=20261225b"></video></div>
     <div class="demo-tag">عرض توضيحي</div>
     <div class="pred"><div class="ch" id="demoCh">ن</div><div class="meter"><small>الثقة</small><div class="bar"><i id="demoConf"></i></div></div></div>
     <div class="say">
@@ -162,24 +162,6 @@
         <div class="g glass done" data-reveal style="--d:5"><div class="ic"><svg class="i"><use href="#i-check"/></svg></div><p style="margin:0"><b>Done بالإيدين ثانية كاملة</b><span>الجملة تتقال بصوت (لازم ثقة 80% أو أكتر)</span></p></div>
       </div>
     </div>
-    <link rel="stylesheet" href="css/clips.css?v=20261225a">
-    <div class="clips-head" data-reveal>
-      <h3>شوف الحروف <span class="hl">وهي بتتحرك</span></h3>
-      <p>كل حرف بينوّر تحت الفيديو في اللحظة اللي الإيد بتعمله فيها.</p>
-    </div>
-    <div class="clips">
-      <figure class="clip" data-clip="clip-1" data-reveal style="--d:1">
-        <video muted loop playsinline preload="none" poster="assets/demo/clip-1-poster.webp?v=20261225a" aria-label="إيد بتعمل حروف: ال، ك، لا، م"></video>
-        <button type="button" class="play" aria-label="شغّل الفيديو"><svg class="pl" viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
-        <figcaption><span data-on="0" data-off="1.1">ال</span><span data-on="1.5" data-off="2.45">ك</span><span data-on="2.5" data-off="4.2">لا</span><span data-on="4.25" data-off="9">م</span></figcaption>
-      </figure>
-      <figure class="clip" data-clip="clip-2" data-reveal style="--d:2">
-        <video muted loop playsinline preload="none" poster="assets/demo/clip-2-poster.webp?v=20261225a" aria-label="إيد بتعمل حروف: ع، ك، لا، م"></video>
-        <button type="button" class="play" aria-label="شغّل الفيديو"><svg class="pl" viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
-        <figcaption><span data-on="0" data-off="1.08">ع</span><span data-on="1.83" data-off="3.25">ك</span><span data-on="3.29" data-off="4.7">لا</span><span data-on="4.75" data-off="9">م</span></figcaption>
-      </figure>
-    </div>
-    <script src="js/clips.js?v=20261225a" defer></script>
   </div>
 </section>
 
@@ -265,6 +247,6 @@
 
 <script src="models/letter_poses.js?v=20261225a"></script>
 <script src="js/letter-viewer.js?v=20261225a"></script>
-<script src="js/landing.js?v=20261225a"></script>
+<script src="js/landing.js?v=20261225b"></script>
 </body>
 </html>
