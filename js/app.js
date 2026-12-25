@@ -45,6 +45,7 @@
     if (engine.text === shownText) return;
     const grew = shownText !== null && engine.text.length > shownText.length, shrank = shownText !== null && engine.text.length < shownText.length;
     shownText = engine.text;
+    $('fsText').textContent = engine.text;
     const box = $('textbox');
     if (grew || shrank) { box.classList.remove('bump', 'del'); void box.offsetWidth; box.classList.add(grew ? 'bump' : 'del'); }
     box.textContent = '';
@@ -209,6 +210,7 @@
   let view = 'sign';
   function setView(v) {
     view = v === 'speak' ? 'speak' : 'sign';
+    if (view !== 'sign') setFullscreen(false);
     $('viewSign').hidden = view !== 'sign'; $('viewSpeak').hidden = view !== 'speak';
     $('tabSign').setAttribute('aria-pressed', String(view === 'sign')); $('tabSpeak').setAttribute('aria-pressed', String(view === 'speak'));
     pauseCamera(view === 'speak');
@@ -330,12 +332,31 @@
     $('startBtn').disabled = false; $('startBox').classList.remove('busy');
   }
   function stop() {
+    setFullscreen(false);
     running = false; tracker.stop(); document.body.classList.remove('live'); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
     video.classList.remove('on'); $('stage').classList.remove('hand', 'two');
     $('startBox').hidden = false; $('stopBtn').hidden = true; $('letterCard').hidden = true;
     status('cam', 'الكاميرا'); status('fps', ''); ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
   $('startBtn').onclick = start; $('stopBtn').onclick = stop;
+
+  // ---------------- ملء الشاشة ----------------
+  // الكلاس fs هو اللي بيفرد الكاميرا على الصفحة كلها، وrequestFullscreen بيخفي شريط المتصفح لو متاح (مش متاح على iPhone)
+  function setFullscreen(on) {
+    if (on === document.body.classList.contains('fs')) return;
+    if (on) document.querySelectorAll('.enter').forEach(el => el.classList.remove('enter'));   // أنيميشن الدخول بيمنع position:fixed
+    document.body.classList.toggle('fs', on);
+    $('fsBtn').setAttribute('aria-pressed', String(on)); $('fsBtn').querySelector('span').textContent = on ? 'خروج' : 'ملء الشاشة';
+    const root = document.documentElement;
+    if (on && root.requestFullscreen) root.requestFullscreen().catch(() => {});
+    else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if (on) $('stage').style.setProperty('--fsbar', document.querySelector('.fs-bar').offsetHeight + 'px');
+  }
+  $('fsBtn').onclick = () => { setFullscreen(!document.body.classList.contains('fs')); $('fsBtn').blur(); };   // عشان Space و Enter من الكيبورد يفضلوا للجملة
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setFullscreen(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setFullscreen(false); });
+  addEventListener('resize', () => { if (document.body.classList.contains('fs')) $('stage').style.setProperty('--fsbar', document.querySelector('.fs-bar').offsetHeight + 'px'); });
+  document.querySelectorAll('[data-press]').forEach(b => { b.onclick = () => $(b.dataset.press).click(); });
   $('camSelect').addEventListener('change', e => LS.set('cam', e.target.value));
 
   function drawHands(hands) {
@@ -358,13 +379,14 @@
   function drawLetterBubble(pts, text, sure) {
     const W = canvas.width, H = canvas.height, cw = canvas.clientWidth, ch = canvas.clientHeight;
     if (!cw || !ch) return;
-    const s = Math.max(cw / W, ch / H);                  // الكانفاس معروض object-fit: cover
+    const fit = document.body.classList.contains('fs') ? Math.min : Math.max;   // cover في الصفحة، contain في ملء الشاشة
+    const s = fit(cw / W, ch / H);
     const r = Math.min(46, Math.max(26, cw * .055)) / s, m = 8 / s;
     const vw = cw / s, vh = ch / s, x0 = (W - vw) / 2, y0 = (H - vh) / 2;   // الجزء الباين من الصورة
     const xs = pts.map(p => p[0] * W), top = Math.min(...pts.map(p => p[1] * H));
     const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-    const x = clamp((Math.min(...xs) + Math.max(...xs)) / 2, x0 + r + m, x0 + vw - r - m);
-    const y = clamp(top - r - 14 / s, y0 + r + m, y0 + vh - r - m);
+    const x = clamp((Math.min(...xs) + Math.max(...xs)) / 2, Math.max(x0, 0) + r + m, Math.min(x0 + vw, W) - r - m);
+    const y = clamp(top - r - 14 / s, Math.max(y0, 0) + r + m, Math.min(y0 + vh, H) - r - m);
     ctx.save();
     ctx.translate(x, y); ctx.scale(-1, 1);               // الكانفاس معكوس زي المراية، فنعكس الحرف تاني
     ctx.beginPath(); ctx.arc(0, 0, r, 0, 2 * Math.PI);
