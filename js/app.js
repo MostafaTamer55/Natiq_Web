@@ -98,13 +98,16 @@
     const buttons = [...document.querySelectorAll('[data-tts]')];
     let chosen = null, audio = null, source = LS.get('tts', 'cloud') === 'local' ? 'local' : 'cloud';
 
-    function note(msg) { const n = $('voiceNote'); n.textContent = msg || ''; n.hidden = !msg; n.className = 'note warn'; }
+    function note(msg, file) {                        // اسم الملف في سطر لوحده، عشان الإنجليزي مايلخبطش قراية العربي
+      const n = $('voiceNote'); n.textContent = msg || ''; n.hidden = !msg; n.className = 'note warn';
+      if (file) { const k = document.createElement('kbd'); k.dir = 'ltr'; k.textContent = file; n.append(k); }
+    }
     function loadVoices() {
       const rank = v => (/EG/i.test(v.lang) ? 0 : /SA/i.test(v.lang) ? 1 : 2) + (!v.localService || /natural|online|neural/i.test(v.name) ? -0.5 : 0);
       chosen = synth ? synth.getVoices().filter(v => /^ar\b|^ar[-_]/i.test(v.lang)).sort((a, b) => rank(a) - rank(b))[0] || null : null;
       if (source !== 'cloud') return;
       status('voice', chosen ? 'Cloud: ' + chosen.name : 'Cloud: مفيش صوت عربي');
-      note(chosen ? '' : 'المتصفح ده مفيهوش صوت عربي. افتح الصفحة في Microsoft Edge، أو اختار Local.');
+      note(chosen ? '' : 'المتصفح ده مفيهوش صوت عربي. جرّب تفتح الصفحة في متصفح Edge.');
     }
     async function checkLocal() {
       status('voice', 'Local: بيتوصل...');
@@ -115,8 +118,8 @@
     }
     function localDown(e) {
       status('voice', 'Local: ' + e.message);
-      note(/^HTTP \d/.test(e.message) ? 'سيرفر الصوت رد بخطأ، فالكلام دلوقتي بصوت Cloud. بص على شباك السيرفر.'
-        : 'Local مش متوصل، فالكلام دلوقتي بصوت Cloud. شغّل start-voicetut-windows.bat وجرّب تاني.');
+      if (/^HTTP \d/.test(e.message)) note('سيرفر الصوت على اللابتوب رد بخطأ، فبنستخدم صوت المتصفح دلوقتي. بص على شباك السيرفر.');
+      else note('صوت اللابتوب مش شغال، فبنستخدم صوت المتصفح دلوقتي. عشان تشغّله افتح الملف ده وجرّب تاني:', 'start-voicetut-windows.bat');
     }
     function setSource(v) {
       source = v; LS.set('tts', v); note(''); hush();
