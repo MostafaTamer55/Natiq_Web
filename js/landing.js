@@ -13,7 +13,8 @@
     const y = window.scrollY, H = document.documentElement.scrollHeight - innerHeight;
     nav.classList.toggle('scrolled', y > 30);
     prog.style.setProperty('--p', H > 0 ? (y / H).toFixed(4) : 0);
-    let cur = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .4) cur = i; });
+    let cur = -1, best = -Infinity;                  // آخر قسم وصلنا له، مهما كان ترتيب اللينكات
+    secs.forEach((s, i) => { if (!s) return; const top = s.getBoundingClientRect().top; if (top < innerHeight * .4 && top > best) { best = top; cur = i; } });
     links.forEach((a, i) => a.classList.toggle('active', i === cur));
     if (steps) {                                     // الخط بين الخطوات بيتملي مع السكرول
       const r = steps.getBoundingClientRect();
@@ -108,7 +109,7 @@
   sndBtn.addEventListener('click', () => {
     soundOn = !soundOn; sndBtn.setAttribute('aria-pressed', soundOn);
     sndBtn.setAttribute('aria-label', soundOn ? 'اقفل صوت العرض' : 'شغّل صوت العرض'); sndBtn.title = soundOn ? 'اقفل الصوت' : 'شغّل الصوت';
-    if (soundOn && !voice) { voice = new Audio('assets/demo/salam.mp3?v=20261224l'); voice.preload = 'auto'; voice.load(); }
+    if (soundOn && !voice) { voice = new Audio('assets/demo/salam.mp3?v=20261225a'); voice.preload = 'auto'; voice.load(); }
     if (!soundOn && voice) voice.pause();
   });
   function sayIt() { if (soundOn && voice) { voice.currentTime = 0; voice.play().catch(() => {}); } }

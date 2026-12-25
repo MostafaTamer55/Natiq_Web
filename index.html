@@ -9,10 +9,10 @@
 <link rel="icon" href="assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/base.css?v=20261224l">
-<link rel="stylesheet" href="css/landing.css?v=20261224l">
-<link rel="stylesheet" href="css/letters.css?v=20261224l">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css?v=20261225a">
+<link rel="stylesheet" href="css/landing.css?v=20261225a">
+<link rel="stylesheet" href="css/letters.css?v=20261225a">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -47,50 +47,60 @@
 
 <nav id="nav">
   <div class="bar">
-    <a class="logo" href="#top"><img src="assets/icon.png" alt="">ناطق</a>
+    <a class="logo" href="#top"><img src="assets/wordmark.svg" alt="ناطق"></a>
     <div class="links">
-      <a href="#how">إزاي بيشتغل</a>
+      <a href="#top">الرئيسية</a>
       <a href="#signs">الإشارات</a>
-      <a href="#features">المميزات</a>
+      <a href="#how">إزاي بيشتغل</a>
       <a href="#results">النتائج</a>
       <a href="#team">الفريق</a>
     </div>
-    <a class="btn primary sm magnetic" href="app.html"><svg class="i"><use href="#i-play"/></svg>جرّب ناطق</a>
+    <a class="btn primary sm magnetic nav-cta" href="app.html">جرّب ناطق<svg class="i"><use href="#i-arrow"/></svg></a>
   </div>
 </nav>
 
 <header class="hero" id="top">
-  <div class="container">
-    <div>
-      <span class="eyebrow fade-up" style="--dl:.05s">لغة الإشارة العربية ← نص ← صوت</span>
-      <h1 aria-label="إيدك بتتكلم، وناطق بيسمّعها.">
-        <span class="w" style="--i:0">إيدك</span> <span class="w t" style="--i:1">بتتكلم،</span><br>
-        <span class="w" style="--i:2">وناطق</span> <span class="w o" style="--i:3">بيسمّعها.</span>
-      </h1>
-      <p class="sub fade-up" style="--dl:.65s">ناطق بيحوّل حروف لغة الإشارة العربية لكلام مكتوب ومسموع في لحظتها، بكاميرا اللابتوب العادية ومن غير جوانتي ولا أجهزة خاصة.</p>
-      <div class="cta fade-up" style="--dl:.8s">
-        <a class="btn primary magnetic" href="app.html"><svg class="i"><use href="#i-cam"/></svg>افتح الكاميرا وجرّب</a>
-        <a class="btn accent magnetic" href="app.html#speak"><svg class="i"><use href="#i-hand"/></svg>رد بالإشارة</a>
-        <a class="btn ghost magnetic" href="#how">إزاي بيشتغل؟<svg class="i"><use href="#i-arrow"/></svg></a>
-      </div>
-      <div class="meta fade-up" style="--dl:.95s">
-        <span><b>31</b> حرف وإشارة</span>
-        <span><b>4</b> إشارات تحكم بالإيدين</span>
-        <span>بيشتغل <b>جوه المتصفح</b></span>
-      </div>
+  <div class="hero-copy">
+    <span class="kick fade-up" style="--dl:.05s">لغة الإشارة العربية ← نص ← صوت</span>
+    <h1 aria-label="إيدك بتتكلم">
+      <span class="w" style="--i:0">إيدك</span> <span class="w grad" style="--i:1">بتتكلم</span>
+    </h1>
+    <p class="tagline fade-up" style="--dl:.45s">وناطق <b>بيسمّعها</b> بصوت عربي</p>
+    <p class="sub fade-up" style="--dl:.6s">ناطق بيقرا حروف لغة الإشارة من كاميرا اللابتوب، ويكتب الجملة، ويقولها بصوت. من غير جوانتي ولا أجهزة خاصة، وكله جوه المتصفح.</p>
+    <div class="cta fade-up" style="--dl:.75s">
+      <a class="btn primary magnetic" href="app.html">جرّب ناطق<svg class="i"><use href="#i-arrow"/></svg></a>
+      <a class="btn ghost magnetic" href="#signs">اتفرج على الحروف</a>
     </div>
+  </div>
 
-    <div class="stage" id="stage" aria-label="عرض توضيحي متحرك: إيد بتعمل حروف، والجملة بتتكتب وبعدين بتتقال">
-      <div class="hand-vid" id="demoHand" aria-hidden="true"><video id="demoVid" muted playsinline preload="auto" poster="assets/demo/hand-poster.webp"></video></div>
-      <div class="demo-tag">عرض توضيحي</div>
-      <div class="pred"><div class="ch" id="demoCh">ن</div><div class="meter"><small>الثقة</small><div class="bar"><i id="demoConf"></i></div></div></div>
+  <div class="stage" id="stage" aria-label="عرض توضيحي متحرك: إيد بتعمل حروف، والجملة بتتكتب وبعدين بتتقال">
+    <i class="ring" aria-hidden="true"></i>
+    <div class="hand-vid" id="demoHand" aria-hidden="true"><video id="demoVid" muted playsinline preload="auto" poster="assets/demo/hand-poster.webp"></video></div>
+    <div class="demo-tag">عرض توضيحي</div>
+    <div class="pred"><div class="ch" id="demoCh">ن</div><div class="meter"><small>الثقة</small><div class="bar"><i id="demoConf"></i></div></div></div>
+    <div class="say">
       <div class="done" id="demoDone"><svg class="i"><use href="#i-hands"/></svg>Done</div>
-      <button type="button" class="snd" id="demoSnd" aria-pressed="false" aria-label="شغّل صوت العرض" title="شغّل الصوت"><svg class="i off"><use href="#i-mute"/></svg><svg class="i on"><use href="#i-spk"/></svg></button>
-      <div class="sentence" id="demoSentence">
-        <div class="txt" id="demoTxt"></div>
-        <div class="wave" id="demoWave"></div>
+      <div class="say-row">
+        <div class="sentence" id="demoSentence">
+          <div class="txt" id="demoTxt"></div>
+          <div class="wave" id="demoWave"></div>
+        </div>
+        <button type="button" class="snd" id="demoSnd" aria-pressed="false" aria-label="شغّل صوت العرض" title="شغّل الصوت"><svg class="i off"><use href="#i-mute"/></svg><svg class="i on"><use href="#i-spk"/></svg></button>
       </div>
     </div>
+  </div>
+
+  <div class="tabs fade-up" style="--dl:.9s">
+    <a class="tab on" href="app.html"><span class="n">01</span><b>إشارة</b><small>إيدك تبقى كلام</small></a>
+    <a class="tab" href="app.html#speak"><span class="n">02</span><b>تحدث</b><small>ردّك يظهر إشارات</small></a>
+    <a class="tab" href="#how"><span class="n">03</span><b>إزاي بيشتغل</b><small>كاميرا ← نقط ← حرف</small></a>
+  </div>
+
+  <div class="rail">
+    <div class="dots">
+      <a href="#top" class="on" aria-label="الرئيسية"></a><a href="#how" aria-label="إزاي بيشتغل"></a><a href="#signs" aria-label="الإشارات"></a><a href="#results" aria-label="النتائج"></a>
+    </div>
+    <span class="yr">2026</span>
   </div>
 </header>
 
