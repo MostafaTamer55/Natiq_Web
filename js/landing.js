@@ -8,7 +8,6 @@
   // ---------------- nav + progress + active link ----------------
   const nav = $('#nav'), prog = $('#progress');
   const links = $$('nav .links a'), secs = links.map(a => document.querySelector(a.getAttribute('href')));
-  const steps = $('#steps');
   function onScroll() {
     const y = window.scrollY, H = document.documentElement.scrollHeight - innerHeight;
     nav.classList.toggle('scrolled', y > 30);
@@ -16,11 +15,6 @@
     let cur = -1, best = -Infinity;                  // آخر قسم وصلنا له، مهما كان ترتيب اللينكات
     secs.forEach((s, i) => { if (!s) return; const top = s.getBoundingClientRect().top; if (top < innerHeight * .4 && top > best) { best = top; cur = i; } });
     links.forEach((a, i) => a.classList.toggle('active', i === cur));
-    if (steps) {                                     // الخط بين الخطوات بيتملي مع السكرول
-      const r = steps.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (innerHeight * .8 - r.top) / (r.height + innerHeight * .3)));
-      steps.querySelector('.line i').style.setProperty('--lp', RM ? 1 : p.toFixed(3));
-    }
   }
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
@@ -85,6 +79,15 @@
     });
     alpha.appendChild(b);
   });
+
+  // ---------------- «اسمعها» في خطوة الصوت ----------------
+  const hear = $('#hear');
+  if (hear) {
+    const box = hear.closest('.say4'), a = new Audio('assets/demo/salam.mp3?v=20261225j'); a.preload = 'none';
+    const off = () => box.classList.remove('on');
+    hear.addEventListener('click', () => { a.currentTime = 0; a.play().then(() => box.classList.add('on')).catch(off); });
+    a.addEventListener('ended', off); a.addEventListener('pause', off);
+  }
 
   // ---------------- hero demo: real hand video + typing + voice ----------------
   const waveEl = $('#demoWave'); const BARS = 18;
