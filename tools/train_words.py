@@ -2,7 +2,10 @@
 train_words.py - يدرّب موديل الكلمات على التسجيلات الجديدة من record.html ويحدّث الموقع.
 
     python tools/train_words.py natiq-words-s20261224.json      (محتاج tensorflow و numpy)
+    python tools/train_words.py --add c.json                    (يضيف على المقاطع اللي في data_keypoints)
     node tools/test_words.js
+
+  من غير --add الداتا = الملفات دي بس، والمقاطع القديمة بتتشال بعد ما التدريب يخلص.
 
   1) يحط المقاطع في tools/data_keypoints/<كلمة>/<شخص>__<جلسة>__0001.npy
   2) يقيس الموديل الحالي على التسجيلات الجديدة قبل ما يشوفها
@@ -11,6 +14,7 @@ train_words.py - يدرّب موديل الكلمات على التسجيلات 
 """
 import base64
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -22,11 +26,20 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA, OUT, SHAPES = ROOT / "tools" / "data_keypoints", ROOT / "models" / "words", ROOT / "models" / "letter_poses.js"
 
 
+def other_hand(a):
+    """الإشارة معمولة بـ RH؟ إيد الإشارة هي اللي رسغها أعلى. (مش الظاهرة أكتر: الإيد المرتاحة ساعات بتفضل باينة طول المقطع)"""
+    y = np.asarray(a).reshape(W.SEQ, 65, 3)[:, [15, 16], 1]                 # y بيزيد لتحت
+    score = y.mean(0) + y.min(0)
+    return score[1] < score[0]
+
+
 def import_file(path, data=DATA):
     d = json.loads(Path(path).read_text(encoding="utf-8"))
     assert d["format"] == "natiq-words-1", "مش ملف تسجيلات من record.html"
     tag, n = f"{d['person']}__{d['session']}", {}
     assert tag.replace("_", "").isalnum(), tag
+    for old in data.glob(f"*/{tag}__*.npy"):          # نفس الجلسة اتدرّبت قبل كده: نستبدلها
+        old.unlink()
     for c in d["clips"]:
         lab = c["label"]
         assert lab.isalnum(), lab
@@ -34,8 +47,7 @@ def import_file(path, data=DATA):
         (data / lab).mkdir(parents=True, exist_ok=True)
         a = np.frombuffer(base64.b64decode(c["raw"]), "<f4").reshape(W.SEQ, W.RAW_DIM)
         assert np.isfinite(a).all()
-        h = a.reshape(W.SEQ, 65, 3)
-        if W.present(h[:, W.RH]).sum() > W.present(h[:, W.LH]).sum():      # التدريب بيفترض إن الإيد اللي بتعمل الإشارة هي LH
+        if other_hand(a):                                                  # التدريب بيفترض إن الإيد اللي بتعمل الإشارة هي LH
             a = W.mirror(a[None])[0]                                       # والعكس بيتولّد لوحده في make_training_set
         np.save(data / lab / f"{tag}__{n[lab]:04d}.npy", a)
     print("اتضاف:", n)
@@ -54,13 +66,19 @@ def report(model, X, y, labels, conf):
                   + ("" if silent else f"   كلمة غلط: {(~quiet[k] & (said[k] != lab)).sum()}"))
 
 
-def main(files):
+def main(files, fresh=True):
     import keras
     import export_words_model as E
     meta = json.loads((OUT / "labels.json").read_text(encoding="utf-8"))
     labels, conf = meta["labels"], meta["confidence"]
-    people = {import_file(f) for f in files}
-    X, y, who, _ = W.load_clips(DATA, [l for l in labels if (DATA / l).is_dir()])
+    data = DATA.with_name("data_keypoints_new") if fresh else DATA         # القديم مايتلمسش غير لما التدريب يخلص
+    if fresh:
+        shutil.rmtree(data, ignore_errors=True)
+    people = {import_file(f, data) for f in files}
+    missing = [l for l in labels if l != W.UNKNOWN and not any((data / l).glob("*.npy"))]
+    if missing:
+        sys.exit("ناقص تسجيلات: " + "، ".join(missing))
+    X, y, who, _ = W.load_clips(data, [l for l in labels if (data / l).is_dir()])
     new = np.isin(who, list(people))
     if new.any():
         print("الموديل الحالي على التسجيلات الجديدة:")
@@ -71,6 +89,12 @@ def main(files):
         print("بعد التدريب، على آخر تلت من التسجيلات الجديدة (مادخلش التدريب):")
         report(m, X[test], y[test], labels, conf)
     m, _ = W.fit(*W.make_training_set(X, y, labels, SHAPES), len(labels))
+    if fresh:
+        for lab in labels:
+            shutil.rmtree(DATA / lab, ignore_errors=True)
+            if (data / lab).is_dir():
+                shutil.copytree(data / lab, DATA / lab)
+        shutil.rmtree(data)
     m.save(OUT / "nateq_words_model.keras")
     E.export(m, meta)
     E.parity_cases(m, meta)
@@ -78,4 +102,4 @@ def main(files):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main([a for a in sys.argv[1:] if a != "--add"], "--add" not in sys.argv)
