@@ -80,14 +80,20 @@
     alpha.appendChild(b);
   });
 
-  // ---------------- «اسمعها» في خطوة الصوت ----------------
+  // ---------------- صوت «السلام عليكم»: ملف واحد للهيرو ولزرار «اسمعها»، فمفيش صوتين فوق بعض ----------------
+  const salam = new Audio('assets/demo/salam.mp3?v=20261225m'); salam.preload = 'none';
+  let owner = '';                                   // مين مشغّل الصوت: 'hero' أو 'hear'
   const hear = $('#hear');
-  if (hear) {
-    const box = hear.closest('.say4'), a = new Audio('assets/demo/salam.mp3?v=20261225m'); a.preload = 'none';
-    const off = () => box.classList.remove('on');
-    hear.addEventListener('click', () => { a.currentTime = 0; a.play().then(() => box.classList.add('on')).catch(off); });
-    a.addEventListener('ended', off); a.addEventListener('pause', off);
+  function drawHear() {
+    if (!hear) return;
+    const on = owner === 'hear' && !salam.paused;
+    hear.closest('.say4').classList.toggle('on', on);
+    hear.querySelector('span').textContent = on ? 'إيقاف' : 'اسمعها';
   }
+  ['play', 'pause', 'ended'].forEach(ev => salam.addEventListener(ev, drawHear));
+  function playSalam(who) { owner = who; salam.currentTime = 0; salam.play().catch(drawHear); drawHear(); }
+  function stopHero() { if (owner === 'hero') salam.pause(); }
+  if (hear) hear.addEventListener('click', () => { if (owner === 'hear' && !salam.paused) salam.pause(); else playSalam('hear'); });
 
   // ---------------- hero demo: real hand video + typing + voice ----------------
   const waveEl = $('#demoWave'); const BARS = 18;
@@ -108,14 +114,14 @@
   let shown = -1, typedN = 0, speaking = false, phase = 0;   // phase: 0 كتابة، 1 Done، 2 بيتكلم، 3 خلص
 
   // الصوت جاهز مسبقاً (salam.mp3). المتصفح مبيسمحش بصوت قبل ما الزائر يدوس، فالصوت بيشتغل بعد زرار السماعة
-  const sndBtn = $('#demoSnd'); let soundOn = false, voice = null;
+  const sndBtn = $('#demoSnd'); let soundOn = false;
   sndBtn.addEventListener('click', () => {
     soundOn = !soundOn; sndBtn.setAttribute('aria-pressed', soundOn);
     sndBtn.setAttribute('aria-label', soundOn ? 'اقفل صوت العرض' : 'شغّل صوت العرض'); sndBtn.title = soundOn ? 'اقفل الصوت' : 'شغّل الصوت';
-    if (soundOn && !voice) { voice = new Audio('assets/demo/salam.mp3?v=20261225m'); voice.preload = 'auto'; voice.load(); }
-    if (!soundOn && voice) voice.pause();
+    if (soundOn && salam.paused) { salam.preload = 'auto'; salam.load(); }
+    if (!soundOn) stopHero();
   });
-  function sayIt() { if (soundOn && voice) { voice.currentTime = 0; voice.play().catch(() => {}); } }
+  function sayIt() { if (soundOn) playSalam('hero'); }
 
   function setCaret() { txtEl.innerHTML = '<span class="tx"></span><i class="caret"></i>'; }
   function typedText(n) { return TL.slice(0, n).map(x => (x[2] ? ' ' : '') + x[1]).join(''); }
@@ -164,6 +170,6 @@
   } else {
     reset(); requestAnimationFrame(frame);
     // الفيديو بيشتغل بس وهو باين على الشاشة
-    new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) vid.play().catch(() => {}); else { vid.pause(); if (voice) voice.pause(); } }), { threshold: .15 }).observe(handEl);
+    new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) vid.play().catch(() => {}); else { vid.pause(); stopHero(); } }), { threshold: .15 }).observe(handEl);
   }
 })();
