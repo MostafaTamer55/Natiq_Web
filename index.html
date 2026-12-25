@@ -6,12 +6,23 @@
 <title>ناطق Natiq - من لغة الإشارة العربية إلى صوت</title>
 <meta name="description" content="ناطق: تطبيق رؤية حاسوبية يحوّل حروف لغة الإشارة العربية إلى نص ثم إلى صوت، بكاميرا عادية ومن غير قفازات.">
 <meta name="theme-color" content="#0B1110">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:site_name" content="ناطق Natiq">
+<meta property="og:url" content="https://mostafatamer55.github.io/Natiq_Web/">
+<meta property="og:title" content="ناطق Natiq - من لغة الإشارة العربية إلى صوت">
+<meta property="og:description" content="ناطق بيقرا حروف لغة الإشارة العربية من كاميرا عادية، ويكتب الجملة، ويقولها بصوت.">
+<meta property="og:image" content="https://mostafatamer55.github.io/Natiq_Web/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="شعار ناطق وجنبه إيد عليها نقط التتبع">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kufam:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/base.css?v=20261225e">
-<link rel="stylesheet" href="css/landing.css?v=20261225j">
+<link rel="stylesheet" href="css/landing.css?v=20261225n">
 <link rel="stylesheet" href="css/letters.css?v=20261225e">
 </head>
 <body>
@@ -50,8 +61,8 @@
     <a class="logo" href="#top"><img src="assets/wordmark.svg?v=20261225e" alt="ناطق"></a>
     <div class="links">
       <a href="#top">الرئيسية</a>
-      <a href="#signs">الإشارات</a>
       <a href="#how">إزاي بيشتغل</a>
+      <a href="#signs">الإشارات</a>
       <a href="#results">النتائج</a>
       <a href="#team">الفريق</a>
     </div>
@@ -136,8 +147,8 @@
         <h3>الحرف</h3><p>شبكة عصبية بتعرف الحرف من النقط، وتصويت على آخر كام فريم بيمنع الرعشة.</p><small>MLP (128, 64) · Random Forest</small></li>
       <li class="step" data-reveal style="--d:4"><div class="viz say4"><b class="no">4</b><div class="bubble">السلام عليكم</div>
           <div class="bars" aria-hidden="true"><i style="--h:8"></i><i style="--h:16"></i><i style="--h:26"></i><i style="--h:14"></i><i style="--h:34"></i><i style="--h:22"></i><i style="--h:40"></i><i style="--h:18"></i><i style="--h:30"></i><i style="--h:12"></i><i style="--h:24"></i><i style="--h:36"></i><i style="--h:16"></i><i style="--h:28"></i><i style="--h:10"></i><i style="--h:20"></i><i style="--h:8"></i></div>
-          <button type="button" class="hear" id="hear"><svg class="i"><use href="#i-spk"/></svg>اسمعها</button></div>
-        <h3>الصوت</h3><p>الحروف بتتجمع لجملة، ولما تعمل Done بالإيدين الجملة تتقال بصوت عربي.</p><small>Text-to-Speech</small></li>
+          <button type="button" class="hear" id="hear"><svg class="i"><use href="#i-spk"/></svg><span>اسمعها</span></button></div>
+        <h3>الصوت</h3><p>الحروف بتتجمع لجملة، ولما تعمل Done بالإيدين الجملة تتقال بصوت عربي.</p><small dir="ltr">Arabic TTS · Browser / VoiceTut</small></li>
     </ol>
   </div>
 </section>
@@ -218,7 +229,20 @@
         <li data-reveal style="--d:4"><span class="tag plan">تصميم</span><span><b>Huawei Cloud:</b> اللابتوب يبعت نقط الإيد لـ API على ECS، و ModelArts يرجّع الحرف، و OBS فيه الداتا والموديلات.</span></li>
       </ul>
     </div>
-    <figure id="archFig" data-reveal style="--d:2"><img src="assets/architecture.png" alt="معمارية ناطق على Huawei Cloud: اللابتوب، ECS، ModelArts، OBS"></figure>
+    <figure id="archFig" class="flow" data-reveal style="--d:2" aria-label="معمارية ناطق على Huawei Cloud (تصميم لسه متنشرش)">
+      <div class="node"><b>اللابتوب</b><span>الكاميرا و MediaPipe، وبعدين الجملة والصوت</span></div>
+      <div class="link"><span>↓ نقط الإيد</span><span>↑ الحرف</span></div>
+      <div class="cloud">
+        <p><b dir="ltr">Huawei Cloud</b><em>تصميم</em></p>
+        <div class="pair">
+          <div class="node"><b dir="ltr">ECS</b><span>API بيستقبل النقط</span></div>
+          <i aria-hidden="true">⇄</i>
+          <div class="node"><b dir="ltr">ModelArts</b><span>بيشغّل الموديل ويرجّع الحرف</span></div>
+        </div>
+        <div class="node"><b dir="ltr">OBS</b><span>الداتا وملفات الموديل. التدريب بيتم offline</span></div>
+        <small>لسه مش مبني: Database و Redis و Cloud Eye و LTS</small>
+      </div>
+    </figure>
   </div>
 </section>
 
@@ -257,6 +281,6 @@
 
 <script src="models/letter_poses.js?v=20261225e"></script>
 <script src="js/letter-viewer.js?v=20261225e"></script>
-<script src="js/landing.js?v=20261225m"></script>
+<script src="js/landing.js?v=20261225n"></script>
 </body>
 </html>

@@ -230,8 +230,19 @@ nav.scrolled .nav-cta{opacity:1;visibility:visible}
 .honest svg{color:var(--warn);margin-top:4px}
 
 /* arch */
-.arch figure{margin:0;padding:10px;border-radius:24px;background:#fff;box-shadow:var(--shadow);transform:perspective(1200px) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));transition:transform .5s var(--ease)}
-.arch figure img{border-radius:16px}
+.arch figure{margin:0;padding:18px;border-radius:24px;background:var(--card-solid);border:1px solid var(--line);box-shadow:var(--shadow);transform:perspective(1200px) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));transition:transform .5s var(--ease)}
+.flow{display:flex;flex-direction:column;gap:10px;text-align:center}
+.flow .node{padding:12px 14px;border-radius:14px;border:1px solid var(--line-2);background:rgba(var(--bg-rgb),.6)}
+.flow .node b{display:block;font:800 18px var(--f-display);color:var(--cream)}
+.flow .node span{display:block;font-size:13.5px;line-height:1.7;color:var(--ink-2)}
+.flow .link{display:flex;justify-content:center;gap:28px;font:700 14px var(--f-display);color:var(--teal)}
+.flow .link span+span{color:var(--orange)}
+.flow .cloud{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;border:1px dashed rgba(var(--b-rgb),.55);background:var(--orange-soft)}
+.flow .cloud p{margin:0;display:flex;justify-content:center;align-items:center;gap:10px;font:800 17px var(--f-display);color:var(--orange)}
+.flow .cloud em{font:700 12px/1.8 var(--f-display);font-style:normal;padding:0 10px;border-radius:999px;border:1px solid rgba(var(--b-rgb),.45)}
+.flow .pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:8px}
+.flow .pair i{align-self:center;font-style:normal;color:var(--teal)}
+.flow small{color:var(--ink-3);font-size:12.5px}
 .arch ul{padding:0;margin:24px 0 0;list-style:none;display:grid;gap:12px}
 .arch li{display:flex;gap:12px;color:var(--ink-2);font-size:15.5px}
 .arch li b{color:var(--ink)}
@@ -288,3 +299,6 @@ h2,h2[data-reveal].in,.hero h1,.hero p.tagline>span{transform:skewX(-9deg)}
 .more a{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font:700 15px var(--f-display);color:var(--teal);text-decoration:none}
 footer a.gh,footer .contact a{color:var(--ink-2)}
 @media (prefers-reduced-motion:reduce){.say4.on .bars i{animation:none}}
+
+/* العنوان المايل بياخد مساحة على الجنبين، وأقسام الموبايل متلزقش في الـ navbar */
+@media (max-width:860px){h2{padding-inline:.18em}section[id]{scroll-margin-top:16px}}
