@@ -87,3 +87,10 @@ body.fs .fs-bar{background:rgba(var(--card-rgb),.94)}
 .toggle input::after{background:var(--ink-3)}
 .toggle input:checked{background:var(--c-rust);border-color:var(--c-rust)}
 .toggle input:checked::after{background:var(--white)}
+
+/* برغندي: ألوان غامقة فوق الكريمي. عشان ترجع للكريمي اعمل revert للـ commit ده */
+:root{--c-slate:#FFF3E6;--c-rust:#F2CC8F;--c-teal:#E07A5F;--c-ruby:#81B29A;--c-amber:#F2CC8F;--c-mint:#FFE3B5;--c-wheat:#5A2634;--c-sand:#451A26;--c-ivory:#2A0F16;--c-slate-rgb:255,243,230;--c-rust-rgb:242,204,143;--c-teal-rgb:224,122,95;--c-ruby-rgb:129,178,154;--c-amber-rgb:242,204,143;--c-wheat-rgb:90,38,52;--c-ivory-rgb:42,15,22;--white:#36141D;--bg-rgb:42,15,22;--card-rgb:69,26,38;--line-rgb:255,243,230;--line:rgba(var(--line-rgb),.13);--line-2:rgba(var(--line-rgb),.25);--card-solid:#451A26;--card-2:#5A2634;--ink:#FFF3E6;--ink-2:#E8CFC0;--ink-3:#B59291;--cream:#FFF3E6;--good:#4ED19A;--good-rgb:78,209,154;--warn:#F5C04A;--bad:#FF6B6B;--shadow:0 22px 60px -24px rgba(0,0,0,.55);color-scheme:dark}
+footer{background:rgba(0,0,0,.35);color:var(--ink-2)}footer a,footer a.gh,footer .contact a,footer .container,footer span{color:var(--ink-2)}
+.skel path{stroke:var(--cream)}.skel circle{stroke:var(--cream)}
+.done-ring .lbl{color:var(--ink)}body.fs .stage{background:var(--c-ivory)}
+.glass{border-color:var(--line)}.viz{border-color:var(--line)}
