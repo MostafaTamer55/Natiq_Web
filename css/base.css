@@ -1,25 +1,31 @@
 /* ناطق - ألوان وخطوط وحركة مشتركة بين كل الصفحات. الألوان كلها من المتغيرات اللي تحت، غيّرها من هنا بس */
 :root{
-  /* ألوان ناطق: «من الإيد للصوت». ذهبي/كهرماني = الإيد والإشارة، مرجاني ← أحمر غروب = الصوت، على خلفية فحمي دافي مايل للأخضر */
-  --bg-rgb:11,17,16; --card-rgb:30,42,40; --line-rgb:214,200,166;
-  --bg:#0B1110; --bg-2:#101918; --card:rgba(var(--card-rgb),.55); --card-solid:#14201E; --card-2:#1B2A28; --line:rgba(var(--line-rgb),.14); --line-2:rgba(var(--line-rgb),.26);
-  --ink:#FBF6EC; --ink-2:#D2CABA; --ink-3:#978F7D;
-  /* الأساسي (اسمه teal من أيام الألوان القديمة): ذهبي كهرماني */
-  --a-rgb:245,176,65; --teal:#F5B041; --teal-2:#D2861A; --a-hi:#FFD27F; --a-hi2:#FFE7B8; --on-a:#2A1700;
-  --teal-soft:rgba(var(--a-rgb),.13); --teal-glow:rgba(var(--a-rgb),.45);
-  /* التاني (اسمه orange): مرجاني الصوت */
-  --b-rgb:255,122,89; --orange:#FF7A59; --b-2:#E0553A; --b-hi:#FFC6B4; --on-b:#3A1206;
-  --orange-soft:rgba(var(--b-rgb),.13); --orange-glow:rgba(var(--b-rgb),.45);
-  /* التالت (اسمه violet): أحمر غروب، آخر التدرج */
-  --c-rgb:226,78,78; --violet:#E24E4E; --violet-2:#B5342F;
-  --grad:linear-gradient(90deg,var(--teal),var(--orange) 55%,var(--violet));
-  --cream:#F6E7CF; --good-rgb:78,209,154; --good:#4ED19A; --warn:#F5C04A; --bad:#FF6B6B;
-  --f-display:"Kufam","IBM Plex Sans Arabic",system-ui,sans-serif;
-  --f-body:"IBM Plex Sans Arabic","Cairo",system-ui,sans-serif;
-  --r:20px; --r-sm:14px;
-  --ease:cubic-bezier(.2,.8,.2,1); --ease-spring:cubic-bezier(.34,1.56,.64,1);
-  --shadow:0 20px 60px -20px rgba(0,0,0,.6),0 2px 0 rgba(255,255,255,.03) inset;
-  color-scheme:dark;
+  /* ألوان ناطق الفاتحة: كريمي مع برتقالي محروق وتركواز. باقي المتغيرات كلها متاخدة منها */
+  --c-slate:#1F2933; --c-rust:#B45309; --c-teal:#0F766E; --c-ruby:#BE123C; --c-amber:#D97706;
+  --c-mint:#5EBFB5; --c-wheat:#F3D9B1; --c-sand:#F5E9D6; --c-ivory:#FBF7F0;
+  --c-slate-rgb:31,41,51; --c-rust-rgb:180,83,9; --c-teal-rgb:15,118,110; --c-ruby-rgb:190,18,60; --c-amber-rgb:217,119,6;
+  --c-wheat-rgb:243,217,177; --c-ivory-rgb:251,247,240; --white:#FFFFFF;
+
+  --bg-rgb:255,255,255; --card-rgb:255,255,255; --line-rgb:var(--c-ruby-rgb);
+  --bg:var(--c-ivory); --bg-2:var(--c-sand); --card:rgba(var(--card-rgb),.6); --card-solid:var(--white); --card-2:var(--c-ivory); --line:rgba(var(--line-rgb),.18); --line-2:rgba(var(--line-rgb),.34);
+  --ink:var(--c-slate); --ink-2:var(--c-rust); --ink-3:color-mix(in srgb,var(--c-rust) 80%,var(--white));
+  /* الأساسي (اسمه teal من أيام الألوان القديمة) */
+  --a-rgb:var(--c-rust-rgb); --teal:var(--c-rust); --teal-2:var(--c-teal); --a-hi:var(--c-teal); --a-hi2:var(--c-rust); --on-a:var(--white);
+  --teal-soft:rgba(var(--c-amber-rgb),.13); --teal-glow:rgba(var(--c-rust-rgb),.22);
+  /* التاني (اسمه orange) */
+  --b-rgb:var(--c-teal-rgb); --orange:var(--c-teal); --b-2:var(--c-rust); --b-hi:var(--c-slate); --on-b:var(--white);
+  --orange-soft:rgba(var(--c-ruby-rgb),.12); --orange-glow:rgba(var(--c-teal-rgb),.22);
+  /* التالت (اسمه violet): آخر التدرج */
+  --c-rgb:var(--c-amber-rgb); --violet:var(--c-ruby); --violet-2:var(--c-teal);
+  --grad:linear-gradient(90deg,var(--c-rust),var(--c-teal) 55%,var(--c-ruby));
+  --cream:var(--c-slate); --good-rgb:14,148,110; --good:#0E946E; --warn:#8A5A00; --bad:#B42318;
+  --f-serif:"Noto Naskh Arabic",Georgia,serif;
+  --f-display:"Baloo Bhaijaan 2",system-ui,sans-serif;
+  --f-body:"Baloo Bhaijaan 2","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --r:24px; --r-sm:16px;
+  --ease:cubic-bezier(.42,0,.58,1); --ease-spring:cubic-bezier(.42,0,.58,1);
+  --shadow:0 22px 60px -24px rgba(var(--c-rust-rgb),.10),0 4px 18px rgba(var(--c-ruby-rgb),.07);
+  color-scheme:light;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -41,8 +47,8 @@ svg.i{width:1.15em;height:1.15em;flex:none;stroke:currentColor;fill:none;stroke-
 .btn.primary:hover{box-shadow:0 16px 44px -12px var(--teal-glow)}
 .btn.primary::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--ease)}
 .btn.primary:hover::after{transform:translateX(120%)}
-.btn.accent{background:linear-gradient(135deg,#F8A67F,var(--orange));color:var(--on-b);box-shadow:0 10px 30px -12px var(--orange-glow)}
-.btn.ghost{background:rgba(255,255,255,.03);color:var(--ink);border-color:var(--line-2);backdrop-filter:blur(8px)}
+.btn.accent{background:linear-gradient(135deg,var(--c-amber),var(--orange));color:var(--on-b);box-shadow:0 10px 30px -12px var(--orange-glow)}
+.btn.ghost{background:rgba(var(--c-teal-rgb),0.051);color:var(--ink);border-color:var(--line-2);backdrop-filter:blur(8px)}
 .btn.ghost:hover{border-color:var(--teal);background:var(--teal-soft)}
 .btn.sm{padding:10px 16px;font-size:13.5px}
 .btn:active{transform:translate(var(--mx),var(--my)) scale(.97)}
@@ -69,7 +75,7 @@ kbd{font:600 12px ui-monospace,monospace;background:var(--card-2);border:1px sol
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 /* ---------- glass card with spotlight ---------- */
-.glass{position:relative;background:linear-gradient(180deg,rgba(var(--card-rgb),.62),rgba(14,26,52,.55));border:1px solid var(--line);border-radius:var(--r);
+.glass{position:relative;background:linear-gradient(180deg,rgba(var(--card-rgb),.62),rgba(var(--card-rgb),0.55));border:1px solid var(--line);border-radius:var(--r);
   backdrop-filter:blur(14px) saturate(130%);box-shadow:var(--shadow)}
 .spot{--x:50%;--y:50%}
 .spot::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;

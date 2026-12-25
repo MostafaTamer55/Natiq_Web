@@ -363,14 +363,14 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (!$('optLandmarks').checked) return;
     const W = canvas.width, H = canvas.height;
-    ctx.lineWidth = Math.max(2, W / 400); ctx.strokeStyle = 'rgba(242,238,230,.85)';
+    ctx.lineWidth = Math.max(2, W / 400); ctx.strokeStyle = 'rgba(251,247,240,.9)';
     for (const pts of hands) {
       ctx.beginPath();
       for (const [a, b] of CONNECTIONS) { ctx.moveTo(pts[a][0] * W, pts[a][1] * H); ctx.lineTo(pts[b][0] * W, pts[b][1] * H); }
       ctx.stroke();
       for (let i = 0; i < pts.length; i++) {
         ctx.beginPath(); ctx.arc(pts[i][0] * W, pts[i][1] * H, i === 0 ? W / 160 : W / 240, 0, 7);
-        ctx.fillStyle = i % 4 === 0 && i ? '#FF7A59' : '#F5B041'; ctx.fill();
+        ctx.fillStyle = i % 4 === 0 && i ? '#D97706' : '#F3D9B1'; ctx.fill();
       }
     }
   }
@@ -390,9 +390,9 @@
     ctx.save();
     ctx.translate(x, y); ctx.scale(-1, 1);               // الكانفاس معكوس زي المراية، فنعكس الحرف تاني
     ctx.beginPath(); ctx.arc(0, 0, r, 0, 2 * Math.PI);
-    ctx.fillStyle = 'rgba(11,17,16,.82)'; ctx.fill();
-    ctx.lineWidth = 3 / s; ctx.strokeStyle = sure ? '#F5B041' : 'rgba(245,176,65,.45)'; ctx.stroke();
-    ctx.fillStyle = sure ? '#FBF6EC' : 'rgba(251,246,236,.65)';
+    ctx.fillStyle = 'rgba(31,41,51,.82)'; ctx.fill();
+    ctx.lineWidth = 3 / s; ctx.strokeStyle = sure ? '#5EBFB5' : 'rgba(94,191,181,.45)'; ctx.stroke();
+    ctx.fillStyle = sure ? '#FBF7F0' : 'rgba(251,247,240,.65)';
     ctx.font = `800 ${r * (text.length > 1 ? 1.1 : 1.35)}px Kufam, Cairo, "IBM Plex Sans Arabic", sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.direction = 'rtl';
     const t = ctx.measureText(text);                     // توسيط الحرف على شكله الفعلي

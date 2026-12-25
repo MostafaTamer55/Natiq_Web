@@ -7,10 +7,10 @@
 <link rel="icon" href="assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kufam:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/base.css?v=20261225e">
-<link rel="stylesheet" href="css/letters.css?v=20261225e">
-<link rel="stylesheet" href="css/reply.css?v=20261225e">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@600;700&family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/base.css?v=20261225q">
+<link rel="stylesheet" href="css/letters.css?v=20261225q">
+<link rel="stylesheet" href="css/reply.css?v=20261225q">
 <style>
 body{min-height:100vh}
 .wrap{max-width:1380px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 40px}
@@ -70,7 +70,7 @@ header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18p
 .letter-card .ch.pop{animation:pop .5s var(--ease-spring)}
 @keyframes pop{0%{transform:scale(.5);opacity:.2}100%{transform:none;opacity:1}}
 .letter-card .nm{font:600 12px var(--f-body);color:var(--ink-3)}
-.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:7px}
+.bar{height:6px;border-radius:6px;background:rgba(var(--c-teal-rgb),0.136);overflow:hidden;margin-top:7px}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--a-hi));transition:width .15s linear}
 .bar.low i{background:var(--ink-3)}
 .done-ring{position:absolute;inset-inline-end:14px;bottom:14px;width:96px;height:96px;pointer-events:none;opacity:0;transform:scale(.8);transition:opacity .25s,transform .35s var(--ease-spring);z-index:2}
@@ -111,7 +111,7 @@ header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18p
 .talking .wave i{opacity:1}
 .hist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:160px;overflow:auto}
 .hist li{display:flex;align-items:center;gap:8px;color:var(--ink-2);font-size:14.5px;animation:enter .5s var(--ease) both}
-.hist button{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink-2);border-radius:999px;width:28px;height:28px;display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s}
+.hist button{border:1px solid var(--line);background:rgba(var(--c-teal-rgb),0.051);color:var(--ink-2);border-radius:999px;width:28px;height:28px;display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s}
 .hist button:hover{background:var(--teal-soft);color:var(--teal)}
 .voice{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
 .voice-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -126,7 +126,7 @@ select:focus,input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
 
 /* ---------- toast ---------- */
 .toast{position:fixed;bottom:24px;left:50%;z-index:60;display:flex;align-items:center;gap:12px;padding:12px 18px 12px 14px;border-radius:999px;
-  background:rgba(var(--bg-rgb),.92);border:1px solid rgba(var(--a-rgb),.45);backdrop-filter:blur(14px);box-shadow:0 20px 50px -18px rgba(0,0,0,.8);
+  background:rgba(var(--bg-rgb),.92);border:1px solid rgba(var(--a-rgb),.45);backdrop-filter:blur(14px);box-shadow:0 20px 50px -18px rgba(var(--c-rust-rgb),0.112);
   font:700 15px var(--f-display);transform:translate(-50%,140%);opacity:0;transition:transform .6s var(--ease-spring),opacity .4s}
 .toast.on{transform:translate(-50%,0);opacity:1}
 .toast .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:var(--on-a)}
@@ -143,7 +143,7 @@ select:focus,input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 
 .g.done .ic{background:var(--orange);color:var(--on-b)}
 .letters{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .letters-h{margin:16px 0 0;font-size:13.5px;color:var(--ink-3)}
-.letters button{min-width:40px;text-align:center;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line);cursor:pointer;
+.letters button{min-width:40px;text-align:center;padding:5px 8px;border-radius:10px;background:rgba(var(--c-teal-rgb),0.051);border:1px solid var(--line);cursor:pointer;
   font:800 17px var(--f-display);color:var(--ink-2);transition:background .2s,color .2s,transform .35s var(--ease-spring),box-shadow .3s,border-color .2s}
 .letters button:hover{border-color:rgba(var(--a-rgb),.6);color:var(--ink);transform:translateY(-2px)}
 .letters button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
@@ -180,6 +180,7 @@ body.fs .letter-card,body.fs .done-ring{bottom:calc(var(--fsbar,90px) + 14px)}
 body.fs .toast{bottom:auto;top:64px;transform:translate(-50%,-12px)}
 body.fs .toast.on{transform:translate(-50%,0)}
 </style>
+<link rel="stylesheet" href="css/theme.css?v=20261225q">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -210,7 +211,7 @@ body.fs .toast.on{transform:translate(-50%,0)}
 <div class="wrap">
   <header class="glass enter">
     <a class="brand" href="index.html" title="الصفحة الرئيسية">
-      <img src="assets/wordmark.svg?v=20261225e" alt="ناطق">
+      <img src="assets/wordmark.svg?v=20261225q" alt="ناطق">
       <div><span>من الإشارة للصوت، ومن الكلام للإشارة</span></div>
     </a>
   </header>
@@ -243,7 +244,7 @@ body.fs .toast.on{transform:translate(-50%,0)}
           <div class="bar" id="confBar"><i></i></div>
         </div>
         <div class="done-ring" id="doneRing">
-          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="rgba(10,19,40,.8)" stroke="#24385F" stroke-width="8"/>
+          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="rgba(31,41,51,.82)" stroke="#B45309" stroke-width="8"/>
             <circle id="doneArc" cx="50" cy="50" r="42" fill="none" stroke="var(--orange)" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264"/></svg>
           <div class="lbl">Done</div>
         </div>
@@ -390,10 +391,10 @@ body.fs .toast.on{transform:translate(-50%,0)}
 <script src="js/natiq-core.js?v=20261225e"></script>
 <script src="js/natiq-words.js?v=20261225e"></script>
 <script src="models/letter_poses.js?v=20261225e"></script>
-<script src="js/letter-viewer.js?v=20261225e"></script>
+<script src="js/letter-viewer.js?v=20261225q"></script>
 <script src="js/natiq-spell.js?v=20261225e"></script>
 <script src="js/reply.js?v=20261225e"></script>
 <script src="js/vision-worker.js?v=20261225e"></script>
-<script src="js/app.js?v=20261225o"></script>
+<script src="js/app.js?v=20261225q"></script>
 </body>
 </html>

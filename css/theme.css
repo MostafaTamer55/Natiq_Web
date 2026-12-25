@@ -1,0 +1,89 @@
+/* ناطق - طبقة التصميم الفاتح: بتتحمّل آخر حاجة. الألوان من متغيرات base.css */
+body{background:linear-gradient(180deg,var(--white),var(--c-ivory) 40%,var(--white)) fixed,var(--c-ivory);color:var(--ink)}
+.grain{display:none}
+.aurora{opacity:.55}
+.aurora i{mix-blend-mode:normal;background:radial-gradient(circle,rgba(var(--c-wheat-rgb),.5),transparent 65%)!important}
+
+/* العناوين الكبيرة serif هادي من غير ميل */
+h1,h2,h2[data-reveal].in,.hero h1,.final h2,.start h3,#viewSpeak .panel h1{font-family:var(--f-serif);font-weight:700;letter-spacing:0}
+h2,h2[data-reveal].in,.hero h1,.hero p.tagline>span{transform:none}
+h2{line-height:1.5}
+.hero h1{line-height:1.5;color:var(--ink)}
+.hero p.tagline{font-family:var(--f-serif);font-weight:600}
+
+/* زجاج، زوايا ناعمة، وانتقالات 0.4s */
+.glass{background:linear-gradient(160deg,rgba(var(--card-rgb),.82),rgba(var(--c-ivory-rgb),.5));border-color:rgba(var(--c-wheat-rgb),.75)}
+a,button,.glass,.tab,input,select,textarea{transition-duration:.4s;transition-timing-function:ease-in-out}
+.glass.feat:hover,.glass.place:hover,.glass.member:hover,.more .glass:hover,.g:hover{transform:translateY(-6px);box-shadow:0 30px 60px -28px rgba(var(--c-rust-rgb),.10),0 8px 24px rgba(var(--c-ruby-rgb),.10)}
+.btn{border-radius:16px}
+.btn:focus-visible{outline-color:var(--c-amber)}
+.btn.primary{background:var(--c-rust);color:var(--white)}
+.btn.primary:hover{background:var(--c-teal)}
+.btn.accent{background:var(--c-teal);color:var(--white)}
+.btn.accent:hover{background:var(--c-rust)}
+.btn.ghost{background:rgba(var(--card-rgb),.7);color:var(--c-teal);border-color:rgba(var(--c-ruby-rgb),.4)}
+.btn.ghost:hover{background:var(--c-sand);color:var(--c-rust)}
+a{color:var(--c-teal)}
+a.btn.primary,a.btn.accent{color:var(--white)}
+.chip{background:rgba(var(--card-rgb),.88)}
+.toast{background:rgba(var(--card-rgb),.94)}
+
+/* شريط التنقل */
+nav.scrolled .bar{background:rgba(var(--card-rgb),.82);box-shadow:var(--shadow)}
+nav .links a{font-size:17px;font-weight:700}
+nav .links a::after{background:var(--c-ruby)}
+nav .links a.active{color:var(--c-rust)}
+
+/* الهيرو */
+.hero{background:radial-gradient(60% 75% at 76% 58%,rgba(var(--c-wheat-rgb),.45),transparent 70%),linear-gradient(115deg,var(--white),var(--c-ivory) 55%,var(--c-sand));border-bottom:0}
+.kick{color:var(--c-teal)}.kick::before{background:var(--c-amber)}
+.hero p.sub{color:var(--ink-2)}
+.stage .hand-vid::before{inset:8%;background:radial-gradient(circle,var(--c-sand) 0 52%,rgba(var(--c-wheat-rgb),.45) 62%,transparent 71%);animation:none;opacity:1}
+.stage .hand-vid video{filter:drop-shadow(0 26px 30px rgba(var(--c-rust-rgb),.18))}
+.stage .hand-vid.flat video{filter:none}
+.stage .ring{border-color:rgba(var(--c-ruby-rgb),.4)}
+.stage .pred,.stage .sentence,.stage .done,.stage .snd{background:rgba(var(--card-rgb),.82)}
+.stage .done.on{background:var(--c-teal);color:var(--white)}
+.tabs{border-radius:24px 24px 0 0;overflow:hidden}
+.tab{background:rgba(var(--card-rgb),.45);border-color:var(--line)}
+.tab.on,.tab:hover,.tab:focus-visible{background:var(--white)}
+.tab.on .n,.tab.on .n::after{color:var(--c-rust)}.tab.on .n::after{background:var(--c-ruby)}
+.rail{background:rgba(var(--card-rgb),.4);border-color:var(--line)}
+
+/* مساحات أوسع، وشرايط رملية بفواصل موج */
+section{padding:136px 0}
+@media (max-width:860px){section{padding:88px 0}}
+#how,#features,#team{background:linear-gradient(180deg,var(--c-sand),rgba(var(--c-ivory-rgb),.9))}
+#how::before,#features::before,#team::before{content:"";position:absolute;inset-inline:0;bottom:100%;height:42px;background:var(--c-sand);pointer-events:none;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 42' preserveAspectRatio='none'%3E%3Cpath d='M0 22C180 0 360 0 540 18s360 24 540 8 270-22 360-8v24H0z'/%3E%3C/svg%3E") 0 0/100% 100%;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 42' preserveAspectRatio='none'%3E%3Cpath d='M0 22C180 0 360 0 540 18s360 24 540 8 270-22 360-8v24H0z'/%3E%3C/svg%3E") 0 0/100% 100%}
+.viz{background:linear-gradient(170deg,var(--white),var(--c-wheat));border-color:rgba(var(--c-wheat-rgb),.8);box-shadow:var(--shadow)}
+.skel path{stroke:var(--white)}.skel circle{fill:var(--c-rust);stroke:var(--white)}.skel circle.tip{fill:var(--c-amber)}
+.viz .guess{background:rgba(var(--card-rgb),.94);border-color:var(--c-ruby)}
+.bubble{background:rgba(var(--card-rgb),.9)}
+.step small{background:rgba(var(--card-rgb),.7)}
+.alpha button{background:var(--white)}
+.alpha button:hover{background:var(--c-sand)}
+.alpha button.on{background:var(--c-rust);color:var(--white)}
+.final .box::before{opacity:.8}
+
+/* الفوتر الغامق */
+footer{background:var(--c-slate);color:var(--c-ivory);border-top:0}
+footer a,footer a.gh,footer .contact a{color:var(--white)}
+footer .container,footer span{color:var(--c-ivory)}
+
+/* صفحة الكاميرا: اللي فوق الفيديو نفسه غامق عشان يبان */
+body>.wrap>footer{background:none;color:var(--ink-3)}
+.letter-card,.done-ring .lbl{color:var(--ink)}
+.letter-card{background:rgba(var(--card-rgb),.9)}
+.live .letter-card,.live .hud .chip{background:rgba(var(--card-rgb),.92)}
+.done-ring .lbl{color:var(--white)}
+.modes{background:rgba(var(--card-rgb),.8)}
+.modes button[aria-pressed=true]{background:var(--c-rust);color:var(--white)}
+body.fs .stage{background:var(--c-slate)}
+body.fs .fs-bar{background:rgba(var(--card-rgb),.94)}
+@media (prefers-reduced-motion:reduce){.glass:hover{transform:none!important}}
+
+.toggle input::after{background:var(--ink-3)}
+.toggle input:checked{background:var(--c-rust);border-color:var(--c-rust)}
+.toggle input:checked::after{background:var(--white)}
