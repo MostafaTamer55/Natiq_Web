@@ -33,9 +33,9 @@ assert.strictEqual(e.text, 'اا ', 'space after 1.5s no hand');
 // 5) ب بثقة عالية
 e.sign = mlpFor('Beh', 0.9); run(0.4, () => [hand()]);
 assert.strictEqual(e.text, 'اا ب');
-// 6) هزة -> مسح
+// 6) هزة -> مابتمسحش ومابتكتبش حرف (المسح بإشارة delete بس)
 let k = 0; run(0.5, () => [hand(0.3 + ((k++ % 2) ? 0.4 : 0))]);
-assert.ok(e.text.length < 'اا ب'.length, 'shake deletes, got ' + JSON.stringify(e.text));
+assert.ok(e.text.startsWith('اا ب') && e.text.length <= 'اا ب'.length + 1, 'shake must not delete, got ' + JSON.stringify(e.text));
 const afterShake = e.text;
 // 7) Done بثقة 0.7 (أقل من 0.8) ثانيتين -> مفيش كلام
 run(0.6, () => []); e.ctrl = rfFor('Done', 0.7);
@@ -68,9 +68,10 @@ const dt60 = 1 / 60; let dels = 0;
 for (let i = 0; i < 180; i++) { t += dt60; if (e.step({ hands: [hand(0.3), hand(0.7)], w: 1280, h: 720, now: t }).deleted) dels++; }
 assert.ok(dels >= 3 && dels <= 4, 'delete held 3s at 60fps should delete 3-4 letters, got ' + dels);
 assert.strictEqual(e.text.length, before - dels);
-// 12) هز الإيد 3 ثواني على 60 fps: مسحة كل ثانية بالكتير
+// 12) هز الإيد 3 ثواني على 60 fps: مفيش أي مسح
 e.ctrl = rfFor('none', 0.9); run(1, () => []);
 e.text = 'ابتثجحخدذر'; let sh = 0, kk = 0;
 for (let i = 0; i < 180; i++) { t += dt60; if (e.step({ hands: [hand(0.3 + ((kk++ % 6) < 3 ? 0.4 : 0))], w: 1280, h: 720, now: t }).deleted) sh++; }
-assert.ok(sh >= 1 && sh <= 3, 'shake 3s should delete 1-3 letters, got ' + sh);
+assert.strictEqual(sh, 0, 'shake must never delete');
+assert.ok(e.text.startsWith('ابتثجحخدذر'), 'text kept after shake, got ' + e.text);
 console.log('ENGINE TESTS OK (12 scenarios)');
