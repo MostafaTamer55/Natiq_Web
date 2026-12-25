@@ -19,14 +19,14 @@
 #viewSpeak .listen small{color:var(--ink-2);font-size:14px}
 #viewSpeak #heard{min-height:1.6em;font:800 clamp(24px,4vw,42px)/1.6 var(--f-display);color:var(--teal);overflow-wrap:anywhere}
 #viewSpeak .quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-#viewSpeak .quick button{border:1px solid var(--line-2);background:rgba(255,255,255,.03);color:var(--ink);border-radius:999px;padding:10px 15px;font:600 14.5px/1.2 var(--f-body);cursor:pointer;transition:background .2s,border-color .2s}
+#viewSpeak .quick button{border:1px solid var(--line-2);background:rgba(var(--ocean-blue-rgb),0.051);color:var(--ink);border-radius:999px;padding:10px 15px;font:600 14.5px/1.2 var(--f-body);cursor:pointer;transition:background .2s,border-color .2s}
 #viewSpeak .quick button:hover{border-color:var(--teal);background:var(--teal-soft)}
 #viewSpeak .panel .label{margin:18px 0 0;font-size:13.5px;color:var(--ink-3)}
 #viewSpeak button:focus-visible,#viewSpeak a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 
 #viewSpeak .stage{position:relative;aspect-ratio:auto;height:clamp(300px,54vh,560px);border-radius:18px;border:1px solid var(--line);overflow:hidden;background:radial-gradient(60% 60% at 50% 55%,var(--card-2),var(--bg-2) 75%)}
 #viewSpeak .hand{position:absolute;inset:14px 14px 0;transition:none}
-#viewSpeak .hand img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;opacity:0;filter:drop-shadow(0 18px 22px rgba(0,0,0,.5));
+#viewSpeak .hand img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;opacity:0;filter:drop-shadow(0 18px 22px rgba(var(--deep-navy-rgb),0.070));
   transform:translateY(9%) scale(calc(var(--s,1)*.94));transform-origin:50% 100%;transition:opacity .16s linear,transform .2s ease-in}
 #viewSpeak .hand img.flip{scale:-1 1}
 #viewSpeak .hand img.on{opacity:1;transform:scale(var(--s,1));transition:opacity .16s linear .08s,transform .42s var(--ease) .08s}
