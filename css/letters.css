@@ -4,12 +4,12 @@ html.lv-lock{overflow:hidden}
 .lv-back{position:absolute;inset:0;background:rgba(var(--bg-rgb),.66);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);opacity:0;transition:opacity .32s var(--ease)}
 .lv-card{position:relative;width:min(980px,100%);max-height:calc(100vh - 40px);overflow:auto;display:grid;grid-template-columns:1.15fr 1fr;gap:0;
   border-radius:28px;border:1px solid var(--line-2);background:linear-gradient(160deg,rgba(var(--card-rgb),.92),rgba(var(--bg-rgb),.95));
-  box-shadow:0 40px 120px -30px rgba(var(--deep-navy-rgb),0.112),0 0 0 1px rgba(var(--ocean-blue-rgb),0.051) inset;
+  box-shadow:0 40px 120px -30px rgba(var(--c-rust-rgb),0.112),0 0 0 1px rgba(var(--c-teal-rgb),0.051) inset;
   opacity:0;transform:translateY(24px) scale(.96);transition:opacity .38s var(--ease),transform .5s var(--ease-spring)}
 .lv.in .lv-back{opacity:1}
 .lv.in .lv-card{opacity:1;transform:none}
 .lv-x{position:absolute;top:14px;left:14px;z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:rgba(var(--bg-rgb),.85);color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .3s var(--ease-spring)}
-.lv-x:hover{background:rgba(var(--ocean-blue-rgb),0.140);transform:rotate(90deg)}
+.lv-x:hover{background:rgba(var(--c-teal-rgb),0.140);transform:rotate(90deg)}
 .lv svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .lv button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 
@@ -31,17 +31,17 @@ html.lv-lock{overflow:hidden}
 .lv-sub{margin:2px 0 0;color:var(--ink-3);font-size:14px}
 
 .lv-actions{display:flex;flex-wrap:wrap;gap:8px}
-.lv-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;border:1px solid var(--line-2);background:rgba(var(--ocean-blue-rgb),0.051);color:var(--ink);font:700 13.5px/1 var(--f-display);cursor:pointer;transition:background .2s,border-color .2s,transform .3s var(--ease-spring)}
+.lv-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;border:1px solid var(--line-2);background:rgba(var(--c-teal-rgb),0.051);color:var(--ink);font:700 13.5px/1 var(--f-display);cursor:pointer;transition:background .2s,border-color .2s,transform .3s var(--ease-spring)}
 .lv-btn svg{width:17px;height:17px}
 .lv-btn:hover{border-color:var(--teal);background:var(--teal-soft);transform:translateY(-2px)}
 .lv-btn.on{background:var(--orange-soft);border-color:var(--orange);color:var(--b-hi)}
 
 .lv-nav{display:flex;align-items:center;gap:8px}
-.lv-arrow{width:38px;height:38px;flex:none;border-radius:12px;border:1px solid var(--line-2);background:rgba(var(--ocean-blue-rgb),0.051);color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.lv-arrow{width:38px;height:38px;flex:none;border-radius:12px;border:1px solid var(--line-2);background:rgba(var(--c-teal-rgb),0.051);color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:background .2s,border-color .2s}
 .lv-arrow:hover{border-color:var(--teal);background:var(--teal-soft)}
 .lv-strip{flex:1;display:flex;gap:6px;overflow-x:auto;padding:6px 2px;scrollbar-width:none;scroll-snap-type:x proximity;mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
 .lv-strip::-webkit-scrollbar{display:none}
-.lv-strip button{flex:none;min-width:40px;height:40px;padding:0 8px;border-radius:12px;border:1px solid var(--line);background:rgba(var(--ocean-blue-rgb),0.051);color:var(--cream);font:800 17px/1 var(--f-display);cursor:pointer;scroll-snap-align:center;transition:background .2s,border-color .2s,transform .3s var(--ease-spring),color .2s}
+.lv-strip button{flex:none;min-width:40px;height:40px;padding:0 8px;border-radius:12px;border:1px solid var(--line);background:rgba(var(--c-teal-rgb),0.051);color:var(--cream);font:800 17px/1 var(--f-display);cursor:pointer;scroll-snap-align:center;transition:background .2s,border-color .2s,transform .3s var(--ease-spring),color .2s}
 .lv-strip button:hover{transform:translateY(-2px);border-color:rgba(var(--a-rgb),.6)}
 .lv-strip button.on{background:var(--teal);color:var(--on-a);border-color:var(--teal);transform:translateY(-2px) scale(1.06)}
 .lv-note{margin:auto 0 0;font-size:12.5px;line-height:1.7;color:var(--ink-3);border-top:1px solid var(--line);padding-top:14px}
@@ -53,7 +53,7 @@ html.lv-lock{overflow:hidden}
 .lv-photo::before{content:"";position:absolute;inset:0;margin:auto;width:min(78%,var(--sz,300px));aspect-ratio:1;border-radius:50%;
   background:radial-gradient(circle,rgba(var(--a-rgb),.20) 0%,rgba(var(--a-rgb),.06) 45%,transparent 70%)}
 .lv-photo img{position:relative;width:var(--sz,300px);height:var(--sz,300px);object-fit:contain;
-  filter:drop-shadow(0 22px 26px rgba(var(--deep-navy-rgb),0.077));transition:transform .45s var(--ease)}
+  filter:drop-shadow(0 22px 26px rgba(var(--c-rust-rgb),0.077));transition:transform .45s var(--ease)}
 .lv-photo.mirror img{transform:scaleX(-1)}
 .lv-photo.in img{animation:lvImg .6s var(--ease-spring) both}
 .lv-photo.mirror.in img{animation-name:lvImgM}

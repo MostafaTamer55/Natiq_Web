@@ -1,30 +1,30 @@
 /* ناطق - ألوان وخطوط وحركة مشتركة بين كل الصفحات. الألوان كلها من المتغيرات اللي تحت، غيّرها من هنا بس */
 :root{
-  /* Ocean Blue Serenity: الألوان التسعة. باقي المتغيرات كلها متاخدة منها */
-  --midnight-abyss:#03045E; --deep-navy:#023E8A; --ocean-blue:#0077B6; --cerulean-wave:#0096C7; --cyan-tide:#00B4D8;
-  --aqua-breeze:#48CAE4; --sky-mist:#90E0EF; --pale-surf:#ADE8F4; --seafoam-ice:#CAF0F8;
-  --midnight-abyss-rgb:3,4,94; --deep-navy-rgb:2,62,138; --ocean-blue-rgb:0,119,182; --cerulean-wave-rgb:0,150,199; --cyan-tide-rgb:0,180,216;
-  --sky-mist-rgb:144,224,239; --seafoam-ice-rgb:202,240,248; --white:#FFFFFF;
+  /* ألوان ناطق الفاتحة: كريمي مع برتقالي محروق وتركواز. باقي المتغيرات كلها متاخدة منها */
+  --c-slate:#1F2933; --c-rust:#B45309; --c-teal:#0F766E; --c-ruby:#BE123C; --c-amber:#D97706;
+  --c-mint:#5EBFB5; --c-wheat:#F3D9B1; --c-sand:#F5E9D6; --c-ivory:#FBF7F0;
+  --c-slate-rgb:31,41,51; --c-rust-rgb:180,83,9; --c-teal-rgb:15,118,110; --c-ruby-rgb:190,18,60; --c-amber-rgb:217,119,6;
+  --c-wheat-rgb:243,217,177; --c-ivory-rgb:251,247,240; --white:#FFFFFF;
 
-  --bg-rgb:255,255,255; --card-rgb:255,255,255; --line-rgb:var(--cerulean-wave-rgb);
-  --bg:var(--seafoam-ice); --bg-2:var(--pale-surf); --card:rgba(var(--card-rgb),.6); --card-solid:var(--white); --card-2:var(--seafoam-ice); --line:rgba(var(--line-rgb),.18); --line-2:rgba(var(--line-rgb),.34);
-  --ink:var(--midnight-abyss); --ink-2:var(--deep-navy); --ink-3:color-mix(in srgb,var(--deep-navy) 80%,var(--white));
+  --bg-rgb:255,255,255; --card-rgb:255,255,255; --line-rgb:var(--c-ruby-rgb);
+  --bg:var(--c-ivory); --bg-2:var(--c-sand); --card:rgba(var(--card-rgb),.6); --card-solid:var(--white); --card-2:var(--c-ivory); --line:rgba(var(--line-rgb),.18); --line-2:rgba(var(--line-rgb),.34);
+  --ink:var(--c-slate); --ink-2:var(--c-rust); --ink-3:color-mix(in srgb,var(--c-rust) 80%,var(--white));
   /* الأساسي (اسمه teal من أيام الألوان القديمة) */
-  --a-rgb:var(--deep-navy-rgb); --teal:var(--deep-navy); --teal-2:var(--ocean-blue); --a-hi:var(--ocean-blue); --a-hi2:var(--deep-navy); --on-a:var(--white);
-  --teal-soft:rgba(var(--cyan-tide-rgb),.13); --teal-glow:rgba(var(--deep-navy-rgb),.22);
+  --a-rgb:var(--c-rust-rgb); --teal:var(--c-rust); --teal-2:var(--c-teal); --a-hi:var(--c-teal); --a-hi2:var(--c-rust); --on-a:var(--white);
+  --teal-soft:rgba(var(--c-amber-rgb),.13); --teal-glow:rgba(var(--c-rust-rgb),.22);
   /* التاني (اسمه orange) */
-  --b-rgb:var(--ocean-blue-rgb); --orange:var(--ocean-blue); --b-2:var(--deep-navy); --b-hi:var(--midnight-abyss); --on-b:var(--white);
-  --orange-soft:rgba(var(--cerulean-wave-rgb),.12); --orange-glow:rgba(var(--ocean-blue-rgb),.22);
+  --b-rgb:var(--c-teal-rgb); --orange:var(--c-teal); --b-2:var(--c-rust); --b-hi:var(--c-slate); --on-b:var(--white);
+  --orange-soft:rgba(var(--c-ruby-rgb),.12); --orange-glow:rgba(var(--c-teal-rgb),.22);
   /* التالت (اسمه violet): آخر التدرج */
-  --c-rgb:var(--cyan-tide-rgb); --violet:var(--cerulean-wave); --violet-2:var(--ocean-blue);
-  --grad:linear-gradient(90deg,var(--deep-navy),var(--ocean-blue) 55%,var(--cerulean-wave));
-  --cream:var(--midnight-abyss); --good-rgb:14,148,110; --good:#0E946E; --warn:#8A5A00; --bad:#B42318;
+  --c-rgb:var(--c-amber-rgb); --violet:var(--c-ruby); --violet-2:var(--c-teal);
+  --grad:linear-gradient(90deg,var(--c-rust),var(--c-teal) 55%,var(--c-ruby));
+  --cream:var(--c-slate); --good-rgb:14,148,110; --good:#0E946E; --warn:#8A5A00; --bad:#B42318;
   --f-serif:"Noto Naskh Arabic",Georgia,serif;
   --f-display:"Baloo Bhaijaan 2",system-ui,sans-serif;
   --f-body:"Baloo Bhaijaan 2","IBM Plex Sans Arabic",system-ui,sans-serif;
   --r:24px; --r-sm:16px;
   --ease:cubic-bezier(.42,0,.58,1); --ease-spring:cubic-bezier(.42,0,.58,1);
-  --shadow:0 22px 60px -24px rgba(var(--deep-navy-rgb),.10),0 4px 18px rgba(var(--cerulean-wave-rgb),.07);
+  --shadow:0 22px 60px -24px rgba(var(--c-rust-rgb),.10),0 4px 18px rgba(var(--c-ruby-rgb),.07);
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -47,8 +47,8 @@ svg.i{width:1.15em;height:1.15em;flex:none;stroke:currentColor;fill:none;stroke-
 .btn.primary:hover{box-shadow:0 16px 44px -12px var(--teal-glow)}
 .btn.primary::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--ease)}
 .btn.primary:hover::after{transform:translateX(120%)}
-.btn.accent{background:linear-gradient(135deg,var(--cyan-tide),var(--orange));color:var(--on-b);box-shadow:0 10px 30px -12px var(--orange-glow)}
-.btn.ghost{background:rgba(var(--ocean-blue-rgb),0.051);color:var(--ink);border-color:var(--line-2);backdrop-filter:blur(8px)}
+.btn.accent{background:linear-gradient(135deg,var(--c-amber),var(--orange));color:var(--on-b);box-shadow:0 10px 30px -12px var(--orange-glow)}
+.btn.ghost{background:rgba(var(--c-teal-rgb),0.051);color:var(--ink);border-color:var(--line-2);backdrop-filter:blur(8px)}
 .btn.ghost:hover{border-color:var(--teal);background:var(--teal-soft)}
 .btn.sm{padding:10px 16px;font-size:13.5px}
 .btn:active{transform:translate(var(--mx),var(--my)) scale(.97)}
