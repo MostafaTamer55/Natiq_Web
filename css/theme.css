@@ -4,7 +4,7 @@ body{background:linear-gradient(180deg,var(--white),var(--c-ivory) 40%,var(--whi
 .aurora{opacity:.55}
 .aurora i{mix-blend-mode:normal;background:radial-gradient(circle,rgba(var(--c-wheat-rgb),.5),transparent 65%)!important}
 
-/* العناوين الكبيرة Cairo تقيل من غير ميل */
+/* العناوين الكبيرة Tajawal تقيل من غير ميل */
 h1,h2,h2[data-reveal].in,.hero h1,.final h2,.start h3,#viewSpeak .panel h1{font-family:var(--f-serif);font-weight:800;letter-spacing:0}
 h2,h2[data-reveal].in,.hero h1,.hero p.tagline>span{transform:none}
 h2{line-height:1.5}
@@ -183,3 +183,5 @@ html:not([data-theme=dark]) .stage .demo-tag{background:rgba(255,255,255,.8)}
 .stage .sentence .txt .tx.bump{animation:none}
 html[data-theme=dark] .stage :is(.pred,.sentence,.done:not(.on),.snd){background:rgba(74,20,38,.94)}
 h1,h2{text-wrap:balance}
+/* التدريج بيتقص على حدود السطر، فنوسّعه عشان الهمزة والنقط ماتتقصش */
+.hl,.hero h1 .grad{padding-block:.35em}

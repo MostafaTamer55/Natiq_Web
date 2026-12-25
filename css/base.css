@@ -19,9 +19,9 @@
   --c-rgb:var(--c-amber-rgb); --violet:var(--c-ruby); --violet-2:var(--c-teal);
   --grad:linear-gradient(90deg,var(--c-rust),var(--c-teal) 55%,var(--c-ruby));
   --cream:var(--c-slate); --good-rgb:14,148,110; --good:#0E946E; --warn:#8A5A00; --bad:#B42318;
-  --f-serif:"Cairo",system-ui,sans-serif;
-  --f-display:"Cairo",system-ui,sans-serif;
-  --f-body:"Cairo",system-ui,sans-serif;
+  --f-serif:"Tajawal",system-ui,sans-serif;
+  --f-display:"Tajawal",system-ui,sans-serif;
+  --f-body:"Tajawal",system-ui,sans-serif;
   --r:24px; --r-sm:16px;
   --ease:cubic-bezier(.42,0,.58,1); --ease-spring:cubic-bezier(.42,0,.58,1);
   --shadow:0 22px 60px -24px rgba(var(--c-rust-rgb),.10),0 4px 18px rgba(var(--c-ruby-rgb),.07);
