@@ -24,7 +24,11 @@ console.log(`gate: ${gate.length} steps OK, ${gate.filter(x => x[4]).length} wor
 
 // 3) بث حي من المقاطع المسجلة، بنفس طريق الصفحة (WordsEngine + Merge)
 function npy(file) { const b = fs.readFileSync(file), n = 10 + b.readUInt16LE(8), d = b.subarray(n); const a = new Float32Array(d.buffer.slice(d.byteOffset, d.byteOffset + d.length)); return Array.from({ length: 30 }, (_, i) => a.subarray(i * 195, i * 195 + 195)); }
-const clip = (w, i) => npy(at(`data_keypoints/${w}/${String(i).padStart(4, '0')}.npy`));
+const files = {};                                            // i من 20 لـ 29 = آخر 10 مقاطع مسجلة للكلمة
+const clip = (w, i) => {
+  const all = files[w] ??= fs.readdirSync(at('data_keypoints/' + w)).filter(f => f.endsWith('.npy')).sort().slice(-10);
+  return npy(at(`data_keypoints/${w}/${all[(i - 20) % all.length]}`));
+};
 const words = json.labels.filter(l => !W.SILENT.has(l));
 let total = 0, right = 0, extra = 0;
 for (let i = 20; i < 30; i++) {
