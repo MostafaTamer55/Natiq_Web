@@ -183,3 +183,6 @@ html:not([data-theme=dark]) .stage .demo-tag{background:rgba(255,255,255,.8)}
 .stage .sentence .txt .tx.bump{animation:none}
 html[data-theme=dark] .stage :is(.pred,.sentence,.done:not(.on),.snd){background:rgba(74,20,38,.94)}
 h1,h2{text-wrap:balance}
+/* التدريج بيتقص على حدود السطر، فنوسّعه عشان الهمزة والنقط ماتتقصش */
+.hl,.hero h1 .grad{padding-block:.35em}
+.hero h1 .grad{margin-block:-.35em}
