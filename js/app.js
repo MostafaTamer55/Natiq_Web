@@ -376,6 +376,30 @@
     }
   }
 
+  // الحرف المتوقع في دايرة فوق الإيد وبيتحرك معاها، على طول من غير استنى تأكيد
+  function drawLetterBubble(pts, text, sure) {
+    const W = canvas.width, H = canvas.height, cw = canvas.clientWidth, ch = canvas.clientHeight;
+    if (!cw || !ch) return;
+    const s = Math.max(cw / W, ch / H);                  // الكانفاس معروض object-fit: cover
+    const r = Math.min(46, Math.max(26, cw * .055)) / s, m = 8 / s;
+    const vw = cw / s, vh = ch / s, x0 = (W - vw) / 2, y0 = (H - vh) / 2;   // الجزء الباين من الصورة
+    const xs = pts.map(p => p[0] * W), top = Math.min(...pts.map(p => p[1] * H));
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    const x = clamp((Math.min(...xs) + Math.max(...xs)) / 2, x0 + r + m, x0 + vw - r - m);
+    const y = clamp(top - r - 14 / s, y0 + r + m, y0 + vh - r - m);
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(-1, 1);               // الكانفاس معكوس زي المراية، فنعكس الحرف تاني
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, 2 * Math.PI);
+    ctx.fillStyle = 'rgba(11,17,16,.82)'; ctx.fill();
+    ctx.lineWidth = 3 / s; ctx.strokeStyle = sure ? '#F5B041' : 'rgba(245,176,65,.45)'; ctx.stroke();
+    ctx.fillStyle = sure ? '#FBF6EC' : 'rgba(251,246,236,.65)';
+    ctx.font = `${r * (text.length > 1 ? 1.1 : 1.35)}px Lalezar, Cairo, "IBM Plex Sans Arabic", sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.direction = 'rtl';
+    const t = ctx.measureText(text);                     // توسيط الحرف على شكله الفعلي
+    ctx.fillText(text, 0, (t.actualBoundingBoxAscent - t.actualBoundingBoxDescent) / 2);
+    ctx.restore();
+  }
+
   // ---------------- one frame (also used by tests via window.natiq.feed) ----------------
   function handleFrame(hands, w, h, nowS) {
     const seen = wordsOn && body && nowS - body.t < 0.7 ? body : null;
@@ -420,6 +444,7 @@
       if (ev.mode === 'one' && ev.letter) show(Core.AR[ev.letter] || '?', ev.letter, ev.conf, ev.conf >= engine.o.CONF);
       else if (ev.mode === 'none' || ev.mode === 'hold') show('\u00a0', '\u00a0', 0, false);
     }
+    if (ev.mode === 'one' && ev.letter && hands.length === 1) drawLetterBubble(hands[0], Core.AR[ev.letter] || '?', ev.conf >= engine.o.CONF);
     if (ev.added && ev.added !== ' ') pulseLetter(ev.added);
     afterStep(ev, (engine.dbg || '-') + (wordsOn && words.label ? ` | ${words.label} ${words.conf.toFixed(2)} (${poseGap.toFixed(0)} ms)` : ''), w, h);
     return ev;
