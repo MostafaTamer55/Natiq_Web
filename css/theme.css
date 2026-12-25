@@ -4,12 +4,12 @@ body{background:linear-gradient(180deg,var(--white),var(--c-ivory) 40%,var(--whi
 .aurora{opacity:.55}
 .aurora i{mix-blend-mode:normal;background:radial-gradient(circle,rgba(var(--c-wheat-rgb),.5),transparent 65%)!important}
 
-/* العناوين الكبيرة serif هادي من غير ميل */
-h1,h2,h2[data-reveal].in,.hero h1,.final h2,.start h3,#viewSpeak .panel h1{font-family:var(--f-serif);font-weight:700;letter-spacing:0}
+/* العناوين الكبيرة Cairo تقيل من غير ميل */
+h1,h2,h2[data-reveal].in,.hero h1,.final h2,.start h3,#viewSpeak .panel h1{font-family:var(--f-serif);font-weight:800;letter-spacing:0}
 h2,h2[data-reveal].in,.hero h1,.hero p.tagline>span{transform:none}
 h2{line-height:1.5}
 .hero h1{line-height:1.5;color:var(--ink)}
-.hero p.tagline{font-family:var(--f-serif);font-weight:600}
+.hero p.tagline{font-family:var(--f-serif);font-weight:700}
 
 /* زجاج، زوايا ناعمة، وانتقالات 0.4s */
 .glass{background:linear-gradient(160deg,rgba(var(--card-rgb),.82),rgba(var(--c-ivory-rgb),.5));border-color:rgba(var(--c-wheat-rgb),.75)}
@@ -182,3 +182,4 @@ html:not([data-theme=dark]) .stage .demo-tag{background:rgba(255,255,255,.8)}
 @media (max-width:860px){html .hero.hero{background-size:260% 100%;background-position:100% 0}}
 .stage .sentence .txt .tx.bump{animation:none}
 html[data-theme=dark] .stage :is(.pred,.sentence,.done:not(.on),.snd){background:rgba(74,20,38,.94)}
+h1,h2{text-wrap:balance}
