@@ -6,7 +6,7 @@
 | `app.html` | التطبيق الحي: كاميرا ← الحروف تظهر ← Done بالإيدين ← الجملة تتقال بصوت |
 | `app.html#speak` | وضع «تحدث»: اللي بيسمع يقول الرد أو يكتبه، ويظهر إشارات حرف حرف (`js/reply.js`, `css/reply.css`). `reply.html` بيحوّل عليه |
 | `js/natiq-spell.js` | تحويل النص لإشارات: ال، لا، ة، الهمزات (أ إ آ = ا، ؤ = و، ئ ى = ي). الأرقام والإنجليزي والهمزة لوحدها بتتعرض مكتوبة. الاختبار: `node tools/test_spell.js` |
-| `js/natiq-core.js` | نفس منطق `natiq_common.py` + نوت بوك 04 بالظبط (features، الموديلين، التصويت، Done ثانية بثقة 0.8، هزة = مسح، مسافة بعد 1.5 ثانية) |
+| `js/natiq-core.js` | نفس منطق `natiq_common.py` + نوت بوك 04 بالظبط (features، الموديلين، التصويت، Done ثانية بثقة 0.8، المسح بإشارة delete بس (الهزة في النوت بوك بتمسح، هنا لأ)، مسافة بعد 1.5 ثانية) |
 | `record.html` | تسجيل كلمات جديدة للتدريب (`js/record.js`)، والتدريب بـ `tools/train_words.py` |
 | `js/vision-worker.js` | MediaPipe بعيد عن الصفحة عشان ماتعلقش: الإيدين على كارت الشاشة (أو المعالج لو أسرع)، والجسم على المعالج |
 | `js/natiq-words.js` | الكلمات، ودمجها مع الحروف في نفس الجملة: أهلا، اسمي، بخير. التفاصيل والقياسات في `models/words/README.md` |
@@ -52,7 +52,7 @@ M:\AI\innov\Hand Sign Project\natiq-repo\Natiq\.venv\Scripts\python.exe web\tool
 python web\tools\export_models.py          # pkl -> web/models/*.js (لازم scikit-learn 1.5.2)
 python web\tools\make_parity_cases.py      # حالات اختبار من sklearn
 node web\tools\test_parity.js              # لازم يطلع PARITY OK
-node web\tools\test_engine.js              # منطق الحروف/Done/المسح/المسافة (المسح بالثواني: delete كل ثانية، والهزة مسحة كل ثانية بالكتير)
+node web\tools\test_engine.js              # منطق الحروف/Done/المسح/المسافة (المسح بالثواني: delete كل ثانية، والهزة مابتمسحش)
 ```
 
 آخر مرة (2026-12-18): 300 حالة حروف + 300 حالة تحكم، أكبر فرق في الاحتمالات بين المتصفح و sklearn = 8e-8، وصفر اختلاف في الحرف المتوقع.

@@ -4,7 +4,7 @@
  *  - handFeats / twoHandFeats  = hand_feats / two_hand_feats في natiq_common.py بالظبط
  *  - mlpProba                  = MLPClassifier.predict_proba (relu + softmax)
  *  - rfProba                   = RandomForestClassifier.predict_proba (متوسط احتمالات الشجر، X بـ float32 زي sklearn)
- *  - NatiqEngine               = الـ live loop بتاع نوت بوك 04 (تصويت، تثبيت، هزة = مسح، Done ثانية بثقة 0.8، ...)
+ *  - NatiqEngine               = الـ live loop بتاع نوت بوك 04 (تصويت، تثبيت، المسح بإشارة delete بس، Done ثانية بثقة 0.8، ...)
  *
  * الملف ده مالوش دعوة بالكاميرا ولا بالصوت، فبيشتغل في المتصفح وفي Node (للاختبار: web/tools/test_parity.js).
  */
@@ -22,7 +22,7 @@
   // نفس أرقام نوت بوك 04 (الخلية الأخيرة)
   const DEFAULTS = {
     CONF: 0.6, VOTE_N: 5, VOTE_MIN: 4, HOLD_S: 0.15, REPEAT_S: 1.0, EMA_ALPHA: 0.55,
-    SHAKE_S: 0.4, SHAKE_DX: 0.35, SHAKE_COOLDOWN_S: 1.0, SHAKE_BLOCK_S: 0.6,   // (بعد الهزة مفيش حروف 0.6 ث) هزة = مسح: بالثواني مش بالفريمات، ومسحة واحدة كل ثانية بالكتير
+    SHAKE_S: 0.4, SHAKE_DX: 0.35, SHAKE_COOLDOWN_S: 1.0, SHAKE_BLOCK_S: 0.6,   // (بعد الهزة مفيش حروف 0.6 ث) الهزة مش بتمسح: بتوقف كتابة الحروف لحظة بس، عشان الحركة ماتكتبش حروف غلط
     CCONF: 0.5, CVOTE_N: 8, CVOTE_MIN: 5,
     CMD_HOLD_S: 0.15,                 // الأمر لازم يثبت 0.15 ث قبل ما يتنفذ
     DEL_REPEAT_S: 1.0,                // لو فضلت ماسك delete: يمسح حرف كل ثانية (كان كل 12 فريم = أسرع بكتير على جهاز سريع)
@@ -188,7 +188,6 @@
         const full = this.wrist.length > 3 && now - this.wrist[0][0] >= o.SHAKE_S * 0.75;
         if (full && now - this.lastShake >= o.SHAKE_COOLDOWN_S && (Math.max(...xs) - Math.min(...xs)) > o.SHAKE_DX) {
           this.lastShake = now;
-          if (this.text) { this.text = this.erase(this.text); ev.deleted = true; }   // هزة = مسح
           this.wrist = []; this.votes = []; this.lastLbl = null; this.smooth = null;
         } else {
           const a = o.EMA_ALPHA;
