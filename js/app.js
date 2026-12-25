@@ -94,14 +94,29 @@
   const Voice = (() => {
     const synth = window.speechSynthesis;
     const SPEAKER = 'Ahmed', RATE = 0.9;
-    const LOCAL = location.port === '5005' ? location.origin : 'http://127.0.0.1:5005';   // 5005 = الصفحة جاية من السيرفر نفسه
+    const SAME = location.port === '5005', LOCAL = SAME ? location.origin : 'http://127.0.0.1:5005';   // 5005 = الصفحة جاية من السيرفر نفسه
+    const RETRY_MS = 4000;
+    // الصفحة المنشورة (https) بتكلم اللابتوب: Chrome و Edge بيطلبوا إذن loopback، و Brave بيمنع من غير ما يسأل
+    const ask = (path, opts) => fetch(LOCAL + path, SAME ? opts : { ...opts, targetAddressSpace: 'loopback' });
+    let retry = 0, perm = null;
+    async function permission() {                      // granted | prompt | denied | '' (المتصفح مايعرفش الإذن ده)
+      if (SAME || !navigator.permissions) return '';
+      try {
+        if (!perm) { perm = await navigator.permissions.query({ name: 'loopback-network' }); perm.onchange = () => { if (source === 'local') checkLocal(true); }; }
+        return perm.state;
+      } catch (e) { return ''; }
+    }
     const cache = new Map(), pending = new Map();
     const buttons = [...document.querySelectorAll('[data-tts]')];
     let chosen = null, audio = null, source = LS.get('tts', 'cloud') === 'local' ? 'local' : 'cloud';
 
-    function note(msg, file) {                        // اسم الملف في سطر لوحده، عشان الإنجليزي مايلخبطش قراية العربي
+    function note(msg, file, link) {                  // اسم الملف في سطر لوحده، عشان الإنجليزي مايلخبطش قراية العربي
       const n = $('voiceNote'); n.textContent = msg || ''; n.hidden = !msg; n.className = 'note warn';
       if (file) { const k = document.createElement('kbd'); k.dir = 'ltr'; k.textContent = file; n.append(k); }
+      if (link) {
+        const a = document.createElement('a'); a.href = LOCAL + '/app.html'; a.textContent = 'أو افتح ناطق من اللابتوب نفسه'; a.style.display = 'block';
+        n.append(a);
+      }
     }
     function loadVoices() {
       const rank = v => (/EG/i.test(v.lang) ? 0 : /SA/i.test(v.lang) ? 1 : 2) + (!v.localService || /natural|online|neural/i.test(v.name) ? -0.5 : 0);
@@ -110,22 +125,46 @@
       status('voice', chosen ? 'Cloud: ' + chosen.name : 'Cloud: مفيش صوت عربي');
       note(chosen ? '' : 'المتصفح ده مفيهوش صوت عربي. جرّب تفتح الصفحة في متصفح Edge.');
     }
-    async function checkLocal() {
-      status('voice', 'Local: بيتوصل...');
+    /** user = المستخدم داس بنفسه: ساعتها بس نخلي المتصفح يسأله عن الإذن */
+    async function checkLocal(user) {
+      clearTimeout(retry);
+      const p = await permission();
+      if (source !== 'local') return;
+      if (p === 'prompt') {
+        status('voice', 'Local: مستني إذن');
+        note(user ? 'المتصفح هيسألك عن الوصول للأجهزة أو التطبيقات على جهازك. اختار Allow.' : 'دوس Local تاني، ولما المتصفح يسألك اختار Allow.');
+        if (!user) return;
+      } else if (user) status('voice', 'Local: بيتوصل...');
       try {
-        const r = await fetch(LOCAL + '/speakers'); if (!r.ok) throw new Error('HTTP ' + r.status);
+        const r = await ask('/speakers'); if (!r.ok) throw new Error('HTTP ' + r.status);
         if (source === 'local') { status('voice', 'Local: متوصل'); note(''); }
-      } catch (e) { if (source === 'local') localDown(e); }
+      } catch (e) { if (source === 'local') await localDown(e); }
     }
-    function localDown(e) {
-      status('voice', 'Local: ' + e.message);
-      if (/^HTTP \d/.test(e.message)) note('سيرفر الصوت على اللابتوب رد بخطأ، فبنستخدم صوت المتصفح دلوقتي. بص على شباك السيرفر.');
-      else note('صوت اللابتوب مش شغال، فبنستخدم صوت المتصفح دلوقتي. عشان تشغّله افتح الملف ده وجرّب تاني:', 'start-voicetut-windows.bat');
+    async function localDown(e) {
+      const p = await permission();
+      if (source !== 'local') return;
+      clearTimeout(retry);
+      if (/^HTTP \d/.test(e.message)) {
+        status('voice', 'Local: ' + e.message);
+        note('سيرفر الصوت على اللابتوب رد بخطأ، فبنستخدم صوت المتصفح دلوقتي. بص على شباك السيرفر.'); return;
+      }
+      if (p === 'prompt') {                           // السيرفر مقفول، أو المستخدم قفل سؤال الإذن
+        status('voice', 'Local: مش متوصل');
+        note('شغّل الملف ده واستنى VoiceTut ready، وبعدين دوس Local تاني. ولو المتصفح سألك، اختار Allow:', 'start-voicetut-windows.bat', true); return;
+      }
+      if (p === 'denied') {
+        status('voice', 'Local: المتصفح مانعه');
+        note('المتصفح مانع الصفحة توصل لصوت اللابتوب. دوس على العلامة اللي جنب عنوان الموقع، واسمح بالوصول للشبكة المحلية، وبعدين دوس Local تاني.', '', true); return;
+      }
+      status('voice', 'Local: مش متوصل');
+      if (navigator.brave && !SAME) note('لو شباك السيرفر مكتوب فيه VoiceTut ready، يبقى Brave هو اللي مانع الاتصال. ضيف الموقع في الصفحة دي:', 'brave://settings/content/localhostAccess', true);
+      else note('صوت اللابتوب مش شغال، فبنستخدم صوت المتصفح دلوقتي. افتح الملف ده، والصفحة هتتوصل لوحدها أول ما يجهز:', 'start-voicetut-windows.bat', !SAME);
+      retry = setTimeout(() => { if (source === 'local') checkLocal(); }, RETRY_MS);
     }
-    function setSource(v) {
-      source = v; LS.set('tts', v); note(''); hush();
+    function setSource(v, user) {
+      clearTimeout(retry); source = v; LS.set('tts', v); note(''); hush();
       buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tts === v)));
-      if (v === 'local') checkLocal(); else loadVoices();
+      if (v === 'local') checkLocal(user); else loadVoices();
     }
 
     function sayCloud(text) {
@@ -143,7 +182,7 @@
       if (pending.has(text)) return pending.get(text);
       const p = (async () => {
         const t0 = performance.now();
-        const r = await fetch(LOCAL + '/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, speaker: SPEAKER }) });
+        const r = await ask('/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, speaker: SPEAKER }) });
         if (!r.ok) { let m = 'HTTP ' + r.status; try { m += ': ' + (await r.json()).error; } catch (e) {} throw new Error(m); }
         const url = URL.createObjectURL(await r.blob());
         cache.set(text, url);
@@ -164,7 +203,7 @@
           audio = new Audio(url);
           audio.onplay = () => setTalking(true); audio.onended = audio.onpause = () => setTalking(false);
           await audio.play(); return;
-        } catch (e) { console.warn('Local voice failed, using cloud voice:', e); localDown(e); }
+        } catch (e) { console.warn('Local voice failed, using cloud voice:', e); await localDown(e); }
       }
       sayCloud(text);
     }
@@ -172,7 +211,7 @@
     function hush() { if (synth) synth.cancel(); if (audio) audio.pause(); setTalking(false); }
 
     if (synth) synth.onvoiceschanged = loadVoices;
-    buttons.forEach(b => { b.onclick = () => setSource(b.dataset.tts); });
+    buttons.forEach(b => { b.onclick = () => setSource(b.dataset.tts, true); });
     setSource(source);
     return { say, prefetch, hush, unlock: () => { if (synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } } };
   })();
