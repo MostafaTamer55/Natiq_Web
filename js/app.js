@@ -17,10 +17,14 @@
     el.lastElementChild.textContent = text;
   }
 
+  // حالة الموديل والكاميرا والصوت: بتظهر في سطر التفاصيل (debug) بس
+  const info = {};
+  function status(key, text) { info[key] = text; }
+
   // ---------------- models ----------------
   const sign = window.NATIQ_SIGN_MODEL, ctrl = window.NATIQ_CONTROL_MODEL;
-  if (!sign) { chip('stModel', 'err', 'الموديل مش موجود'); }
-  else chip('stModel', 'ok', ctrl ? 'الموديل جاهز' : 'مفيش موديل أوامر');
+  if (!sign) { status('model', 'الموديل مش موجود'); }
+  else status('model', ctrl ? 'الموديل جاهز' : 'مفيش موديل أوامر');
   const engine = new Core.NatiqEngine(sign, ctrl);
 
   // ---------------- alphabet strip ----------------
@@ -85,116 +89,87 @@
   }
 
   // ---------------- voice ----------------
+  // Cloud = صوت المتصفح العربي (بنفضّل أصوات الأونلاين)، Local = سيرفر VoiceTut على اللابتوب
   const Voice = (() => {
     const synth = window.speechSynthesis;
-    let voices = [], chosen = null;
+    const SPEAKER = 'Ahmed', RATE = 0.9;
+    const LOCAL = location.port === '5005' ? location.origin : 'http://127.0.0.1:5005';   // 5005 = الصفحة جاية من السيرفر نفسه
     const cache = new Map(), pending = new Map();
-    let audio = null;
-    const source = () => $('ttsSource').value;
+    const buttons = [...document.querySelectorAll('[data-tts]')];
+    let chosen = null, audio = null, source = LS.get('tts', 'cloud') === 'local' ? 'local' : 'cloud';
 
+    function note(msg) { const n = $('voiceNote'); n.textContent = msg || ''; n.hidden = !msg; n.className = 'note warn'; }
     function loadVoices() {
-      if (!synth) { chip('stVoice', 'err', 'المتصفح مفيهوش صوت'); return; }
-      voices = synth.getVoices().filter(v => /^ar\b|^ar[-_]/i.test(v.lang));
-      const sel = $('voiceSelect'); sel.textContent = '';
-      const rank = v => (/EG/i.test(v.lang) ? 0 : /SA/i.test(v.lang) ? 1 : 2) + (/natural|online|neural/i.test(v.name) ? -0.5 : 0);
-      voices.sort((a, b) => rank(a) - rank(b));
-      voices.forEach((v, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${v.name} (${v.lang})`; sel.append(o); });
-      const saved = LS.get('voice', null);
-      const idx = Math.max(0, voices.findIndex(v => v.name === saved));
-      chosen = voices[idx] || null; if (chosen) sel.value = idx;
-      if (source() === 'browser') {
-        if (chosen) { chip('stVoice', 'ok', 'صوت: ' + shortName(chosen)); $('voiceNote').textContent = ''; $('voiceNote').className = 'note'; }
-        else {
-          chip('stVoice', 'busy', 'مفيش صوت عربي');
-          $('voiceNote').className = 'note warn';
-          $('voiceNote').textContent = 'المتصفح ده مفيهوش صوت عربي. افتح الصفحة في Microsoft Edge (فيه أصوات عربي مصري زي Salma و Shakir)، أو نزّل اللغة العربية في إعدادات الكلام في Windows، أو استخدم VoiceTut.';
-        }
-      }
+      const rank = v => (/EG/i.test(v.lang) ? 0 : /SA/i.test(v.lang) ? 1 : 2) + (!v.localService || /natural|online|neural/i.test(v.name) ? -0.5 : 0);
+      chosen = synth ? synth.getVoices().filter(v => /^ar\b|^ar[-_]/i.test(v.lang)).sort((a, b) => rank(a) - rank(b))[0] || null : null;
+      if (source !== 'cloud') return;
+      status('voice', chosen ? 'Cloud: ' + chosen.name : 'Cloud: مفيش صوت عربي');
+      note(chosen ? '' : 'المتصفح ده مفيهوش صوت عربي. افتح الصفحة في Microsoft Edge، أو اختار Local.');
     }
-    const shortName = v => v.name.replace(/^Microsoft\s+/i, '').replace(/\s*-\s*Arabic.*$/i, '').replace(/\s*Online\s*\(Natural\)/i, '');
-    if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
-    $('voiceSelect').onchange = e => { chosen = voices[+e.target.value]; if (chosen) { LS.set('voice', chosen.name); chip('stVoice', 'ok', 'صوت: ' + shortName(chosen)); } };
-    $('rate').value = LS.get('rate', '0.9'); $('rate').oninput = e => LS.set('rate', e.target.value);
-
-    $('ttsSource').value = LS.get('tts', 'browser');
-    if (location.port === '5005') $('ttsUrl').value = location.origin + '/tts';   // الصفحة جاية من سيرفر VoiceTut نفسه
-    else $('ttsUrl').value = LS.get('ttsUrl', $('ttsUrl').value);
-    function applySource() {
-      const local = source() === 'local';
-      $('localVoiceBox').hidden = !local; $('browserVoiceBox').hidden = local;
-      LS.set('tts', source());
-      if (local) { chip('stVoice', 'busy', 'VoiceTut (محلي)'); loadSpeakers(); } else loadVoices();
+    async function checkLocal() {
+      status('voice', 'Local: بيتوصل...');
+      try {
+        const r = await fetch(LOCAL + '/speakers'); if (!r.ok) throw new Error('HTTP ' + r.status);
+        if (source === 'local') { status('voice', 'Local: متوصل'); note(''); }
+      } catch (e) { if (source === 'local') localDown(e); }
     }
-    $('ttsSource').onchange = applySource; $('ttsUrl').onchange = e => { LS.set('ttsUrl', e.target.value.trim()); loadSpeakers(); };
-    applySource();
+    function localDown(e) {
+      status('voice', 'Local: ' + e.message);
+      note(/^HTTP \d/.test(e.message) ? 'سيرفر الصوت رد بخطأ، فالكلام دلوقتي بصوت Cloud. بص على شباك السيرفر.'
+        : 'Local مش متوصل، فالكلام دلوقتي بصوت Cloud. شغّل start-voicetut-windows.bat وجرّب تاني.');
+    }
+    function setSource(v) {
+      source = v; LS.set('tts', v); note(''); hush();
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tts === v)));
+      if (v === 'local') checkLocal(); else loadVoices();
+    }
 
-    function sayBrowser(text) {
+    function sayCloud(text) {
       if (!synth) return;
       synth.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = chosen ? chosen.lang : 'ar-EG'; if (chosen) u.voice = chosen;
-      u.rate = +$('rate').value;
+      u.rate = RATE;
       u.onstart = () => setTalking(true); u.onend = u.onerror = () => setTalking(false);
       synth.speak(u);
     }
 
     async function fetchLocal(text) {
-      const key = ($('ttsSpeaker').value || 'Ahmed') + '|' + text;
-      if (cache.has(key)) return cache.get(key);
-      if (pending.has(key)) return pending.get(key);
+      if (cache.has(text)) return cache.get(text);
+      if (pending.has(text)) return pending.get(text);
       const p = (async () => {
         const t0 = performance.now();
-        const speaker = $('ttsSpeaker').value || 'Ahmed';
-        const r = await fetch($('ttsUrl').value.trim(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, speaker }) });
+        const r = await fetch(LOCAL + '/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, speaker: SPEAKER }) });
         if (!r.ok) { let m = 'HTTP ' + r.status; try { m += ': ' + (await r.json()).error; } catch (e) {} throw new Error(m); }
         const url = URL.createObjectURL(await r.blob());
-        cache.set(key, url);
-        localNote('ok', `اشتغل: صوت ${speaker} من VoiceTut.`);
-        chip('stVoice', 'ok', `VoiceTut ${speaker} ${((performance.now() - t0) / 1000).toFixed(1)} ث`);
+        cache.set(text, url);
+        status('voice', `Local: ${((performance.now() - t0) / 1000).toFixed(1)} ث`);
         return url;
-      })().finally(() => pending.delete(key));
-      pending.set(key, p);
+      })().finally(() => pending.delete(text));
+      pending.set(text, p);
       return p;
     }
 
     async function say(text) {
       text = (text || '').trim(); if (!text) return;
-      if (source() === 'local') {
+      if (source === 'local') {
         try {
           const url = await fetchLocal(text);
+          note('');
           if (audio) audio.pause();
           audio = new Audio(url);
           audio.onplay = () => setTalking(true); audio.onended = audio.onpause = () => setTalking(false);
           await audio.play(); return;
-        } catch (e) {
-          console.warn('VoiceTut failed, using browser voice:', e);
-          chip('stVoice', 'err', 'VoiceTut مش شغال - صوت المتصفح');
-          localNote('warn', /HTTP \d/.test(e.message) ? 'السيرفر رد بخطأ: ' + e.message + ' (شوف شباك السيرفر)' : serverDownMsg());
-        }
+        } catch (e) { console.warn('Local voice failed, using cloud voice:', e); localDown(e); }
       }
-      sayBrowser(text);
+      sayCloud(text);
     }
-    function prefetch(text) { if (source() === 'local' && text) fetchLocal(text).catch(() => {}); }
-
-    // أسماء أصوات VoiceTut من السيرفر (GET /speakers)، والافتراضي Ahmed
-    async function loadSpeakers() {
-      const sel = $('ttsSpeaker'), want = LS.get('speaker', 'Ahmed');
-      try {
-        const r = await fetch($('ttsUrl').value.trim().replace(/\/tts\/?$/, '') + '/speakers');
-        const j = await r.json();
-        sel.textContent = '';
-        (j.speakers || []).forEach(n => { const o = document.createElement('option'); o.value = o.textContent = n; sel.append(o); });
-        const pick = (j.speakers || []).find(n => n.toLowerCase() === want.toLowerCase()) || (j.speakers || []).find(n => /ahmed/i.test(n)) || j.default;
-        if (pick) sel.value = pick;
-        localNote('ok', `متوصل بسيرفر VoiceTut (${(j.speakers || []).length} صوت).`);
-      } catch (e) { localNote('warn', serverDownMsg()); }
-    }
-    const serverDownMsg = () => location.protocol === 'https:'
-      ? `مش قادر أوصل لسيرفر VoiceTut على ${$('ttsUrl').value.trim()}. اتأكد إن شباك السيرفر مفتوح ومكتوب فيه "VoiceTut ready"، ولو المتصفح سألك "السماح بالوصول للأجهزة على الشبكة المحلية" دوس سماح (Allow)، وفي Brave اقفل Shields للموقع ده. وبعدين جرّب الصوت تاني. لحد ما يتوصل هيتكلم بصوت المتصفح.`
-      : `مش قادر أوصل لسيرفر VoiceTut على ${$('ttsUrl').value.trim()}. اتأكد إن شباك السيرفر مفتوح ومكتوب فيه "VoiceTut ready" (تحميل الموديل بياخد حوالي دقيقة)، وبعدين افتح الموقع من اللينك اللي السيرفر بيطبعه: http://127.0.0.1:5005/app.html`;
-    function localNote(kind, msg) { const n = $('localNote'); n.className = 'note' + (kind === 'warn' ? ' warn' : ''); n.textContent = msg; }
-    $('ttsSpeaker').onchange = e => LS.set('speaker', e.target.value);
+    function prefetch(text) { if (source === 'local' && text) fetchLocal(text).catch(() => {}); }
     function hush() { if (synth) synth.cancel(); if (audio) audio.pause(); setTalking(false); }
+
+    if (synth) synth.onvoiceschanged = loadVoices;
+    buttons.forEach(b => { b.onclick = () => setSource(b.dataset.tts); });
+    setSource(source);
     return { say, prefetch, hush, unlock: () => { if (synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } } };
   })();
   $('testVoice').onclick = () => Voice.say('أهلاً، أنا ناطق');
@@ -252,8 +227,8 @@
 
   const tracker = window.NatiqTracker(video, { onHands, onBody });
   function loadHands() {
-    chip('stModel', 'busy', 'بيحمّل MediaPipe...');
-    return tracker.loadHands().then(() => chip('stModel', 'ok', '31 حرف جاهزين'));
+    status('model', 'بيحمّل MediaPipe...');
+    return tracker.loadHands().then(() => status('model', '31 حرف جاهزين'));
   }
 
   // ---------------- الكلمات: جسم + إيدين -> NatiqWords -> كلمة، جنب الحروف في نفس الوقت ----------------
@@ -273,14 +248,14 @@
   }
   async function loadWords() {                       // بعد ما الكاميرا تفتح: الحروف بتشتغل على طول والكلمات تلحقها
     if (wordsOn || loadingWords) return;
-    loadingWords = true; chip('stModel', 'busy', 'الحروف جاهزة، بيحمّل الكلمات...');
+    loadingWords = true; status('model', 'الحروف جاهزة، بيحمّل الكلمات...');
     try {
       if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261225e');
       await tracker.loadPose();
       initWords(); words.reset(); merge.reset(); poseGap = poseN = 0; wordsOn = tracker.poseOn = true;
-      chip('stModel', 'ok', `31 حرف + ${words.model.labels.length - 2} كلمات`);
+      status('model', `31 حرف + ${words.model.labels.length - 2} كلمات`);
     } catch (e) {
-      console.error(e); chip('stModel', 'err', 'الحروف بس، الكلمات ماتحمّلتش');
+      console.error(e); status('model', 'الحروف بس، الكلمات ماتحمّلتش');
       toast('الكلمات ماتحمّلتش، والحروف شغالة. اتأكد من النت وافتح الصفحة تاني.');
     }
     loadingWords = false;
@@ -297,7 +272,7 @@
     if (gap < 1000 && ++poseN > 5) poseGap = poseGap ? poseGap * 0.9 + gap * 0.1 : gap;                    // أول كام مرة أبطأ من الطبيعي
     if (poseN > 25 && poseGap > POSE_MAX_GAP_MS) {
       wordsOn = tracker.poseOn = false; body = null; merge.reset(); $('wordList').hidden = true;
-      chip('stModel', 'busy', 'حروف بس (الجهاز بطيء على الكلمات)'); return;
+      status('model', 'حروف بس (الجهاز بطيء على الكلمات)'); toast('الجهاز بطيء على الكلمات، فناطق مكمّل بالحروف بس.'); return;
     }
     const f = window.NatiqWords.fromCamera(pose, hands, W / H);
     feedBody(f.pose, f.lh, f.rh, W, H, t / 1000);
@@ -318,7 +293,7 @@
     stream = await navigator.mediaDevices.getUserMedia({ video: v, audio: false });
     video.srcObject = stream; await video.play();
     canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-    chip('stCam', 'ok', `الكاميرا ${video.videoWidth}×${video.videoHeight}`);
+    status('cam', 'الكاميرا شغالة');
     const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
     const sel = $('camSelect'); sel.textContent = '';
     cams.forEach((c, i) => { const o = document.createElement('option'); o.value = c.deviceId; o.textContent = c.label || `كاميرا ${i + 1}`; sel.append(o); });
@@ -334,14 +309,14 @@
       : !navigator.mediaDevices ? 'المتصفح مش سامح بالكاميرا هنا. افتح الصفحة من start-windows.bat (localhost) أو من Chrome/Edge.'
       : 'حصلت مشكلة: ' + (err && err.message || err) + ' — اتأكد إن النت شغال (MediaPipe بيتحمّل من النت أول مرة).';
     $('startErr').textContent = msg; $('startErr').hidden = false; $('startBox').hidden = false; $('startBox').classList.remove('leaving', 'busy');
-    chip('stCam', 'err', 'الكاميرا');
+    status('cam', 'الكاميرا');
   }
 
   async function start() {
     $('startBtn').disabled = true; $('startErr').hidden = true; $('startBox').classList.add('busy');
     Voice.unlock();
     try {
-      chip('stCam', 'busy', 'بيفتح الكاميرا...');
+      status('cam', 'بيفتح الكاميرا...');
       await Promise.all([openCamera(LS.get('cam', null)).catch(() => openCamera(null)), loadHands()]);
       video.classList.add('on'); $('startBox').classList.add('leaving');
       setTimeout(() => { if (running) $('startBox').hidden = true; $('startBox').classList.remove('leaving'); }, 600);
@@ -355,7 +330,7 @@
     running = false; tracker.stop(); document.body.classList.remove('live'); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
     video.classList.remove('on'); $('stage').classList.remove('hand', 'two');
     $('startBox').hidden = false; $('stopBtn').hidden = true; $('letterCard').hidden = true;
-    chip('stCam', '', 'الكاميرا'); chip('stFps', '', '-- fps'); ctx.clearRect(0, 0, canvas.width, canvas.height);
+    status('cam', 'الكاميرا'); status('fps', ''); ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
   $('startBtn').onclick = start; $('stopBtn').onclick = stop;
   $('camSelect').addEventListener('change', e => LS.set('cam', e.target.value));
@@ -456,7 +431,7 @@
     if (ev.prefetch) Voice.prefetch(ev.prefetch);
     if (ev.say) { Voice.say(ev.say); showSpoken(ev.say); }
     renderText();
-    if ($('optDebug').checked) { $('debugLine').hidden = false; $('debugLine').textContent = `${dbg} | MediaPipe ${detOn} ${detMs.toFixed(1)} ms | ${w}×${h}`; }
+    if ($('optDebug').checked) { $('debugLine').hidden = false; $('debugLine').textContent = `${dbg} | MediaPipe ${detOn} ${detMs.toFixed(1)} ms | ${w}×${h} | ${Object.values(info).filter(Boolean).join(' | ')}`; }
     else $('debugLine').hidden = true;
   }
 
@@ -468,7 +443,7 @@
     handleFrame(hands, W, H, t / 1000);
     fpsN++;
     if (now - fpsT >= 1000) {
-      chip('stFps', 'ok', `${Math.round(fpsN * 1000 / (now - fpsT))} fps · ${detMs.toFixed(0)} ms`);
+      status('fps', `${Math.round(fpsN * 1000 / (now - fpsT))} fps`);
       fpsN = 0; fpsT = now;
     }
   }
