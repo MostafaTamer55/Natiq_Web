@@ -2,8 +2,10 @@
 train_words.py - يدرّب موديل الكلمات على التسجيلات الجديدة من record.html ويحدّث الموقع.
 
     python tools/train_words.py natiq-words-s20261224.json      (محتاج tensorflow و numpy)
-    python tools/train_words.py --fresh a.json b.json           (الداتا = الملفات دي بس، والتسجيلات القديمة تتشال)
+    python tools/train_words.py --add c.json                    (يضيف على المقاطع اللي في data_keypoints)
     node tools/test_words.js
+
+  من غير --add الداتا = الملفات دي بس، والمقاطع القديمة بتتشال بعد ما التدريب يخلص.
 
   1) يحط المقاطع في tools/data_keypoints/<كلمة>/<شخص>__<جلسة>__0001.npy
   2) يقيس الموديل الحالي على التسجيلات الجديدة قبل ما يشوفها
@@ -64,7 +66,7 @@ def report(model, X, y, labels, conf):
                   + ("" if silent else f"   كلمة غلط: {(~quiet[k] & (said[k] != lab)).sum()}"))
 
 
-def main(files, fresh=False):
+def main(files, fresh=True):
     import keras
     import export_words_model as E
     meta = json.loads((OUT / "labels.json").read_text(encoding="utf-8"))
@@ -100,4 +102,4 @@ def main(files, fresh=False):
 
 
 if __name__ == "__main__":
-    main([a for a in sys.argv[1:] if a != "--fresh"], "--fresh" in sys.argv)
+    main([a for a in sys.argv[1:] if a != "--add"], "--add" not in sys.argv)
