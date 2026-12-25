@@ -275,7 +275,7 @@
     if (wordsOn || loadingWords) return;
     loadingWords = true; chip('stModel', 'busy', 'الحروف جاهزة، بيحمّل الكلمات...');
     try {
-      if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261225a');
+      if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261225e');
       await tracker.loadPose();
       initWords(); words.reset(); merge.reset(); poseGap = poseN = 0; wordsOn = tracker.poseOn = true;
       chip('stModel', 'ok', `31 حرف + ${words.model.labels.length - 2} كلمات`);
@@ -393,7 +393,7 @@
     ctx.fillStyle = 'rgba(11,17,16,.82)'; ctx.fill();
     ctx.lineWidth = 3 / s; ctx.strokeStyle = sure ? '#F5B041' : 'rgba(245,176,65,.45)'; ctx.stroke();
     ctx.fillStyle = sure ? '#FBF6EC' : 'rgba(251,246,236,.65)';
-    ctx.font = `${r * (text.length > 1 ? 1.1 : 1.35)}px Lalezar, Cairo, "IBM Plex Sans Arabic", sans-serif`;
+    ctx.font = `800 ${r * (text.length > 1 ? 1.1 : 1.35)}px Kufam, Cairo, "IBM Plex Sans Arabic", sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.direction = 'rtl';
     const t = ctx.measureText(text);                     // توسيط الحرف على شكله الفعلي
     ctx.fillText(text, 0, (t.actualBoundingBoxAscent - t.actualBoundingBoxDescent) / 2);
@@ -479,6 +479,6 @@
   // للاختبار من الـ console: natiq.feed([[ [x,y] x21 ]], 1280, 720, seconds)
   // ومعاها كلمات: natiq.testWords() مرة واحدة، وبعدين natiq.feedBody(pose, lh, rh, 1280, 720, seconds) قبل feed
   window.natiq = { engine, merge, Voice, setView, feedBody, get words() { return words; },
-    testWords: async () => { if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261225a'); initWords(); wordsOn = true; },
+    testWords: async () => { if (!window.NATIQ_WORDS_MODEL) await loadScript('models/words_model.js?v=20261225e'); initWords(); wordsOn = true; },
     feed: (hands, w, h, t) => handleFrame(hands, w || 1280, h || 720, t) };
 })();
