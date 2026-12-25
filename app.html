@@ -7,10 +7,10 @@
 <link rel="icon" href="assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/base.css?v=20261224l">
-<link rel="stylesheet" href="css/letters.css?v=20261224l">
-<link rel="stylesheet" href="css/reply.css?v=20261224l">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css?v=20261225a">
+<link rel="stylesheet" href="css/letters.css?v=20261225a">
+<link rel="stylesheet" href="css/reply.css?v=20261225a">
 <style>
 body{min-height:100vh}
 .wrap{max-width:1380px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 40px}
@@ -18,8 +18,8 @@ body{min-height:100vh}
 @keyframes enter{to{opacity:1;transform:none}}
 header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;padding:10px 12px 10px 16px;border-radius:999px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
-.brand img{width:44px;height:44px;border-radius:12px;box-shadow:0 0 0 1px var(--line-2);transition:transform .5s var(--ease-spring)}
-.brand:hover img{transform:rotate(-8deg) scale(1.06)}
+.brand img{height:66px;width:auto;margin-block:-8px;transition:transform .5s var(--ease-spring)}
+.brand:hover img{transform:scale(1.05)}
 .brand b{font:800 22px/1 var(--f-display)}
 .brand span{display:block;color:var(--ink-3);font-size:12.5px;margin-top:4px}
 .status{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
@@ -196,8 +196,8 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
 <div class="wrap">
   <header class="glass enter">
     <a class="brand" href="index.html" title="الصفحة الرئيسية">
-      <img src="assets/icon.png" alt="">
-      <div><b>ناطق</b><span>من الإشارة للصوت، ومن الكلام للإشارة</span></div>
+      <img src="assets/wordmark.svg" alt="ناطق">
+      <div><span>من الإشارة للصوت، ومن الكلام للإشارة</span></div>
     </a>
     <div class="status" aria-live="polite">
       <span class="chip" id="stModel"><span class="dot"></span><span>الموديل</span></span>
@@ -384,15 +384,15 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
   <footer>ناطق · فريق ناطق، جامعة المنصورة · الموديل بيشتغل جوه المتصفح (MediaPipe + نفس أوزان sign_model.pkl و control_model.pkl)</footer>
 </div>
 
-<script src="models/sign_model.js?v=20261224l"></script>
-<script src="models/control_model.js?v=20261224l"></script>
-<script src="js/natiq-core.js?v=20261224l"></script>
-<script src="js/natiq-words.js?v=20261224l"></script>
-<script src="models/letter_poses.js?v=20261224l"></script>
-<script src="js/letter-viewer.js?v=20261224l"></script>
-<script src="js/natiq-spell.js?v=20261224l"></script>
-<script src="js/reply.js?v=20261224l"></script>
-<script src="js/vision-worker.js?v=20261224l"></script>
-<script src="js/app.js?v=20261224l"></script>
+<script src="models/sign_model.js?v=20261225a"></script>
+<script src="models/control_model.js?v=20261225a"></script>
+<script src="js/natiq-core.js?v=20261225a"></script>
+<script src="js/natiq-words.js?v=20261225a"></script>
+<script src="models/letter_poses.js?v=20261225a"></script>
+<script src="js/letter-viewer.js?v=20261225a"></script>
+<script src="js/natiq-spell.js?v=20261225a"></script>
+<script src="js/reply.js?v=20261225a"></script>
+<script src="js/vision-worker.js?v=20261225a"></script>
+<script src="js/app.js?v=20261225a"></script>
 </body>
 </html>
