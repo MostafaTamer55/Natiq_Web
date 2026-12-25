@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kufam:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/base.css?v=20261225e">
-<link rel="stylesheet" href="css/landing.css?v=20261225e">
+<link rel="stylesheet" href="css/landing.css?v=20261225j">
 <link rel="stylesheet" href="css/letters.css?v=20261225e">
 </head>
 <body>
@@ -66,7 +66,7 @@
       <span class="w" style="--i:0">إيدك</span> <span class="w grad" style="--i:1">بتتكلم</span>
     </h1>
     <p class="tagline fade-up" style="--dl:.45s"><span>وناطق <b>بيسمّعها</b> بصوت عربي</span></p>
-    <p class="sub fade-up" style="--dl:.6s">ناطق بيقرا حروف لغة الإشارة من كاميرا اللابتوب، ويكتب الجملة، ويقولها بصوت. من غير جوانتي ولا أجهزة خاصة، وكله جوه المتصفح.</p>
+    <p class="sub fade-up" style="--dl:.6s">ناطق بيقرا حروف لغة الإشارة من كاميرا اللابتوب، ويكتب الجملة، ويقولها بصوت. من غير جوانتي ولا أجهزة خاصة، والتعرّف على الإشارة كله جوه المتصفح.</p>
     <div class="cta fade-up" style="--dl:.75s">
       <a class="btn primary magnetic" href="app.html">جرّب ناطق<svg class="i"><use href="#i-arrow"/></svg></a>
       <a class="btn ghost magnetic" href="#signs">اتفرج على الحروف</a>
@@ -104,13 +104,6 @@
   </div>
 </header>
 
-<div class="marquee" aria-hidden="true">
-  <div class="track">
-    <span>MediaPipe Hands</span><span>21 نقطة لكل إيد</span><span>MLP (128, 64)</span><span>Random Forest</span><span>Web Speech</span><span>VoiceTut</span><span>Huawei Cloud</span><span>بيشتغل جوه المتصفح</span>
-    <span>MediaPipe Hands</span><span>21 نقطة لكل إيد</span><span>MLP (128, 64)</span><span>Random Forest</span><span>Web Speech</span><span>VoiceTut</span><span>Huawei Cloud</span><span>بيشتغل جوه المتصفح</span>
-  </div>
-</div>
-
 <section id="problem">
   <div class="container split">
     <div>
@@ -134,13 +127,18 @@
       <h2 data-reveal style="--d:1">من حركة الإيد لصوت مسموع<br>في <span class="hl">أربع خطوات</span></h2>
       <p class="lead" data-reveal style="--d:2">مش بنبعت فيديو لأي حتة. ناطق بيطلّع نقط الإيد بس، والموديل بيحكم على الحرف من شكل النقط.</p>
     </div>
-    <div class="steps" id="steps">
-      <div class="line"><i></i></div>
-      <div class="step" data-reveal style="--d:1"><div class="num"><svg class="i"><use href="#i-cam"/></svg><b>1</b></div><h3>الكاميرا</h3><p>كاميرا اللابتوب أو الموبايل العادية بتصوّر الإيد.</p><small>webcam · 30 fps</small></div>
-      <div class="step" data-reveal style="--d:2"><div class="num"><svg class="i"><use href="#i-hand"/></svg><b>2</b></div><h3>نقط الإيد</h3><p>MediaPipe بيحدد 21 نقطة لكل إيد، وبنحوّلها لأرقام مش بتتأثر بمكان الإيد ولا حجمها.</p><small>MediaPipe Hands · 21×2</small></div>
-      <div class="step" data-reveal style="--d:3"><div class="num"><svg class="i"><use href="#i-brain"/></svg><b>3</b></div><h3>الحرف</h3><p>شبكة عصبية بتعرف الحرف، وتصويت على آخر كام فريم بيمنع الرعشة. إشارات الإيدين بيعرفها Random Forest.</p><small>MLP (128, 64) · Random Forest</small></div>
-      <div class="step" data-reveal style="--d:4"><div class="num"><svg class="i"><use href="#i-sound"/></svg><b>4</b></div><h3>الصوت</h3><p>الحروف بتتجمع لجملة، ولما تعمل Done الجملة تتقال بصوت عربي.</p><small>Text-to-Speech</small></div>
-    </div>
+    <ol class="steps">
+      <li class="step" data-reveal style="--d:1"><div class="viz cam"><b class="no">1</b><svg class="shot" viewBox="145 140 390 490" aria-hidden="true"><image href="assets/letters/Seen.webp" width="640" height="640"/></svg><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>
+        <h3>الكاميرا</h3><p>كاميرا اللابتوب أو الموبايل العادية بتصوّر الإيد.</p><small>webcam</small></li>
+      <li class="step" data-reveal style="--d:2"><div class="viz"><b class="no">2</b><svg class="shot dim" viewBox="145 140 390 490" aria-hidden="true"><image href="assets/letters/Seen.webp" width="640" height="640"/><g class="skel"><path d="M308 532L378 493M378 493L430 429M430 429L445 362M445 362L425 324M308 532L375 341M375 341L379 270M379 270L373 229M373 229L364 193M375 341L327 337M327 337L327 261M327 261L324 214M324 214L319 172M327 337L284 349M284 349L281 278M281 278L282 234M282 234L282 194M284 349L242 373M242 373L238 314M238 314L240 278M240 278L245 244M308 532L242 373"/><circle cx="308" cy="532" r="7"/><circle cx="378" cy="493" r="7"/><circle cx="430" cy="429" r="7"/><circle cx="445" cy="362" r="7"/><circle cx="425" cy="324" r="9" class="tip"/><circle cx="375" cy="341" r="7"/><circle cx="379" cy="270" r="7"/><circle cx="373" cy="229" r="7"/><circle cx="364" cy="193" r="9" class="tip"/><circle cx="327" cy="337" r="7"/><circle cx="327" cy="261" r="7"/><circle cx="324" cy="214" r="7"/><circle cx="319" cy="172" r="9" class="tip"/><circle cx="284" cy="349" r="7"/><circle cx="281" cy="278" r="7"/><circle cx="282" cy="234" r="7"/><circle cx="282" cy="194" r="9" class="tip"/><circle cx="242" cy="373" r="7"/><circle cx="238" cy="314" r="7"/><circle cx="240" cy="278" r="7"/><circle cx="245" cy="244" r="9" class="tip"/></g></svg></div>
+        <h3>نقط الإيد</h3><p>بنحدد 21 نقطة لكل إيد، ونحوّلها لأرقام مش بتتأثر بمكان الإيد ولا حجمها.</p><small>MediaPipe Hands</small></li>
+      <li class="step" data-reveal style="--d:3"><div class="viz"><b class="no">3</b><svg class="shot faint" viewBox="145 140 390 490" aria-hidden="true"><image href="assets/letters/Seen.webp" width="640" height="640"/><g class="skel"><path d="M308 532L378 493M378 493L430 429M430 429L445 362M445 362L425 324M308 532L375 341M375 341L379 270M379 270L373 229M373 229L364 193M375 341L327 337M327 337L327 261M327 261L324 214M324 214L319 172M327 337L284 349M284 349L281 278M281 278L282 234M282 234L282 194M284 349L242 373M242 373L238 314M238 314L240 278M240 278L245 244M308 532L242 373"/><circle cx="308" cy="532" r="7"/><circle cx="378" cy="493" r="7"/><circle cx="430" cy="429" r="7"/><circle cx="445" cy="362" r="7"/><circle cx="425" cy="324" r="9" class="tip"/><circle cx="375" cy="341" r="7"/><circle cx="379" cy="270" r="7"/><circle cx="373" cy="229" r="7"/><circle cx="364" cy="193" r="9" class="tip"/><circle cx="327" cy="337" r="7"/><circle cx="327" cy="261" r="7"/><circle cx="324" cy="214" r="7"/><circle cx="319" cy="172" r="9" class="tip"/><circle cx="284" cy="349" r="7"/><circle cx="281" cy="278" r="7"/><circle cx="282" cy="234" r="7"/><circle cx="282" cy="194" r="9" class="tip"/><circle cx="242" cy="373" r="7"/><circle cx="238" cy="314" r="7"/><circle cx="240" cy="278" r="7"/><circle cx="245" cy="244" r="9" class="tip"/></g></svg><span class="guess">س</span></div>
+        <h3>الحرف</h3><p>شبكة عصبية بتعرف الحرف من النقط، وتصويت على آخر كام فريم بيمنع الرعشة.</p><small>MLP (128, 64) · Random Forest</small></li>
+      <li class="step" data-reveal style="--d:4"><div class="viz say4"><b class="no">4</b><div class="bubble">السلام عليكم</div>
+          <div class="bars" aria-hidden="true"><i style="--h:8"></i><i style="--h:16"></i><i style="--h:26"></i><i style="--h:14"></i><i style="--h:34"></i><i style="--h:22"></i><i style="--h:40"></i><i style="--h:18"></i><i style="--h:30"></i><i style="--h:12"></i><i style="--h:24"></i><i style="--h:36"></i><i style="--h:16"></i><i style="--h:28"></i><i style="--h:10"></i><i style="--h:20"></i><i style="--h:8"></i></div>
+          <button type="button" class="hear" id="hear"><svg class="i"><use href="#i-spk"/></svg>اسمعها</button></div>
+        <h3>الصوت</h3><p>الحروف بتتجمع لجملة، ولما تعمل Done بالإيدين الجملة تتقال بصوت عربي.</p><small>Text-to-Speech</small></li>
+    </ol>
   </div>
 </section>
 
@@ -162,6 +160,20 @@
         <div class="g glass done" data-reveal style="--d:5"><div class="ic"><svg class="i"><use href="#i-check"/></svg></div><p style="margin:0"><b>Done بالإيدين ثانية كاملة</b><span>الجملة تتقال بصوت (لازم ثقة 80% أو أكتر)</span></p></div>
       </div>
     </div>
+    <div class="more">
+      <article class="glass" data-reveal style="--d:1">
+        <h3>كلمات بالحركة <span class="trial">تجريبي</span></h3>
+        <p>في صفحة «إشارة» ناطق بيقرا الحروف والكلمات مع بعض. الكلمات محتاجة كتافك تبان في الكاميرا.</p>
+        <div class="words"><span>أهلا</span><span>اسمي</span><span>بخير</span></div>
+        <a href="app.html">جرّبها<svg class="i"><use href="#i-arrow"/></svg></a>
+      </article>
+      <article class="glass" data-reveal style="--d:2">
+        <h3>تحدث: رد على صاحبك الأصم</h3>
+        <p>اتكلم أو اكتب بالعربي، والرد يظهر قدامه بإشارات الحروف، حرف ورا حرف، والجملة مكتوبة تحتها.</p>
+        <p class="fine">المايك محتاج نت: في Chrome صوتك بيروح لخدمة جوجل عشان يتحوّل لنص. لو مش عايز كده، اكتب الرد.</p>
+        <a href="app.html#speak">افتح «تحدث»<svg class="i"><use href="#i-arrow"/></svg></a>
+      </article>
+    </div>
   </div>
 </section>
 
@@ -172,13 +184,10 @@
       <h2 data-reveal style="--d:1">معمول عشان <span class="hl">يتستخدم فعلًا</span></h2>
     </div>
     <div class="bento">
-      <div class="feat glass spot wide" data-reveal style="--d:1"><div class="ic"><svg class="i"><use href="#i-globe"/></svg></div><h3>من المتصفح على طول</h3><p>افتح الصفحة واسمح بالكاميرا. مفيش تسطيب ولا حساب.</p></div>
-      <div class="feat glass spot wide" data-reveal style="--d:2"><div class="ic"><svg class="i"><use href="#i-lock"/></svg></div><h3>الفيديو مش بيخرج من جهازك</h3><p>في نسخة الويب كل التعرّف بيحصل جوه المتصفح. في نسخة الكلاود بنبعت نقط الإيد بس، مش الصورة.</p></div>
-      <div class="feat glass spot" data-reveal style="--d:1"><div class="ic"><svg class="i"><use href="#i-spark"/></svg></div><h3>من غير جوانتي</h3><p>أي كاميرا عادية كفاية. نقط الإيد بتخلي الموديل خفيف وسريع.</p></div>
-      <div class="feat glass spot" data-reveal style="--d:2"><div class="ic"><svg class="i"><use href="#i-target"/></svg></div><h3>ثابت ومش بيرتعش</h3><p>تنعيم للحركة وتصويت على الفريمات، والحرف مش بيتكتب غير لما تثبت عليه.</p></div>
-      <div class="feat glass spot" data-reveal style="--d:3"><div class="ic"><svg class="i"><use href="#i-mic"/></svg></div><h3>صوت عربي</h3><p>صوت المتصفح العربي على طول، أو صوت VoiceTut المصري لو عندك كارت شاشة.</p></div>
-      <div class="feat glass spot wide" data-reveal style="--d:1"><div class="ic"><svg class="i"><use href="#i-cloud"/></svg></div><h3>جاهز للكلاود</h3><p>تصميم على Huawei Cloud: ECS للـ API و ModelArts للموديل و OBS للداتا، عشان كل الأماكن تستخدم نفس الموديل المحدّث.</p></div>
-      <div class="feat glass spot wide" data-reveal style="--d:2"><div class="ic"><svg class="i"><use href="#i-hands"/></svg></div><h3>إنت اللي بتقرر إمتى يتكلم</h3><p>مفيش إنهاء تلقائي. الجملة مش بتتقال غير بعلامة Done بالإيدين ثانية كاملة.</p></div>
+      <div class="feat glass spot wide" data-reveal style="--d:1"><div class="ic"><svg class="i"><use href="#i-globe"/></svg></div><h3>من المتصفح على طول</h3><p>افتح الصفحة واسمح بالكاميرا. مفيش تسطيب ولا حساب ولا جوانتي.</p></div>
+      <div class="feat glass spot wide" data-reveal style="--d:2"><div class="ic"><svg class="i"><use href="#i-lock"/></svg></div><h3>الفيديو مش بيخرج من جهازك</h3><p>التعرّف على الإشارة كله جوه المتصفح. اللي ممكن يخرج هو الصوت: المايك في «تحدث»، وبعض أصوات المتصفح الأونلاين بتبعت نص الجملة.</p></div>
+      <div class="feat glass spot wide" data-reveal style="--d:1"><div class="ic"><svg class="i"><use href="#i-target"/></svg></div><h3>ثابت ومش بيرتعش</h3><p>تنعيم للحركة وتصويت على الفريمات، والحرف مش بيتكتب غير لما تثبت عليه.</p></div>
+      <div class="feat glass spot wide" data-reveal style="--d:2"><div class="ic"><svg class="i"><use href="#i-hands"/></svg></div><h3>إنت اللي بتقرر إمتى يتكلم</h3><p>مفيش إنهاء تلقائي. الجملة تتقال بعلامة Done بالإيدين، بصوت المتصفح العربي أو VoiceTut المصري على لابتوب بكارت شاشة.</p></div>
     </div>
   </div>
 </section>
@@ -192,9 +201,9 @@
       <div class="stat glass" data-reveal style="--d:1"><div class="n" data-count="90.6" data-suffix="%" data-dec="1">90.6%</div><div class="l">دقة الحروف على تسجيلاتنا</div><div class="c">960 عينة، 31 حرف، شخص واحد، جلسة واحدة</div></div>
       <div class="stat glass" data-reveal style="--d:2"><div class="n">14–33 ms</div><div class="l">زمن الفريم على CPU</div><div class="c">MediaPipe + الموديل على لابتوب الفريق، من غير الكاميرا والشبكة؛ بيختلف حسب الجهاز</div></div>
       <div class="stat glass" data-reveal style="--d:3"><div class="n" data-count="31">31</div><div class="l">كلاس للحروف</div><div class="c">مدرّب على landmarks من داتاسيت Kaggle ArSL-No-BackGround-V2</div></div>
-      <div class="stat glass" data-reveal style="--d:4"><div class="n" data-count="4">4</div><div class="l">إشارات تحكم</div><div class="c">Done، space، delete، none، سجلناها بنفسنا</div></div>
+      <div class="stat glass" data-reveal style="--d:4"><div class="n" data-count="3">3</div><div class="l">إشارات تحكم</div><div class="c">Done و space و delete، بالإيدين، سجلناها بنفسنا</div></div>
     </div>
-    <p class="honest" data-reveal><svg class="i"><use href="#i-info"/></svg><span>ملحوظة بأمانة: الـ 90.6% على شخص واحد وفي إضاءة واحدة، فالمستخدمين الجداد ممكن ياخدوا رقم مختلف. الخطوة الجاية: تسجيلات من ناس أكتر، وكلمات كاملة للخدمات اليومية.</span></p>
+    <p class="honest" data-reveal><svg class="i"><use href="#i-info"/></svg><span>ملحوظة بأمانة: الـ 90.6% على شخص واحد وفي إضاءة واحدة، فالمستخدمين الجداد ممكن ياخدوا رقم مختلف. الكلمات (أهلا، اسمي، بخير) تجريبية ومتدربة على شخص واحد، فلسه مفيش رقم دقة ليها. الخطوة الجاية: تسجيلات من ناس أكتر وكلمات أكتر.</span></p>
   </div>
 </section>
 
@@ -218,7 +227,7 @@
     <div class="center">
       <span class="eyebrow" data-reveal>الفريق</span>
       <h2 data-reveal style="--d:1">فريق ناطق، <span class="hl">جامعة المنصورة</span></h2>
-      <p class="lead" data-reveal style="--d:2">مشاركين في مسابقة Huawei ICT Innovation (النسخة الحادية عشر).</p>
+      <p class="lead" data-reveal style="--d:2">مشاركين في مسابقة Huawei ICT Innovation (النسخة الحادية عشرة).</p>
     </div>
     <div class="team-grid">
       <div class="member glass spot" data-reveal style="--d:1"><div class="av">MT</div><b>Mostafa Tamer</b><span>قائد الفريق</span></div>
@@ -241,12 +250,13 @@
 <footer>
   <div class="container">
     <span>© 2026 فريق ناطق · جامعة المنصورة</span>
-    <span>MediaPipe · scikit-learn · Web Speech · Huawei Cloud</span>
+    <span class="contact">للتواصل: <a href="mailto:mostafatamer1211@gmail.com" dir="ltr">mostafatamer1211@gmail.com</a></span>
+    <a class="gh" href="https://github.com/MostafaTamer55/Natiq_Web" target="_blank" rel="noopener">كود الموقع على GitHub</a>
   </div>
 </footer>
 
 <script src="models/letter_poses.js?v=20261225e"></script>
 <script src="js/letter-viewer.js?v=20261225e"></script>
-<script src="js/landing.js?v=20261225i"></script>
+<script src="js/landing.js?v=20261225j"></script>
 </body>
 </html>
