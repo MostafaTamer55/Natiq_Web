@@ -161,6 +161,24 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
 .live .aurora i{animation:none}
 .live .glass,.live .chip,.live .btn,.live .letter-card,.live .toast{backdrop-filter:none}
 .live .letter-card,.live .hud .chip{background:rgba(var(--bg-rgb),.88)}
+/* ---------- ملء الشاشة: الكاميرا على الشاشة كلها، والجملة وأزرارها تحت ---------- */
+.hud-end{display:flex;align-items:flex-start;gap:8px}
+.fs-btn{display:none;align-items:center;gap:7px;pointer-events:auto;cursor:pointer;padding:6px 14px;border-radius:999px;background:rgba(var(--bg-rgb),.85);color:var(--ink);border:1px solid var(--line-2);font:700 13px var(--f-display)}
+.fs-btn:hover{border-color:var(--teal)}
+.live .fs-btn{display:inline-flex}
+.fs-bar{display:none}
+body.fs{overflow:hidden}
+body.fs .aurora,body.fs .grain{display:none}
+body.fs .stage{position:fixed;inset:0;z-index:50;aspect-ratio:auto;border-radius:0;background:var(--bg)}
+body.fs .stage video,body.fs .stage canvas{object-fit:contain}
+body.fs .hud{top:max(12px,env(safe-area-inset-top))}
+body.fs .fs-bar{display:flex;position:absolute;inset-inline:0;bottom:0;z-index:2;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:rgba(var(--bg-rgb),.86);border-top:1px solid var(--line-2)}
+.fs-text{flex:1 1 260px;min-width:0;max-height:3em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font:800 clamp(24px,4vw,44px)/1.5 var(--f-display);color:var(--ink);word-break:break-word}
+.fs-text:empty::before{content:"الجملة هتظهر هنا";color:var(--ink-3);font:500 16px/3 var(--f-body)}
+.fs-actions{display:flex;gap:8px}
+body.fs .letter-card,body.fs .done-ring{bottom:calc(var(--fsbar,90px) + 14px)}
+body.fs .toast{bottom:auto;top:64px;transform:translate(-50%,-12px)}
+body.fs .toast.on{transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -214,7 +232,10 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
         <canvas id="overlay"></canvas>
         <div class="hud">
           <span class="chip" id="modeChip"><span class="dot"></span><span>مستني إيد</span></span>
-          <span class="chip" id="cmdChip" hidden><span class="dot"></span><span></span></span>
+          <span class="hud-end">
+            <span class="chip" id="cmdChip" hidden><span class="dot"></span><span></span></span>
+            <button type="button" class="fs-btn" id="fsBtn" aria-pressed="false"><svg class="i"><use href="#i-full"/></svg><span>ملء الشاشة</span></button>
+          </span>
         </div>
         <div class="letter-card" id="letterCard" hidden>
           <div class="ch" id="letterCh">&nbsp;</div>
@@ -227,6 +248,14 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
           <div class="lbl">Done</div>
         </div>
         <div class="flash" id="flash"></div>
+        <div class="fs-bar">
+          <div class="fs-text" id="fsText"></div>
+          <div class="fs-actions">
+            <button type="button" class="btn primary sm" data-press="sayBtn"><svg class="i"><use href="#i-sound"/></svg>انطق</button>
+            <button type="button" class="btn ghost sm" data-press="spaceBtn"><svg class="i"><use href="#i-space"/></svg>مسافة</button>
+            <button type="button" class="btn ghost sm" data-press="delBtn"><svg class="i"><use href="#i-back"/></svg>امسح</button>
+          </div>
+        </div>
         <div class="start" id="startBox">
           <div class="inner">
             <div class="logo"><i></i><i></i><img src="assets/icon.png" alt=""></div>
@@ -365,6 +394,6 @@ footer{margin-top:24px;color:var(--ink-3);font-size:13px;text-align:center}
 <script src="js/natiq-spell.js?v=20261225e"></script>
 <script src="js/reply.js?v=20261225e"></script>
 <script src="js/vision-worker.js?v=20261225e"></script>
-<script src="js/app.js?v=20261225j"></script>
+<script src="js/app.js?v=20261225o"></script>
 </body>
 </html>
