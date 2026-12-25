@@ -96,12 +96,12 @@
   // فيديو إيد حقيقية من غير خلفية (WebM شفاف). Safari مبيعرضش شفافية WebM، فبياخد MP4 بخلفية غامقة وحواف بتختفي.
   const SAFARI = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
   const canWebm = !SAFARI && vid.canPlayType('video/webm; codecs="vp9"');
-  vid.src = 'assets/demo/' + (canWebm ? 'hand.webm' : 'hand.mp4') + '?v=20261225b';
+  vid.src = 'assets/demo/' + (canWebm ? 'hand.webm' : 'hand.mp4') + '?v=20261225d';
   if (!canWebm) handEl.classList.add('flat');
 
   // كل إشارة في الفيديو بتثبت إمتى (بالثانية)، من حركة الإيد في الفيديو نفسه. true = مسافة قبلها (كلمة جديدة)
-  const TL = [[.41, 'ال'], [1.87, 'س'], [3.62, 'لا'], [5.25, 'م'], [7.37, 'ع', true], [9.37, 'ل'], [10.74, 'ي'], [12.12, 'ك'], [13.99, 'م']];
-  const TYPE_AFTER = .3, DONE_T = 15.1, SPEAK_T = 15.6, SPEAK_END = 17.1;
+  const TL = [[.22, 'ال'], [1.45, 'س'], [2.68, 'لا'], [3.92, 'م'], [5.15, 'ع', true], [6.38, 'ل'], [7.62, 'ي'], [8.85, 'ك'], [10.08, 'م']];
+  const TYPE_AFTER = .3, DONE_T = 11.3, SPEAK_T = 11.8, SPEAK_END = 13.3;
   let shown = -1, typedN = 0, speaking = false, phase = 0;   // phase: 0 كتابة، 1 Done، 2 بيتكلم، 3 خلص
 
   // الصوت جاهز مسبقاً (salam.mp3). المتصفح مبيسمحش بصوت قبل ما الزائر يدوس، فالصوت بيشتغل بعد زرار السماعة
