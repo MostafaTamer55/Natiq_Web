@@ -88,7 +88,7 @@ body.fs .fs-bar{background:rgba(var(--card-rgb),.94)}
 .toggle input:checked{background:var(--c-rust);border-color:var(--c-rust)}
 .toggle input:checked::after{background:var(--white)}
 
-/* برغندي ودهبي على كريمي. وضعين (js/theme.js): الفاتح هو الأساسي، والغامق شريطه والهيرو بتوعه برغندي.
+/* برغندي ودهبي على كريمي. وضعين (js/theme.js): الفاتح هو الأساسي، والغامق برغندي في الموقع كله.
    Primary #641F35 · Secondary #8C3047 · Accent #F4C95D · Background #FFF8F0 · Surface #F8F5EF · Text #3E2C23
    Error #E57373 · Success #6BA368 · Notification #FFD95A. الأحمر والأخضر متغمقين في الكلام على الكريمي عشان يتقروا */
 :root{--c-slate:#3E2C23;--c-rust:#641F35;--c-teal:#8C3047;--c-ruby:#D8B894;--c-amber:#F4C95D;--c-mint:#6BA368;--c-wheat:#F1DFCB;--c-sand:#F8EEE2;--c-ivory:#FFF8F0;
@@ -101,8 +101,8 @@ body{background:var(--c-ivory)}
 .btn.accent{background:var(--c-amber);color:#4A1426}.btn.accent:hover{background:#FFD95A}a.btn.accent{color:#4A1426}
 .ic svg{color:inherit}
 
-/* المساحات البرغندي: كارت الدعوة في الوضعين، والشريط والهيرو في الغامق بس */
-.final .box,html[data-theme=dark] nav .bar,html[data-theme=dark] .hero,html[data-theme=dark] .wrap>header{--c-slate:#FFF8F0;--c-rust:#F4C95D;--c-teal:#F4C95D;--c-ruby:#D8B894;--c-amber:#F4C95D;--c-wheat:#8C3047;--c-sand:#7A2840;--c-ivory:#641F35;
+/* ألوان الغامق: على الصفحة كلها، وكارت الدعوة بياخدها في الوضعين */
+.final .box,html[data-theme=dark],html[data-theme=dark] nav .bar,html[data-theme=dark] .hero,html[data-theme=dark] .wrap>header{--c-slate:#FFF8F0;--c-rust:#F4C95D;--c-teal:#F4C95D;--c-ruby:#D8B894;--c-amber:#F4C95D;--c-wheat:#8C3047;--c-sand:#7A2840;--c-ivory:#641F35;
   --c-slate-rgb:255,248,240;--c-rust-rgb:244,201,93;--c-teal-rgb:244,201,93;--c-ruby-rgb:216,184,148;--c-amber-rgb:244,201,93;--c-wheat-rgb:140,48,71;--c-ivory-rgb:100,31,53;
   --white:#641F35;--bg-rgb:74,20,38;--card-rgb:74,20,38;--line-rgb:255,248,240;--line:rgba(255,248,240,.18);--line-2:rgba(255,248,240,.34);
   --bg:#641F35;--ink:#FFF8F0;--ink-2:#F8E6D3;--ink-3:#E3C5B4;--cream:#FFF8F0;
@@ -175,8 +175,8 @@ html:not([data-theme=dark]) .hero p.tagline b,html:not([data-theme=dark]) .kick{
 html:not([data-theme=dark]) .stage .hand-vid::before{background:radial-gradient(circle,#FBE3C6 0 60%,rgba(251,227,198,0) 61%)}
 html:not([data-theme=dark]) .stage .ring{border-color:#E3C39A}
 html:not([data-theme=dark]) .stage :is(.pred,.sentence,.done:not(.on),.snd){background:rgba(255,255,255,.94);border-color:#EAD9CD}
-.hero .tabs{background:#fff;box-shadow:0 -10px 40px -18px rgba(100,31,53,.25)}
-.hero .tab.on,.hero .tab:hover,.hero .tab:focus-visible{background:#FDF3E6}
+html:not([data-theme=dark]) .hero .tabs{background:#fff;box-shadow:0 -10px 40px -18px rgba(100,31,53,.25)}
+html:not([data-theme=dark]) :is(.tab.on,.tab:hover,.tab:focus-visible){background:#FDF3E6}
 html:not([data-theme=dark]) .stage .demo-tag{background:rgba(255,255,255,.8)}
 @media (max-width:640px){.wrap>header{flex-wrap:nowrap}.wrap>header .brand{min-width:0}}
 @media (max-width:860px){html .hero.hero{background-size:260% 100%;background-position:100% 0}}
@@ -186,3 +186,27 @@ h1,h2{text-wrap:balance}
 /* التدريج بيتقص على حدود السطر، فنوسّعه عشان الهمزة والنقط ماتتقصش */
 .hl,.hero h1 .grad{padding-block:.35em}
 .hero h1 .grad{margin-block:-.35em}
+
+/* الوضع الغامق على باقي الصفحة: خلفية #5E1B31 زي الهيرو · كروت #702741 · عناوين #FFF8F0 · كلام #F8E6D3 · دهبي للتأكيد */
+html[data-theme=dark]{--c-ivory:#5E1B31;--c-ivory-rgb:94,27,49;--c-sand:#521629;--bg:#5E1B31;--bg-rgb:94,27,49;--white:#702741;--card-rgb:112,39,65;--card-2:#5E1B31;--card-solid:#702741;
+  --good:#A5D6A0;--good-rgb:165,214,160;--warn:#FFD95A;--bad:#FF9C9C;--shadow:0 22px 50px -26px rgba(0,0,0,.55),0 3px 14px rgba(0,0,0,.14);color-scheme:dark}
+html[data-theme=dark] :is(h1,h2,h3,.stat .n){color:#FFF8F0}
+html[data-theme=dark] :is(.glass:not(header):not(.box):not(.done),.step small,.alpha button:not(.on),textarea,input:not([type=checkbox]),select){background:#702741;border-color:rgba(255,248,240,.16)}
+html[data-theme=dark] :is(textarea,input:not([type=checkbox]),select){color:#FFF8F0}
+html[data-theme=dark] ::placeholder{color:#E3C5B4}
+html[data-theme=dark] .ic:not(.done .ic){background:rgba(244,201,93,.14);color:#F4C95D;border-color:transparent}
+html[data-theme=dark] h2 .hl{background-image:linear-gradient(270deg,#FFD95A,#F4C95D 60%,#F0B94A)}
+html[data-theme=dark] .btn.primary:hover{background:#FFD95A}
+html[data-theme=dark] .btn.ghost{background:transparent;color:#FFF8F0;border-color:rgba(244,201,93,.6)}
+html[data-theme=dark] .btn.ghost:hover,html[data-theme=dark] .alpha button:not(.on):hover{background:rgba(244,201,93,.16);color:#FFF8F0}
+html[data-theme=dark] .modes button[aria-pressed=true]{color:#4A1426}
+html[data-theme=dark] .tabs{background:#4A1426;box-shadow:0 -10px 40px -18px rgba(0,0,0,.5)}
+html[data-theme=dark] .tab{color:#FFF8F0;border-color:rgba(255,248,240,.14)}
+html[data-theme=dark] .tab small{color:#E3C5B4}html[data-theme=dark] .tab .n{color:#E3C5B4}
+html[data-theme=dark] :is(.tab.on,.tab:hover,.tab:focus-visible){background:#702741}
+html[data-theme=dark] .tab.on .n{color:#F4C95D}
+html[data-theme=dark] .viz{background:linear-gradient(170deg,#8C3047,#702741)}
+html[data-theme=dark] .skel path{stroke:#FFF8F0}html[data-theme=dark] .skel circle{fill:#F4C95D;stroke:#4A1426}html[data-theme=dark] .skel circle.tip{fill:#FFF8F0;stroke:#F4C95D}
+html[data-theme=dark] .final .box{background:linear-gradient(100deg,#7A2840,#8C3047 45%,#A23A54)}
+html[data-theme=dark] footer{background:#3E0F1F}html[data-theme=dark] body>.wrap>footer{background:none}
+html[data-theme] .final .box,html[data-theme] .wrap>header,html:not([data-theme=dark]) .final .box{background-origin:border-box}
