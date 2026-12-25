@@ -83,7 +83,7 @@
   // ---------------- «اسمعها» في خطوة الصوت ----------------
   const hear = $('#hear');
   if (hear) {
-    const box = hear.closest('.say4'), a = new Audio('assets/demo/salam.mp3?v=20261225j'); a.preload = 'none';
+    const box = hear.closest('.say4'), a = new Audio('assets/demo/salam.mp3?v=20261225m'); a.preload = 'none';
     const off = () => box.classList.remove('on');
     hear.addEventListener('click', () => { a.currentTime = 0; a.play().then(() => box.classList.add('on')).catch(off); });
     a.addEventListener('ended', off); a.addEventListener('pause', off);
@@ -104,7 +104,7 @@
 
   // كل إشارة في الفيديو بتثبت إمتى (بالثانية)، من حركة الإيد في الفيديو نفسه. true = مسافة قبلها (كلمة جديدة)
   const TL = [[.62, 'ال'], [1.95, 'س'], [4.04, 'لا'], [5.7, 'م'], [8.12, 'ع', true], [9.41, 'ل'], [10.49, 'ي'], [10.7, 'ك'], [12.87, 'م']];
-  const TYPE_AFTER = .3, DONE_T = 13.85, SPEAK_T = 14.3, SPEAK_END = 15.85;
+  const TYPE_AFTER = .3, DONE_T = 13.85, SPEAK_T = 14.3, SPEAK_END = 15.3;
   let shown = -1, typedN = 0, speaking = false, phase = 0;   // phase: 0 كتابة، 1 Done، 2 بيتكلم، 3 خلص
 
   // الصوت جاهز مسبقاً (salam.mp3). المتصفح مبيسمحش بصوت قبل ما الزائر يدوس، فالصوت بيشتغل بعد زرار السماعة
@@ -112,7 +112,7 @@
   sndBtn.addEventListener('click', () => {
     soundOn = !soundOn; sndBtn.setAttribute('aria-pressed', soundOn);
     sndBtn.setAttribute('aria-label', soundOn ? 'اقفل صوت العرض' : 'شغّل صوت العرض'); sndBtn.title = soundOn ? 'اقفل الصوت' : 'شغّل الصوت';
-    if (soundOn && !voice) { voice = new Audio('assets/demo/salam.mp3?v=20261225e'); voice.preload = 'auto'; voice.load(); }
+    if (soundOn && !voice) { voice = new Audio('assets/demo/salam.mp3?v=20261225m'); voice.preload = 'auto'; voice.load(); }
     if (!soundOn && voice) voice.pause();
   });
   function sayIt() { if (soundOn && voice) { voice.currentTime = 0; voice.play().catch(() => {}); } }
