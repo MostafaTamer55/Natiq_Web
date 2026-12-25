@@ -88,9 +88,53 @@ body.fs .fs-bar{background:rgba(var(--card-rgb),.94)}
 .toggle input:checked{background:var(--c-rust);border-color:var(--c-rust)}
 .toggle input:checked::after{background:var(--white)}
 
-/* برغندي: ألوان غامقة فوق الكريمي. عشان ترجع للكريمي اعمل revert للـ commit ده */
-:root{--c-slate:#FFF3E6;--c-rust:#F2CC8F;--c-teal:#E07A5F;--c-ruby:#81B29A;--c-amber:#F2CC8F;--c-mint:#FFE3B5;--c-wheat:#5A2634;--c-sand:#451A26;--c-ivory:#2A0F16;--c-slate-rgb:255,243,230;--c-rust-rgb:242,204,143;--c-teal-rgb:224,122,95;--c-ruby-rgb:129,178,154;--c-amber-rgb:242,204,143;--c-wheat-rgb:90,38,52;--c-ivory-rgb:42,15,22;--white:#36141D;--bg-rgb:42,15,22;--card-rgb:69,26,38;--line-rgb:255,243,230;--line:rgba(var(--line-rgb),.13);--line-2:rgba(var(--line-rgb),.25);--card-solid:#451A26;--card-2:#5A2634;--ink:#FFF3E6;--ink-2:#E8CFC0;--ink-3:#B59291;--cream:#FFF3E6;--good:#4ED19A;--good-rgb:78,209,154;--warn:#F5C04A;--bad:#FF6B6B;--shadow:0 22px 60px -24px rgba(0,0,0,.55);color-scheme:dark}
-footer{background:rgba(0,0,0,.35);color:var(--ink-2)}footer a,footer a.gh,footer .contact a,footer .container,footer span{color:var(--ink-2)}
-.skel path{stroke:var(--cream)}.skel circle{stroke:var(--cream)}
-.done-ring .lbl{color:var(--ink)}body.fs .stage{background:var(--c-ivory)}
-.glass{border-color:var(--line)}.viz{border-color:var(--line)}
+/* برغندي ودهبي على كريمي: الصفحة فاتحة، والشريط والهيرو وآخر دعوة والفوتر برغندي.
+   Primary #641F35 · Secondary #8C3047 · Accent #F4C95D · Background #FFF8F0 · Surface #F8F5EF · Text #3E2C23
+   Error #E57373 · Success #6BA368 · Notification #FFD95A. الأحمر والأخضر متغمقين في الكلام على الكريمي عشان يتقروا */
+:root{--c-slate:#3E2C23;--c-rust:#641F35;--c-teal:#8C3047;--c-ruby:#D8B894;--c-amber:#F4C95D;--c-mint:#6BA368;--c-wheat:#F1DFCB;--c-sand:#F8EEE2;--c-ivory:#FFF8F0;
+  --c-slate-rgb:62,44,35;--c-rust-rgb:100,31,53;--c-teal-rgb:140,48,71;--c-ruby-rgb:216,184,148;--c-amber-rgb:244,201,93;--c-wheat-rgb:241,223,203;--c-ivory-rgb:255,248,240;
+  --line-rgb:100,31,53;--line:rgba(100,31,53,.14);--line-2:rgba(100,31,53,.3);--card-2:#F8F5EF;
+  --ink-2:#5F4437;--ink-3:#7A5D4F;--on-a:#FFF8F0;--on-b:#FFF8F0;--violet:#8C3047;--good-rgb:107,163,104;--good:#3F7A3C;--warn:#8A5A00;--bad:#B3363F;
+  --shadow:0 22px 50px -26px rgba(100,31,53,.28),0 3px 14px rgba(100,31,53,.06)}
+body{background:var(--c-ivory)}
+.aurora{display:none}
+.btn.accent{background:var(--c-amber);color:#4A1426}.btn.accent:hover{background:#FFD95A}a.btn.accent{color:#4A1426}
+.ic svg{color:inherit}
+
+nav .bar,.hero,.final .box,.wrap>header{--c-slate:#FFF8F0;--c-rust:#F4C95D;--c-teal:#F4C95D;--c-ruby:#D8B894;--c-amber:#F4C95D;--c-wheat:#8C3047;--c-sand:#7A2840;--c-ivory:#641F35;
+  --c-slate-rgb:255,248,240;--c-rust-rgb:244,201,93;--c-teal-rgb:244,201,93;--c-ruby-rgb:216,184,148;--c-amber-rgb:244,201,93;--c-wheat-rgb:140,48,71;--c-ivory-rgb:100,31,53;
+  --white:#641F35;--bg-rgb:74,20,38;--card-rgb:74,20,38;--line-rgb:255,248,240;--line:rgba(255,248,240,.18);--line-2:rgba(255,248,240,.34);
+  --bg:#641F35;--ink:#FFF8F0;--ink-2:#F8E6D3;--ink-3:#E3C5B4;--cream:#FFF8F0;
+  --a-rgb:244,201,93;--teal:#F4C95D;--teal-2:#FFD95A;--a-hi:#FFD95A;--a-hi2:#FFD95A;--on-a:#4A1426;--teal-soft:rgba(244,201,93,.14);--teal-glow:rgba(0,0,0,.35);
+  --b-rgb:244,201,93;--orange:#F4C95D;--b-2:#FFD95A;--b-hi:#FFF8F0;--on-b:#4A1426;--orange-glow:rgba(0,0,0,.35);--violet:#FFD95A;--violet-2:#FFD95A;color:var(--ink)}
+.btn.primary{color:var(--on-a)}a.btn.primary{color:var(--on-a)}
+.hero .btn.primary:hover,nav .btn.primary:hover,.final .btn.primary:hover{background:#FFD95A}
+nav.scrolled .bar{background:rgba(100,31,53,.94);border-color:rgba(244,201,93,.22)}
+nav .links a.active{color:#F4C95D}
+.hero{background:radial-gradient(46% 62% at 76% 56%,rgba(140,48,71,.95),rgba(140,48,71,.35) 62%,transparent 75%),linear-gradient(115deg,#4A1426,#641F35 48%,#7A2840)}
+.hero h1 .w:not(.grad){color:#FFF8F0}
+.hero h1 .grad,.final h2 .hl{background-image:linear-gradient(270deg,#FFD95A,#F4C95D 60%,#F0B94A)}
+.hero p.tagline b{color:#F4C95D}
+.stage .hand-vid::before{background:radial-gradient(circle,rgba(140,48,71,.9) 0 52%,rgba(140,48,71,.4) 62%,transparent 71%)}
+.stage .hand-vid video{filter:drop-shadow(0 26px 30px rgba(0,0,0,.3))}
+.stage .done.on{color:#4A1426}
+.hero .btn.ghost,.final .btn.ghost{background:transparent;color:#FFF8F0;border-color:rgba(244,201,93,.6)}
+.hero .btn.ghost:hover{background:rgba(244,201,93,.14)}
+/* التابات كارت كريمي على البرغندي */
+.tabs{background:#FFF8F0}
+.tab{background:none;border-color:rgba(100,31,53,.14);color:#641F35}
+.tab b{opacity:1}.tab small{color:#5F4437}.tab .n{color:#8C3047}
+.tab.on,.tab:hover,.tab:focus-visible{background:#fff}
+.tab.on .n{color:#641F35}.tab.on .n::after{background:#F4C95D}
+
+h2 .hl{background-image:linear-gradient(90deg,#641F35,#8C3047 60%,#B0425C)}
+.viz{background:linear-gradient(170deg,#fff,#F1DFCB)}
+.skel path{stroke:#8C3047}.skel circle{fill:#641F35;stroke:#fff}.skel circle.tip{fill:#F4C95D;stroke:#641F35}
+.final .box::before{display:none}
+.final .box{background:linear-gradient(100deg,#5A1A2F,#641F35 45%,#8C3047);border-color:transparent}
+footer{background:#4A1426}footer .container,footer span{color:#F8E6D3}footer a,footer a.gh,footer .contact a{color:#F4C95D}
+.wrap>header{background:linear-gradient(100deg,#5A1A2F,#641F35 55%,#8C3047);border-color:transparent}
+.brand span{color:var(--ink-2)}
+.modes button[aria-pressed=true]{color:#FFF8F0}
+.done-ring .lbl{color:#FFF8F0}
+body.fs .stage{background:#2B0D17}

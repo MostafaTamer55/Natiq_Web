@@ -409,7 +409,7 @@
       ctx.stroke();
       for (let i = 0; i < pts.length; i++) {
         ctx.beginPath(); ctx.arc(pts[i][0] * W, pts[i][1] * H, i === 0 ? W / 160 : W / 240, 0, 7);
-        ctx.fillStyle = i % 4 === 0 && i ? '#E07A5F' : '#FFE3B5'; ctx.fill();
+        ctx.fillStyle = i % 4 === 0 && i ? '#F4C95D' : '#FFF8F0'; ctx.fill();
       }
     }
   }
@@ -429,8 +429,8 @@
     ctx.save();
     ctx.translate(x, y); ctx.scale(-1, 1);               // الكانفاس معكوس زي المراية، فنعكس الحرف تاني
     ctx.beginPath(); ctx.arc(0, 0, r, 0, 2 * Math.PI);
-    ctx.fillStyle = 'rgba(42,15,22,.82)'; ctx.fill();
-    ctx.lineWidth = 3 / s; ctx.strokeStyle = sure ? '#F2CC8F' : 'rgba(242,204,143,.45)'; ctx.stroke();
+    ctx.fillStyle = 'rgba(74,20,38,.85)'; ctx.fill();
+    ctx.lineWidth = 3 / s; ctx.strokeStyle = sure ? '#F4C95D' : 'rgba(244,201,93,.45)'; ctx.stroke();
     ctx.fillStyle = sure ? '#FFF3E6' : 'rgba(255,243,230,.65)';
     ctx.font = `800 ${r * (text.length > 1 ? 1.1 : 1.35)}px Kufam, Cairo, "IBM Plex Sans Arabic", sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.direction = 'rtl';
