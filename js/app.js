@@ -432,7 +432,7 @@
     ctx.fillStyle = 'rgba(74,20,38,.85)'; ctx.fill();
     ctx.lineWidth = 3 / s; ctx.strokeStyle = sure ? '#F4C95D' : 'rgba(244,201,93,.45)'; ctx.stroke();
     ctx.fillStyle = sure ? '#FFF3E6' : 'rgba(255,243,230,.65)';
-    ctx.font = `800 ${r * (text.length > 1 ? 1.1 : 1.35)}px Kufam, Cairo, "IBM Plex Sans Arabic", sans-serif`;
+    ctx.font = `800 ${r * (text.length > 1 ? 1.1 : 1.35)}px Cairo, "IBM Plex Sans Arabic", sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.direction = 'rtl';
     const t = ctx.measureText(text);                     // توسيط الحرف على شكله الفعلي
     ctx.fillText(text, 0, (t.actualBoundingBoxAscent - t.actualBoundingBoxDescent) / 2);
