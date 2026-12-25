@@ -44,7 +44,7 @@ M:\AI\innov\Hand Sign Project\natiq-repo\Natiq\.venv\Scripts\python.exe web\tool
 المتغيرات: `NATIQ_SPEAKER` (افتراضي Ahmed)، `NATIQ_TTS_STEPS` (افتراضي 12)، `NATIQ_TTS_PORT` (افتراضي 5005)، `NATIQ_OPEN=0` عشان مايفتحش المتصفح.
 
 ### من نسخة مستضافة (GitHub Pages)
-الصفحة المستضافة (https) تقدر تكلم السيرفر على `http://127.0.0.1:5005` في Chrome و Edge: شغّل السيرفر الأول، وأول مرة لو المتصفح سأل عن "الوصول للأجهزة على الشبكة المحلية" اختار Allow. في Brave اقفل Shields للموقع. Safari مابيسمحش بده.
+الصفحة المستضافة (https) تقدر تكلم السيرفر على `http://127.0.0.1:5005` في Chrome و Edge: شغّل السيرفر الأول، وأول مرة لو المتصفح سأل عن "الوصول للأجهزة على الشبكة المحلية" اختار Allow. في Brave ضيف الموقع في `brave://settings/content/localhostAccess` (أو اقفل Shields). لو السيرفر لسه بيحمّل، الصفحة بتعيد المحاولة كل 4 ثواني لو الإذن موجود. Safari مابيسمحش بده.
 
 ## بعد إعادة تدريب الموديلات (نوت بوك 03)
 
