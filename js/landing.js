@@ -102,11 +102,20 @@
   const chEl = $('#demoCh'), confEl = $('#demoConf'), txtEl = $('#demoTxt'), sentEl = $('#demoSentence'), doneEl = $('#demoDone');
   const vid = $('#demoVid'), handEl = $('#demoHand');
 
-  // فيديو إيد حقيقية من غير خلفية (WebM شفاف). Safari مبيعرضش شفافية WebM، فبياخد MP4 بخلفية غامقة وحواف بتختفي.
+  // فيديو إيد حقيقية من غير خلفية (WebM شفاف). Safari مبيعرضش شفافية WebM، فبياخد MP4 بخلفية من لون الصفحة وحواف بتختفي.
   const SAFARI = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
   const canWebm = !SAFARI && vid.canPlayType('video/webm; codecs="vp9"');
-  vid.src = 'assets/demo/' + (canWebm ? 'hand.webm' : 'hand-light.mp4') + '?v=20261225r';
-  if (!canWebm) handEl.classList.add('flat');
+  const demoSrc = () => 'assets/demo/' + (canWebm ? 'hand.webm' : document.documentElement.dataset.theme === 'dark' ? 'hand-dark.mp4' : 'hand-light.mp4') + '?v=20261225u';
+  vid.src = demoSrc();
+  if (!canWebm) {
+    handEl.classList.add('flat');
+    // خلفية الـ MP4 لازم تمشي مع لون الصفحة، ونكمّل من نفس الثانية
+    document.documentElement.addEventListener('themechange', () => {
+      const src = demoSrc(); if (vid.getAttribute('src') === src) return;
+      const t = vid.currentTime, playing = !vid.paused;
+      vid.src = src; vid.currentTime = t; if (playing) vid.play().catch(() => {});
+    });
+  }
 
   // كل إشارة في الفيديو بتثبت إمتى (بالثانية)، من حركة الإيد في الفيديو نفسه. true = مسافة قبلها (كلمة جديدة)
   const TL = [[.62, 'ال'], [1.95, 'س'], [4.04, 'لا'], [5.7, 'م'], [8.12, 'ع', true], [9.41, 'ل'], [10.49, 'ي'], [10.7, 'ك'], [12.87, 'م']];
