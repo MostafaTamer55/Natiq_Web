@@ -76,6 +76,15 @@
   let arVoice = null;
   function pickVoice() { const v = (speechSynthesis.getVoices() || []).filter(v => /^ar/i.test(v.lang)); arVoice = v.find(x => /EG/i.test(x.lang)) || v[0] || null; }
   if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', pickVoice); }
+  // صوت جاهز لاسم كل حرف (assets/letters-audio/<الحرف>.mp3)، ولو الملف مش موجود نرجع لصوت المتصفح
+  const SND_DIR = 'assets/letters-audio/', SND_V = '?v=20261229c';
+  const player = new Audio();
+  function sayLetter(key) {
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    player.onerror = () => say(L[key].name);
+    player.src = SND_DIR + key + '.mp3' + SND_V;
+    player.play().catch(e => { if (e && e.name === 'NotSupportedError') say(L[key].name); });
+  }
   function say(text) {
     if (!('speechSynthesis' in window)) return;
     speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text);
@@ -263,10 +272,11 @@
       setTimeout(() => $('.lv-x').focus({ preventScroll: true }), 30);
     }
     show(key);
-    if (!opts || opts.speak !== false) say(L[key].name);
+    if (!opts || opts.speak !== false) sayLetter(key);
   }
   function close() {
     if (!open) return;
+    player.pause();
     root.classList.remove('in'); open = false;
     document.documentElement.classList.remove('lv-lock');
     setTimeout(() => { if (!open) root.hidden = true; }, reduce ? 0 : 320);
@@ -276,7 +286,7 @@
   // ---------------- events ----------------
   root.addEventListener('click', e => { if (e.target.closest('[data-close]')) close(); });
   $('#lvReplay').addEventListener('click', () => show(cur, true));
-  $('#lvSay').addEventListener('click', () => cur && say(L[cur].name));
+  $('#lvSay').addEventListener('click', () => cur && sayLetter(cur));
   $('#lvMirror').addEventListener('click', e => { mirror = !mirror; e.currentTarget.setAttribute('aria-pressed', String(mirror)); e.currentTarget.classList.toggle('on', mirror); photo.classList.toggle('mirror', mirror); });
   $('#lvPrev').addEventListener('click', () => step(-1));
   $('#lvNext').addEventListener('click', () => step(1));
