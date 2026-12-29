@@ -26,7 +26,7 @@
     CCONF: 0.5, CVOTE_N: 8, CVOTE_MIN: 5,
     CMD_HOLD_S: 0.15,                 // الأمر لازم يثبت 0.15 ث قبل ما يتنفذ
     DEL_REPEAT_S: 1.0,                // لو فضلت ماسك delete: يمسح حرف كل ثانية (كان كل 12 فريم = أسرع بكتير على جهاز سريع)
-    DONE_CONF: 0.8, DONE_HOLD: 1.0, GRACE: 0.5, SPACE_T: 1.5,
+    DONE_CONF: 0.8, DONE_HOLD: 1.0, GRACE: 0.5,
     SAY_DEDUP_S: 3.0,
   };
 
@@ -123,7 +123,7 @@
       this.lastSay = { text: null, t: -1e9 };
       this.lastShake = -1e9;
     }
-    /** إيد مرفوعة بس مش بنقرا حروف دلوقتي (لسه عاملة كلمة): مفيش حرف ولا مسافة */
+    /** إيد مرفوعة بس مش بنقرا حروف دلوقتي (لسه عاملة كلمة): مفيش حرف */
     hold(now) {
       this.lastHand = now; this.dbg = '';
       this.votes = []; this.cvotes = []; this.wrist = []; this.smooth = null; this.lastLbl = null; this.clast = null;
@@ -211,7 +211,6 @@
         this.votes = []; this.cvotes = []; this.wrist = []; this.smooth = null;
         this.lastLbl = null; this.clast = null; this.cmdSince = 0; this.cmdFired = 0; this.cmdLast = 0;
         this.doneSince = null; this.doneFired = false; this.doneProgress = 0;
-        if (now - this.lastHand > o.SPACE_T && this.text && !this.text.endsWith(' ')) { this.text += ' '; ev.added = ' '; }
       }
 
       // تجهيز الصوت بدري: لما توقف حروف (إيدين مرفوعين أو مفيش إيد ثانية)

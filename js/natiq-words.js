@@ -234,24 +234,28 @@
   // ---------------- دمج الحروف والكلمات في جملة واحدة (نفس Merge في natiq_words_live.py بتاع النوت بوك) ----------------
   /**
    * أول ما الإيد تترفع بنحفظ الجملة. لو الإشارة طلعت كلمة بنرجع للجملة المحفوظة ونضيف الكلمة، فأي حروف
-   * اتكتبت بالغلط وسط الحركة بتتشال، والحروف بتستنى لحد ما الإيد تنزل. الكلمة بتتقبل في أول FIRST_S ثواني
-   * من رفع الإيد بس، عشان التهجّي الطويل مايتقلبش كلمة.
+   * اتكتبت بالغلط وسط الحركة بتتشال، والحروف بتستنى لحد ما الإيد تنزل. الكلمة بتتقبل في أي وقت والإيد
+   * مرفوعة: لو بعد أول FIRST_S ثواني، بنشيل بس اللي اتكتب في آخر LOOKBACK ثانية (حركة الكلمة نفسها).
    */
   class Merge {
-    constructor(firstS = 3.5) { this.firstS = firstS; this.before = new Map(); this.reset(); }
-    reset() { this.snap = null; this.since = null; this.blocked = false; }
+    constructor(firstS = 3.5, lookback = 2.5) { this.firstS = firstS; this.lookback = lookback; this.before = new Map(); this.reset(); }
+    reset() { this.log = []; this.since = null; this.blocked = false; }
     /** كل فريم قبل الحروف. raisedSince من WordsEngine */
-    frame(raisedSince, text) {
-      if (raisedSince === null) this.reset();
-      else if (raisedSince !== this.since) { this.snap = text; this.since = raisedSince; this.blocked = false; }
+    frame(raisedSince, text, now) {
+      if (raisedSince === null) return this.reset();
+      if (raisedSince !== this.since) { this.log = [[now, text]]; this.since = raisedSince; this.blocked = false; }
+      else if (text !== this.log[this.log.length - 1][1]) this.log.push([now, text]);
     }
     /** الجملة اتغيرت بإيد المستخدم (زرار، كيبورد، أمر بالإيدين): دي الجملة اللي نبني عليها */
-    sync(text) { if (this.since !== null) this.snap = text; }
+    sync(text) { if (this.since !== null) this.log = [[-Infinity, text]]; }
     /** بيرجع الجملة الجديدة، أو null لو الكلمة متتقبلش */
     addWord(word, now) {
-      if (this.since === null || this.blocked || now - this.since > this.firstS) return null;
-      const out = (this.snap.trimEnd() + ' ' + word).trimStart() + ' ';
-      this.before.set(out.trimEnd(), this.snap); this.blocked = true;
+      if (this.since === null) return null;
+      const cut = now - this.since <= this.firstS ? -Infinity : now - this.lookback;
+      let base = this.log[0][1];
+      for (const [t, text] of this.log) if (t <= cut) base = text;
+      const out = (base.trimEnd() + ' ' + word).trimStart() + ' ';
+      this.before.set(out.trimEnd(), base); this.blocked = true; this.log = [[-Infinity, out]];
       return out;
     }
     /** مسح: الكلمة كلها لو كانت آخر حاجة اتكتبت، غير كده آخر حرف */

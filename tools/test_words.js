@@ -33,7 +33,7 @@ const words = json.labels.filter(l => !W.SILENT.has(l));
 let total = 0, right = 0, extra = 0;
 for (let i = 20; i < 30; i++) {
   const e = new W.WordsEngine(json), m = new W.Merge(), got = []; let t = 0;
-  const play = (frames, secs) => { const n = Math.round(secs * 20); for (let k = 0; k < n; k++) { t += 0.05; const r = e.step(frames[Math.min(29, Math.floor(k * 30 / n))], t); m.frame(e.raisedSince, ''); if (r.word && m.addWord(r.word, t)) got.push(r.word); } };
+  const play = (frames, secs) => { const n = Math.round(secs * 20); for (let k = 0; k < n; k++) { t += 0.05; const r = e.step(frames[Math.min(29, Math.floor(k * 30 / n))], t); m.frame(e.raisedSince, '', t); if (r.word && m.addWord(r.word, t)) got.push(r.word); } };
   const order = words.slice(i % words.length).concat(words.slice(0, i % words.length));
   play(clip('idle', i), 2.5);
   for (const w of order) {
@@ -57,13 +57,21 @@ for (let i = 20; i < 23; i++) for (const a of words) for (const b of words) if (
 }
 console.log(`back-to-back pairs without rest: ${tr}/${tn} exact`);
 
+// 3ب+) كلمة متأخرة: الإيد مرفوعة من زمان -> تتقبل، واللي اتكتب قبل حركتها بكتير يفضل
+{
+  const m = new W.Merge();
+  m.frame(1, '', 1); m.frame(1, 'ك', 2); m.frame(1, 'كت', 6); m.frame(1, 'كتس', 9);
+  assert.strictEqual(m.addWord('أهلا', 10), 'كت أهلا ');          // 'س' اتكتبت وسط الحركة
+  assert.strictEqual(m.addWord('بخير', 13), 'كت أهلا بخير ');     // كلمة تانية من غير ما ينزل إيده
+}
+
 // 3ج) حروف وكلمات مع بعض: Holistic بطيء (4 و 10 فريم/ث) وحرف غلط وسط الحركة لازم يتشال
 for (const fps of [4, 10]) {
   let ok = 0, n = 0;
   for (let i = 20; i < 30; i++) {
     const e = new W.WordsEngine(json), m = new W.Merge(); let s = 'كتاب ', t = 0;
     const play = (c, secs, junk) => { const N = Math.round(secs * fps); for (let k = 0; k < N; k++) {
-      t += 1 / fps; const r = e.step(c[Math.min(29, Math.floor(k * 30 / N))], t); m.frame(e.raisedSince, s);
+      t += 1 / fps; const r = e.step(c[Math.min(29, Math.floor(k * 30 / N))], t); m.frame(e.raisedSince, s, t);
       if (r.word) s = m.addWord(r.word, t) ?? s;
       if (junk && k === Math.floor(N * 0.6) && !m.blocked && e.raisedSince !== null) s += junk;
     } };
