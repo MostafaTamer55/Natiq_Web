@@ -27,15 +27,15 @@ assert.strictEqual(e.text, 'اا', 'repeat after 1s');
 // 3) ثقة ضعيفة -> مفيش حرف
 e.sign = mlpFor('Beh', 0.4); run(1.0, () => [hand()]);
 assert.strictEqual(e.text, 'اا', 'low conf ignored');
-// 4) شيل الإيد 1.6 ثانية -> مسافة
+// 4) شيل الإيد 1.6 ثانية -> مفيش مسافة لوحدها
 run(1.6, () => []);
-assert.strictEqual(e.text, 'اا ', 'space after 1.5s no hand');
+assert.strictEqual(e.text, 'اا', 'no automatic space');
 // 5) ب بثقة عالية
 e.sign = mlpFor('Beh', 0.9); run(0.4, () => [hand()]);
-assert.strictEqual(e.text, 'اا ب');
+assert.strictEqual(e.text, 'ااب');
 // 6) هزة -> مابتمسحش ومابتكتبش حرف (المسح بإشارة delete بس)
 let k = 0; run(0.5, () => [hand(0.3 + ((k++ % 2) ? 0.4 : 0))]);
-assert.ok(e.text.startsWith('اا ب') && e.text.length <= 'اا ب'.length + 1, 'shake must not delete, got ' + JSON.stringify(e.text));
+assert.ok(e.text.startsWith('ااب') && e.text.length <= 'ااب'.length + 1, 'shake must not delete, got ' + JSON.stringify(e.text));
 const afterShake = e.text;
 // 7) Done بثقة 0.7 (أقل من 0.8) ثانيتين -> مفيش كلام
 run(0.6, () => []); e.ctrl = rfFor('Done', 0.7);
