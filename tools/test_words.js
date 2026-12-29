@@ -65,6 +65,16 @@ console.log(`back-to-back pairs without rest: ${tr}/${tn} exact`);
   assert.strictEqual(m.addWord('بخير', 13), 'كت أهلا بخير ');     // كلمة تانية من غير ما ينزل إيده
 }
 
+// 3ب++) بعد الكلمة الحروف ترجع من غير ما ينزل إيده: لما شكل الإيد يتغير، أو بعد 6 ثواني
+{
+  const A = new Array(42).fill(0), B = new Array(42).fill(0.3), jit = A.map((v, i) => (i % 2 ? 0.03 : -0.03));
+  const m = new W.Merge(), start = () => { m.frame(1, '', 1, A); m.addWord('أهلا', 2); };
+  const play = (shape, from, to) => { for (let t = from; t < to; t += 0.1) m.frame(1, 'أهلا ', t, shape); };
+  start(); play(A, 2.05, 3.5); play(jit, 3.5, 4); assert.ok(m.blocked, 'end pose stays blocked');
+  play(B, 4, 4.3); assert.ok(!m.blocked, 'new shape frees letters');
+  m.reset(); start(); play(A, 2.05, 7.9); assert.ok(m.blocked); play(A, 7.9, 8.3); assert.ok(!m.blocked, 'freed after 6 s');
+}
+
 // 3ج) حروف وكلمات مع بعض: Holistic بطيء (4 و 10 فريم/ث) وحرف غلط وسط الحركة لازم يتشال
 for (const fps of [4, 10]) {
   let ok = 0, n = 0;

@@ -234,17 +234,31 @@
   // ---------------- دمج الحروف والكلمات في جملة واحدة (نفس Merge في natiq_words_live.py بتاع النوت بوك) ----------------
   /**
    * أول ما الإيد تترفع بنحفظ الجملة. لو الإشارة طلعت كلمة بنرجع للجملة المحفوظة ونضيف الكلمة، فأي حروف
-   * اتكتبت بالغلط وسط الحركة بتتشال، والحروف بتستنى لحد ما الإيد تنزل. الكلمة بتتقبل في أي وقت والإيد
+   * اتكتبت بالغلط وسط الحركة بتتشال. بعد الكلمة الحروف بتقف لحد ما شكل الإيد يتغير عن آخر الإشارة
+   * (أو FREE_S ثواني، أو الإيد تنزل). آخر الإشارة = أول شكل يفضل ثابت STILL_S بعد SETTLE_S، عشان آخر الإشارة ماتتكتبش حرف. الكلمة بتتقبل في أي وقت والإيد
    * مرفوعة: لو بعد أول FIRST_S ثواني، بنشيل بس اللي اتكتب في آخر LOOKBACK ثانية (حركة الكلمة نفسها).
    */
   class Merge {
     constructor(firstS = 3.5, lookback = 2.5) { this.firstS = firstS; this.lookback = lookback; this.before = new Map(); this.reset(); }
-    reset() { this.log = []; this.since = null; this.blocked = false; }
-    /** كل فريم قبل الحروف. raisedSince من WordsEngine */
-    frame(raisedSince, text, now) {
+    reset() { this.log = []; this.since = null; this.unblock(); }
+    unblock() { this.blocked = false; this.wordAt = null; this.pose = null; this.cand = null; this.candAt = 0; this.changed = 0; }
+    /** كل فريم قبل الحروف. raisedSince من WordsEngine، و shape = handFeats لو فيه إيد واحدة */
+    frame(raisedSince, text, now, shape = null) {
       if (raisedSince === null) return this.reset();
-      if (raisedSince !== this.since) { this.log = [[now, text]]; this.since = raisedSince; this.blocked = false; }
+      if (raisedSince !== this.since) { this.log = [[now, text]]; this.since = raisedSince; this.unblock(); }
       else if (text !== this.log[this.log.length - 1][1]) this.log.push([now, text]);
+      if (!this.blocked) return;
+      const held = now - this.wordAt;
+      if (held >= Merge.FREE_S) return this.unblock();
+      if (!shape || held < Merge.SETTLE_S) return;
+      const differs = p => p.reduce((s, v, i) => s + Math.abs(v - shape[i]), 0) / p.length > Merge.NEW_SHAPE;
+      if (!this.pose) {                                                // مستنيين الإشارة تخلص وتثبت
+        if (!this.cand || differs(this.cand)) { this.cand = Array.from(shape); this.candAt = now; }
+        else if (now - this.candAt >= Merge.STILL_S) this.pose = this.cand;
+        return;
+      }
+      this.changed = differs(this.pose) ? this.changed + 1 : 0;        // فريمين ورا بعض، مش رعشة تتبع
+      if (this.changed >= 2) this.unblock();
     }
     /** الجملة اتغيرت بإيد المستخدم (زرار، كيبورد، أمر بالإيدين): دي الجملة اللي نبني عليها */
     sync(text) { if (this.since !== null) this.log = [[-Infinity, text]]; }
@@ -255,7 +269,7 @@
       let base = this.log[0][1];
       for (const [t, text] of this.log) if (t <= cut) base = text;
       const out = (base.trimEnd() + ' ' + word).trimStart() + ' ';
-      this.before.set(out.trimEnd(), base); this.blocked = true; this.log = [[-Infinity, out]];
+      this.before.set(out.trimEnd(), base); this.unblock(); this.blocked = true; this.wordAt = now; this.log = [[-Infinity, out]];
       return out;
     }
     /** مسح: الكلمة كلها لو كانت آخر حاجة اتكتبت، غير كده آخر حرف */
@@ -264,5 +278,6 @@
       return b === undefined ? text.slice(0, -1) : b;
     }
   }
+  Merge.SETTLE_S = 0.8; Merge.STILL_S = 0.4; Merge.FREE_S = 6.0; Merge.NEW_SHAPE = 0.07;
   return { SEQ, WINDOW_S, SILENT, rawFrame, fromCamera, restLine, liveWindow, hasMotion, features, WordsModel, WordGate, WordsEngine, Merge };
 });

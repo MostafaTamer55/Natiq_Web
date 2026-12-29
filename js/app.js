@@ -447,7 +447,7 @@
 
     const before = engine.text; let word = null, lettersOn = true;
     if (seen) {
-      merge.frame(words.raisedSince, engine.text, nowS);
+      merge.frame(words.raisedSince, engine.text, nowS, hands.length === 1 ? Core.handFeats(hands[0], w, h) : null);
       // الإيد لسه طالعة ونقط الجسم لسه ماشافتهاش مرفوعة: نستنى لحظة عشان مايتكتبش حرف غلط قبل الكلمة
       lettersOn = !merge.blocked && !(words.body && words.raisedSince === null && nowS - (handSince ?? nowS) < 0.6);
     } else if (wordsOn) merge.reset();
@@ -462,7 +462,7 @@
     if (word) { wordShownAt = nowS; if ($('optSpeakWords').checked) Voice.say(word); }
 
     // HUD
-    const mode = ev.mode === 'hold' ? (merge.blocked ? ['busy', 'نزّل إيدك عشان الحروف'] : ['ok', 'شايف إيدك'])
+    const mode = ev.mode === 'hold' ? (merge.blocked ? ['busy', 'اعمل الحرف اللي بعده'] : ['ok', 'شايف إيدك'])
       : ev.mode === 'none' && seen && !words.body ? ['', 'خلّي كتافك باينة عشان الكلمات']
       : { one: ['ok', 'شايف إيدك'], two: ['busy', 'أوامر (إيدين)'], grace: ['busy', 'أوامر (إيدين)'], none: ['', 'مستني إيد'] }[ev.mode];
     chip('modeChip', mode[0], mode[1]);
