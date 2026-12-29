@@ -95,17 +95,17 @@
   function stopHero() { if (owner === 'hero') salam.pause(); }
   if (hear) hear.addEventListener('click', () => { if (owner === 'hear' && !salam.paused) salam.pause(); else playSalam('hear'); });
 
-  // ---------------- hero demo: real hand video + typing + voice ----------------
+  // ---------------- hero demo: hand video + typing + voice ----------------
   const waveEl = $('#demoWave'); const BARS = 18;
   for (let i = 0; i < BARS; i++) { const b = document.createElement('i'); b.style.setProperty('--i', i); waveEl.appendChild(b); }
   const bars = Array.from(waveEl.children);
   const chEl = $('#demoCh'), confEl = $('#demoConf'), txtEl = $('#demoTxt'), sentEl = $('#demoSentence'), doneEl = $('#demoDone');
   const vid = $('#demoVid'), handEl = $('#demoHand');
 
-  // فيديو إيد حقيقية من غير خلفية (WebM شفاف). Safari مبيعرضش شفافية WebM، فبياخد MP4 بخلفية من لون الصفحة وحواف بتختفي.
+  // فيديو الإيد لوحدها من غير خلفية (WebM شفاف). Safari مبيعرضش شفافية WebM، فبياخد MP4 بخلفية من لون الصفحة وحواف بتختفي.
   const SAFARI = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
   const canWebm = !SAFARI && vid.canPlayType('video/webm; codecs="vp9"');
-  const demoSrc = () => 'assets/demo/' + (canWebm ? 'hand.webm' : document.documentElement.dataset.theme === 'dark' ? 'hand-dark.mp4' : 'hand-light.mp4') + '?v=20261225u';
+  const demoSrc = () => 'assets/demo/' + (canWebm ? 'hand.webm' : document.documentElement.dataset.theme === 'dark' ? 'hand-dark.mp4' : 'hand-light.mp4') + '?v=20261229a';
   vid.src = demoSrc();
   if (!canWebm) {
     handEl.classList.add('flat');
@@ -117,9 +117,9 @@
     });
   }
 
-  // كل إشارة في الفيديو بتثبت إمتى (بالثانية)، من حركة الإيد في الفيديو نفسه. true = مسافة قبلها (كلمة جديدة)
-  const TL = [[.62, 'ال'], [1.95, 'س'], [4.04, 'لا'], [5.7, 'م'], [8.12, 'ع', true], [9.41, 'ل'], [10.49, 'ي'], [10.7, 'ك'], [12.87, 'م']];
-  const TYPE_AFTER = .3, DONE_T = 13.85, SPEAK_T = 14.3, SPEAK_END = 15.3;
+  // كل إشارة بتثبت إمتى (بالثانية): نفس أرقام الحركة اللي الفيديو اتعمل بيها. true = مسافة قبلها (كلمة جديدة)
+  const TL = [[1.3, 'ال'], [2.9, 'س'], [4.5, 'لا'], [6.1, 'م'], [8.25, 'ع', true], [10.1, 'ل'], [11.75, 'ي'], [13.35, 'ك'], [14.95, 'م']];
+  const TYPE_AFTER = .2, DONE_T = 15.75, SPEAK_T = 16.1, SPEAK_END = 16.8;
   let shown = -1, typedN = 0, speaking = false, phase = 0;   // phase: 0 كتابة، 1 Done، 2 بيتكلم، 3 خلص
 
   // الصوت جاهز مسبقاً (salam.mp3). المتصفح مبيسمحش بصوت قبل ما الزائر يدوس، فالصوت بيشتغل بعد زرار السماعة
